@@ -7,3 +7,6 @@ matplotlib
 jupyter
 kaggle
 openpyxl
+groq
+anthropic
+pyyaml

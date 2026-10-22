@@ -2,6 +2,7 @@
 .env
 data/raw/
 data/cache/
+data/llm_cache/
 *.duckdb
 __pycache__/
 .ipynb_checkpoints/

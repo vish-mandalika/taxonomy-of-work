@@ -69,7 +69,16 @@ def ensure_statements_table(con):
         con.execute(f"ALTER TABLE statements ADD COLUMN IF NOT EXISTS {col} {typ}")
 
 
-def fetch_postings(con, kind, limit=None, posting_ids=None, source=None, min_chars=0):
+def eligible_sql(cfg):
+    """SQL predicate for postings eligible for extraction sampling (docs/data_contract.md).
+    public_notice postings stay flagged but count as eligible when usajobs.include_public_notice is true."""
+    if cfg.get("usajobs", {}).get("include_public_notice", False):
+        return "(is_usable OR unusable_reason = 'public_notice')"
+    return "is_usable"
+
+
+def fetch_postings(con, kind, limit=None, posting_ids=None, source=None, min_chars=0, eligible=None):
+    """eligible: an extra predicate from eligible_sql(cfg) for sampling; None returns every posting."""
     field = FIELD_FOR_KIND[kind]
     sql = f"""
         SELECT posting_id, source, title,
@@ -79,6 +88,8 @@ def fetch_postings(con, kind, limit=None, posting_ids=None, source=None, min_cha
         WHERE COALESCE({field}, raw_text) IS NOT NULL
           AND length(COALESCE({field}, raw_text)) >= ?"""
     params = [min_chars]
+    if eligible:
+        sql += f" AND {eligible}"
     if source:
         sql += " AND source = ?"
         params.append(source)

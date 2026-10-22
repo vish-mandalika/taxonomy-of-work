@@ -24,7 +24,7 @@ by column name, so a source leaves columns it has no data for as NULL.
 | `qualifications` | VARCHAR | **Skill-side text** (`FIELD_FOR_KIND['skill']`). HTML stripped and masked, otherwise uncleaned (see Section B notes). |
 | `duties_hash` | VARCHAR | SHA-256 (16 hex) of duties lowercased with punctuation removed. Equal hash = repost with the same duties. |
 | `is_usable` | BOOLEAN | False when duties are missing, shorter than `usajobs.min_duties_chars` (200), or the posting takes no applications. |
-| `unusable_reason` | VARCHAR | `no_text`, `no_duties`, `short_duties`, `viewing_only`, `public_notice`; NULL when usable |
+| `unusable_reason` | VARCHAR | `no_text`, `no_duties`, `short_duties`, `viewing_only`, `public_notice`; NULL when usable. `public_notice` rows can still be sampled (see rules below). |
 | `source_id` | VARCHAR | USAJobs control number |
 | `occ_series_code` | VARCHAR | The configured series the posting was **sampled under**. Not `job_categories[0]`: USAJobs lists series in arbitrary order. |
 | `occ_series_name` | VARCHAR | From `usajobs_occ_series` |
@@ -38,7 +38,12 @@ are left over from the retired Armenia prototype and are NULL for USAJobs rows.
 Proposed: drop them once no code reads them (the archived Armenia loader is the only writer).
 
 **Rules for downstream stages:**
-- Sample only `is_usable` rows, and take one row per `duties_hash` so reposts are not counted twice.
+- Sample only eligible rows: `is_usable`, plus `public_notice` rows when
+  `usajobs.include_public_notice` is true (currently **true**: notices take no
+  applications but their duties describe real work). Public notices keep
+  `is_usable = false` and their reason either way. Use `db.eligible_sql(cfg)` so every
+  sampler applies the same rule.
+- Take one row per `duties_hash` so reposts are not counted twice.
 - Balance by `occ_series_code`. A posting appears under exactly one series.
 
 ## statements

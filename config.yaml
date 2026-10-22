@@ -27,6 +27,7 @@ usajobs:                    # python -m src.ingest.load_usajobs (Historic JOA AP
   max_per_series: 150       # load cap; extraction sampling is a separate, smaller step
   seed: 42
   min_duties_chars: 200     # shorter duties -> is_usable = false
+  include_public_notice: true  # public_notice postings stay flagged but are eligible for extraction sampling
   raw_dir: data/raw/usajobs # every API response is cached here
   request_delay_s: 0.3      # per worker, after each uncached request
   max_retries: 5

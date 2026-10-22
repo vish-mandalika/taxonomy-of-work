@@ -83,7 +83,8 @@ def fetch_postings(con, kind, limit=None, posting_ids=None, source=None, min_cha
     sql = f"""
         SELECT posting_id, source, title,
                COALESCE({field}, raw_text) AS text,
-               CASE WHEN {field} IS NOT NULL THEN '{field}' ELSE 'raw_text' END AS source_field
+               CASE WHEN {field} IS NOT NULL THEN '{field}' ELSE 'raw_text' END AS source_field,
+               duties_source
         FROM postings
         WHERE COALESCE({field}, raw_text) IS NOT NULL
           AND length(COALESCE({field}, raw_text)) >= ?"""
@@ -99,7 +100,7 @@ def fetch_postings(con, kind, limit=None, posting_ids=None, source=None, min_cha
     sql += " ORDER BY posting_id"
     if limit:
         sql += f" LIMIT {int(limit)}"
-    cols = ["posting_id", "source", "title", "text", "source_field"]
+    cols = ["posting_id", "source", "title", "text", "source_field", "duties_source"]
     return [dict(zip(cols, r)) for r in con.execute(sql, params).fetchall()]
 
 

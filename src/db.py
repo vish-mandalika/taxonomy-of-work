@@ -57,6 +57,43 @@ def ensure_postings_table(con):
         con.execute(f"ALTER TABLE postings ADD COLUMN IF NOT EXISTS {col} {typ}")
 
 
+def ensure_embeddings_table(con):
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS statement_embeddings (
+            statement_id VARCHAR NOT NULL,
+            model        VARCHAR NOT NULL,
+            text_hash    VARCHAR NOT NULL,
+            embedding    FLOAT[] NOT NULL,
+            created_at   TIMESTAMP,
+            PRIMARY KEY (statement_id, model)
+        )""")
+
+
+def ensure_topic_tables(con):
+    """topics + topic_membership, per docs/data_contract.md."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS topics (
+            topic_id    VARCHAR PRIMARY KEY,
+            run_id      VARCHAR NOT NULL,
+            method      VARCHAR NOT NULL,
+            params      JSON,
+            name        VARCHAR,
+            description VARCHAR,
+            size        INTEGER,
+            centroid    FLOAT[],
+            created_at  TIMESTAMP
+        )""")
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS topic_membership (
+            statement_id VARCHAR NOT NULL,
+            topic_id     VARCHAR NOT NULL,
+            run_id       VARCHAR NOT NULL,
+            strength     DOUBLE,
+            is_primary   BOOLEAN NOT NULL,
+            PRIMARY KEY (statement_id, topic_id, run_id)
+        )""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (

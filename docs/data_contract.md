@@ -61,11 +61,62 @@ One row per extracted statement (`src/db.py: ensure_statements_table`).
 | `evidence` | Short source phrase (LLM extractor only) |
 | `created_at` | UTC write time |
 
-## topics / topic_membership (Sprint 3, not yet built)
+## statement_embeddings
 
-Required fields:
-- `topics`: a topic id, `name`, `description`, `size` (number of member statements), `representation` (format to be decided).
-- `topic_membership`: `statement_id`, topic id, and an optional `strength` score (NULL for hard assignments).
+One vector per statement and model (`src/topics/embed.py`). Statements with the same
+normalized text (lowercased, punctuation stripped, whitespace collapsed) form one
+clustering unit and share one vector: the embedding of the original text of the unit's
+lowest `statement_id`.
+
+| Column | Meaning |
+|---|---|
+| `statement_id` | FK → `statements.statement_id` |
+| `model` | e.g. `sentence-transformers/all-MiniLM-L6-v2` |
+| `text_hash` | 16-hex SHA-256 of the normalized text; equal hash = same clustering unit. Rows whose hash no longer matches the current normalization are re-embedded. |
+| `embedding` | FLOAT[], unit length |
+| `created_at` | UTC write time |
+
+Primary key `(statement_id, model)`. Re-runs only embed statements that have no row yet.
+
+## topics
+
+One row per topic per clustering run (`src/topics/finalize.py`). Only the chosen
+run per method is stored. Every candidate run's metrics are in `reports/sprint3_sweep.csv`.
+
+| Column | Meaning |
+|---|---|
+| `topic_id` | `{run_id}:{nnn}`, unique across runs |
+| `run_id` | Run name built from its parameters, e.g. `rules-v2_hdbscan_u10n15_mcs10_ms5`, `rules-v2_kmeans_raw_k50` |
+| `method` | `hdbscan` or `kmeans` |
+| `params` | JSON with everything needed to reproduce the run: statement filter, embedding model, UMAP settings, method settings, random state, secondary threshold |
+| `name` | **Placeholder:** top c-TF-IDF keywords (unigrams + bigrams), computed over the topic's unique texts. Real names come in Sprint 4. |
+| `description` | NULL until Sprint 4 |
+| `size` | Number of statements whose **primary** topic this is, counting every copy of a repeated text |
+| `centroid` | FLOAT[], unit-length mean of the members' embeddings (unique texts, original embedding space) |
+| `created_at` | UTC write time |
+
+Clustering runs on **unique texts**. Membership is then copied to every statement that
+shares the text, so templated duties repeated across postings don't inflate cluster
+density.
+
+## topic_membership
+
+| Column | Meaning |
+|---|---|
+| `statement_id` | FK → `statements.statement_id` |
+| `topic_id` | FK → `topics.topic_id` |
+| `run_id` | Same as the topic's run |
+| `strength` | K-means: cosine similarity to the topic centroid. HDBSCAN: soft membership probability (`all_points_membership_vectors`). Only comparable within a method. |
+| `is_primary` | True for the statement's main topic: the HDBSCAN hard label, or the K-means label. For K-means on UMAP with `reassign_to_raw_centroids`, that is the nearest raw-space centroid after one reassignment step (recorded in `topics.params`). |
+
+Primary key `(statement_id, topic_id, run_id)`. Every assigned statement has exactly one
+primary row per run. It may also have **one** secondary row (`is_primary = false`) when
+its second-best topic is close to the primary. The threshold is recorded in `topics.params`:
+- K-means: cosine gap (best minus second-best centroid similarity) ≤ threshold.
+- HDBSCAN: second-best / primary membership probability ≥ threshold.
+
+**HDBSCAN noise points get no membership row.** The noise share is reported separately
+(sweep CSV and finalize summary).
 
 ## Notes for Section B (skills)
 

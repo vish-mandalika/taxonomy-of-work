@@ -12,6 +12,26 @@ llm:
   max_tokens: 2000
   max_input_chars: 8000     # truncate very long postings
 
+usajobs:                    # python -m src.ingest.load_usajobs (Historic JOA API)
+  open_date_start: "2025-01-01"
+  open_date_end: "2026-06-30"
+  series: [                 # occupational series codes, see table usajobs_occ_series
+    "0610", "0630", "0633",                    # medical
+    "0803", "0850", "0855", "0856",            # engineering
+    "2210",                                    # IT
+    "0510", "0511", "1102",                    # accounting, auditing, contracting
+    "0201", "0343",                            # HR, management analysis
+    "0905", "1811", "0018",                    # legal, investigation, safety
+    "2805", "2810",                            # electrical trades (FWS)
+  ]
+  max_per_series: 150       # load cap; extraction sampling is a separate, smaller step
+  seed: 42
+  min_duties_chars: 200     # shorter duties -> is_usable = false
+  raw_dir: data/raw/usajobs # every API response is cached here
+  request_delay_s: 0.3      # per worker, after each uncached request
+  max_retries: 5
+  text_workers: 4           # parallel announcementtext requests (metadata paging stays sequential)
+
 cache_dir: data/llm_cache
 token_log: reports/token_log.csv
 

@@ -5,7 +5,36 @@ from datetime import datetime, timezone
 import duckdb
 
 # Which posting field each section extracts from (falls back to raw_text).
-FIELD_FOR_KIND = {"task": "job_description", "skill": "job_requirements"}
+FIELD_FOR_KIND = {"task": "duties", "skill": "qualifications"}
+
+# postings columns, per docs/data_contract.md. Loaders insert BY NAME, so a source
+# leaves columns it doesn't have as NULL.
+POSTINGS_COLUMNS = [
+    # contract core
+    ("posting_id", "VARCHAR"),          # source-prefixed hash, e.g. usaj_1a2b...
+    ("source", "VARCHAR"),
+    ("title", "VARCHAR"),
+    ("raw_text", "VARCHAR"),
+    ("industry", "VARCHAR"),
+    ("location", "VARCHAR"),
+    ("posted_date", "DATE"),
+    ("fetched_at", "TIMESTAMP"),        # UTC, when the source response was fetched
+    # shared section columns
+    ("company", "VARCHAR"),             # hiring organization
+    ("duties", "VARCHAR"),              # task-side text
+    ("qualifications", "VARCHAR"),      # skill-side text
+    ("duties_hash", "VARCHAR"),         # hash of normalized duties, for repost dedup
+    ("is_usable", "BOOLEAN"),
+    ("unusable_reason", "VARCHAR"),
+    # source-specific (USAJobs)
+    ("source_id", "VARCHAR"),           # USAJobs control number
+    ("occ_series_code", "VARCHAR"),     # series the posting was sampled under
+    ("occ_series_name", "VARCHAR"),
+    ("job_categories", "JSON"),         # every series on the posting
+    ("duties_source", "VARCHAR"),       # majorDutiesList | duties
+    ("position_status", "VARCHAR"),
+    ("apply_online_disabled", "BOOLEAN"),
+]
 
 EXTRA_COLUMNS = [
     ("extractor", "VARCHAR"),       # rules | llm
@@ -19,6 +48,13 @@ EXTRA_COLUMNS = [
 
 def connect(cfg):
     return duckdb.connect(cfg["db_path"])
+
+
+def ensure_postings_table(con):
+    """Create postings if missing and add any contract columns it lacks. Never drops columns."""
+    con.execute("CREATE TABLE IF NOT EXISTS postings (posting_id VARCHAR)")
+    for col, typ in POSTINGS_COLUMNS:
+        con.execute(f"ALTER TABLE postings ADD COLUMN IF NOT EXISTS {col} {typ}")
 
 
 def ensure_statements_table(con):

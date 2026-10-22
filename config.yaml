@@ -1,0 +1,27 @@
+# Sprint 2 extraction config. Change `kind` once your section is confirmed.
+kind: task                  # task (Section A) | skill (Section B)
+db_path: data/taxonomy.duckdb
+sprint: sprint2
+prompt_version: v1          # bump this whenever you edit a prompt
+
+llm:
+  provider: groq            # groq | anthropic
+  model: openai/gpt-oss-120b     # see: python -m src.llm_client --models
+  # provider: anthropic
+  # model: claude-haiku-4-5-20251001
+  max_tokens: 2000
+  max_input_chars: 8000     # truncate very long postings
+
+cache_dir: data/llm_cache
+token_log: reports/token_log.csv
+
+gold:
+  sample_size: 100          # hand-labeled test set
+  dev_size: 20              # separate set for prompt tuning (never tune on gold)
+  overlap: 15               # postings everyone labels, for agreement
+  seed: 42
+  dir: data/gold
+
+eval:
+  fuzzy_threshold: 0.60     # for --sim fuzzy
+  embed_threshold: 0.75     # for --sim embed

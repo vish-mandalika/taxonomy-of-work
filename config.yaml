@@ -33,6 +33,11 @@ usajobs:                    # python -m src.ingest.load_usajobs (Historic JOA AP
   max_retries: 5
   text_workers: 4           # parallel announcementtext requests (metadata paging stays sequential)
 
+extraction_sample:          # python -m src.sample_extraction
+  size: 500                 # spread evenly over series (500 / 18 -> 28 or 27 each)
+  seed: 42
+  out: data/samples/extraction_sample_v1.csv   # new file name per version; committed
+
 cache_dir: data/llm_cache
 token_log: reports/token_log.csv
 

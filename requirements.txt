@@ -10,3 +10,7 @@ openpyxl
 groq
 anthropic
 pyyaml
+scikit-learn
+umap-learn
+hdbscan
+sentence-transformers

@@ -89,3 +89,405 @@ per-source replace, shared section columns.
 
 **Next:** #5, USAJobs loader.
 
+## 2026-10-22 — #5 Repo audit before Sprint 3
+**Goal:** Get up to speed after teammates' Sprint 2 push, and list what blocks Sprint 3
+before writing code.
+
+**Prompt:**
+> Before we write any code, get up to speed on the repo. My teammates pushed updates since my last session.
+>
+> 1. Run `git log --oneline -20` and `git diff --stat HEAD~10` (adjust as needed) and summarize what changed and who touched what.
+> 2. Read CLAUDE.md and the last few entries of docs/prompt_log.md.
+> 3. Find the rule-based extractor (likely under src/) and explain: its inputs, outputs, how it splits postings into statements, and any config/params.
+> 4. Inspect the DuckDB database: list tables, and show the schemas for postings, statements, topics, and topic_membership if they exist. Compare them to the data contract (statements need posting_id + kind flag; topics need name/description/size/representation; membership needs an optional strength score).
+> 5. Tell me what's missing or inconsistent before we start Sprint 3.
+>
+> Don't modify anything yet.
+
+**Result:**
+- **Git history:** only 4 commits. Sprint 2 (`6a44ce8`, by SIDDHARTH107) is a generic course
+  template: rules and LLM extractors, gold sampler, evaluator. The remote wasn't reachable
+  from the shell (no credentials).
+- **Database:** opened read-only. `postings` existed with **0 rows**; `statements`, `topics`
+  and `topic_membership` didn't exist.
+
+**Findings / decisions:**
+- **Blockers:**
+  - no postings, because the Armenia data was retired and the USAJobs loader (#5) was
+    never written;
+  - `docs/data_contract.md` was committed empty;
+  - no topic schema or code;
+  - `FIELD_FOR_KIND` pointed at Armenia-only columns.
+- **Inconsistencies:**
+  - `postings` lacked `industry` and `fetched_at`;
+  - the cache dir differed (`data/cache/` in CLAUDE.md, `data/llm_cache` in config), and
+    `data/llm_cache` wasn't gitignored;
+  - the venv is Python 3.11, not 3.12;
+  - raw O*NET and ESCO files are committed;
+  - `.env.example` is missing;
+  - this log has no #3, #3b or #5;
+  - `load_reference.py` points at `data/raw/onet`, but the files are in `data/onet`.
+
+**Follow-up:** Fixing the corpus came first; the contract was written alongside the loader (#8).
+
+**Lesson:** An explicit "don't modify anything" audit, with one question per item, surfaced
+the blockers in priority order before any code existed.
+
+**Next:** #6, probe the live API and check volume.
+
+## 2026-10-22 — #6 Live USAJobs API probe, series codelist, volume check
+**Goal:** Learn the live Search API's structure, then pick occupational series deliberately
+with real posting counts.
+
+**Prompts:**
+> We're unblocking Sprint 3: postings is empty. Build src/ingest/load_usajobs.py.
+>
+> Step 1 (stop after this): Using USAJOBS_API_KEY and the registration email from .env, make ONE small search request and show me the JSON structure of a single result. Point out which fields hold duties text and which hold qualifications/requirements text. Don't write the loader yet.
+>
+> Step 2 (after I approve the mapping):
+> - Fix the postings schema to match the contract: add industry and fetched_at; decide what to do with the Armenia-only columns (propose, don't delete).
+> - Update FIELD_FOR_KIND in db.py so task -> duties field and skill -> qualifications field, with raw_text as the fallback.
+> - Loader requirements: usaj_ + SHA-256 posting_ids, per-source replace, email/phone masking, snake_case, paging with rate-limit handling and retries, and save raw JSON responses to data/raw/usajobs/ so re-runs don't re-hit the API.
+> - Target ~800 postings spread across varied occupational series, so clustering isn't dominated by one job family.
+> - Finish with summary stats: count, postings per occupational series, median duties length, and % of postings where the duties field is empty.
+
+> Approved, with changes:
+> 1. Keep JobCategory[0] in occ_series_code/name, but also store the full JobCategory list as JSON.
+> 2. Add a duties_hash (normalized duties text) and report the duplicate rate after loading.
+> 3. Add an is_usable flag: false if duties are empty, under ~200 chars, or the posting is viewing-only. Report how many are flagged.
+> 4. Keep qualifications as mapped, but don't build skill-side filtering. Note the EEO boilerplate in docs/data_contract.md for Section B.
+> 5. Don't change the extractor in this step. We'll handle inline lead-ins separately after loading.
+>
+> Do not proceed with Step 2 yet. I want to select which series I be querying and sampling and I want to pick these deliberately. For this, I need to know the USAJobs occupational series code list. First: Fetch the USAJobs occupational series code list (the codelist API, not the search API). Save the raw response to data/cache/ and write it to a reference table usajobs_occ_series (code, name, family code, family name). Then print the families with their series counts, so I can browse by family.
+> Don't query posting counts yet. I'll pick candidates first.
+
+> I want you to now query posting counts (ResultsPerPage=1, read SearchResultCountAll) for these 26 series below. I have split it into Primary and Backup so I can see whether I need to swap any of the primary series out for the backup in case of low counts.
+> Primary:
+> 0803  Safety Engineering
+> 0850  Electrical Engineering
+> 0855  Electronics Engineering
+> 0610   Nurse
+> 0630  Dietitian And Nutritionist
+> 0633  Physical Therapist
+> 0304  Information Receptionist
+> 0326  Office Automation Clerical And Assistance
+> 0319   Closed Microphone Reporter
+> 0510   Accounting
+> 0526  Tax Specialist
+> 1165  Loan Specialist
+> 1176  Building Management
+> 1825 Aviation Safety
+> 1863  Food Inspection
+> 4717 Boat Building And Repairing
+> 4754 Cemetery Caretaking
+> 2805 Electrician
+> 2810 High Voltage Electrician
+> 2210 Information Technology Management
+>
+> Backups:
+>
+> 0905 Attorney
+> 1102 Contracting
+> 0343 Management and Program Analysis
+> 0201 Human Resources Management
+> 1811 Criminal Investigation
+> 0856 Electronics Technical
+>
+> Report a table sorted by count, and flag any primary under 50.
+
+**Result:**
+- **Probe:** one search request, cached. Duties are in `UserArea.Details.MajorDuties` (a
+  list) and qualifications in `QualificationSummary`. The series is in `JobCategory[]`.
+  `DepartmentName` can be vague ("Other Agencies and Independent Organizations").
+- **Codelist:** `usajobs_occ_series` loaded with 822 series in 61 families (66 disabled).
+  `src/ingest/load_usajobs_codelist.py`.
+- **Counts:** 15 of the 20 primaries had fewer than 50 open postings, and 3 had none.
+  Nurse (571) and IT (359) made up 70% of primary volume.
+
+**Findings / decisions:**
+- The API gives family codes but no family names, so names come from OPM's Handbook of
+  Occupational Groups and Families.
+- The loader's "unknown family" check caught two buckets that aren't in the handbook:
+  2300 Postal and 9900 Vessel.
+- The live Search API only returns **currently open** postings. Counts are a snapshot, and
+  `JobCategoryCode` matches any series listed on a posting.
+- Even with every backup added, a per-series cap would give only about 550–650 postings.
+
+**Lesson:** "Stop after Step 1" plus "don't query counts yet" kept each decision with the
+user (field mapping, then series choice) and found the volume problem before any loader
+was written.
+
+**Next:** #7, final series list and Historic JOA check.
+
+## 2026-10-22 — #7 Pivot to the Historic JOA API
+**Goal:** Finalize the series list and check whether the Historic JOA API can supply
+duties text.
+
+**Prompt:**
+> - Drop 1825, 1863, 4717, 0326, 4754, 0304, 0319, 0526, 1176, 1165.
+> - Keep the rest of the primaries plus all 6 backups.
+> - Check counts for 0018 and [0511 Auditing, 0646 Pathology Technician, 2220 Cybersecurity Architecture]; add any with 40+.
+> - Load ALL available postings for the final series (no cap at load time). Balancing happens at extraction sampling: stratified by series, cap 40–50 each, fixed seed.
+> - Before Step 2, check whether the USAJobs Historic JOA API includes duties text. Just report back, don't build anything for it yet.
+
+**Result:**
+- **Candidates:** none reached 40 (0511: 36, 0018: 35, 0646: 5, 2220: 0).
+- **Historic JOA:** no API key needed. `/api/historicjoa` returns metadata and
+  `/api/historicjoa/announcementtext` returns text; they join on `usajobsControlNumber`.
+- **Probe (0850, January 2025):** 202 postings, against 96 open today. Every posting had
+  duties: `majorDutiesList` (pipe-separated plain text) in 163, `duties` HTML in 39.
+  Qualifications are long HTML (median 5,938 chars). 27% of postings were canceled.
+
+**Findings / decisions:** In #8, the Historic API became the **primary source**, not a
+top-up, for three reasons:
+1. **Reproducibility:** a fixed open-date window doesn't change, unlike live snapshots.
+2. **Volume:** every series can fill its quota.
+3. **Pre-segmented duties:** `majorDutiesList` already splits duties.
+
+**Follow-up:** The pre-segmentation advantage was smaller than this probe suggested. Across
+the full corpus, only 916 of 2,600 postings use `majorDutiesList`; VA postings use HTML
+duties (#8).
+
+**Lesson:** A one-series probe gives the field structure but not the field mix. Check the
+mix on the full sample before treating it as a design reason.
+
+**Next:** #8, corpus loader.
+
+## 2026-10-22 — #8 Corpus load (2,600 postings) and the public_notice decision
+**Goal:** Build `load_usajobs.py` on the Historic API, load the corpus, commit it, and
+decide how to treat public-notice flyers.
+
+**Prompts:**
+> Go with historic as the primary source, not a top-up. Live API code stays as-is but isn't used for this corpus.
+> - Fixed window: postings opened 2025-01-01 to 2026-06-30. Put the window and series list in config.yaml.
+> - Series: the 16 final series plus 0018 and 0511 back in.
+> - Check paging behavior on a larger window before building the full loader, and handle rate limits/retries. Cache every raw response.
+> - Join metadata + announcementtext on usajobsControlNumber.
+> - Duties: use majorDutiesList split on '|', joined with '\n'; fall back to duties HTML, converting list items/paragraphs to newlines before stripping tags. Record which field was used in a duties_source column.
+> - Keep canceled postings, store status; duties_hash dedup handles reposts. Report the duplicate rate.
+> - Strip HTML from qualifications/summary/education for raw_text, but no skill-side boilerplate cleaning. Note it in data_contract.md for Section B.
+> - Load up to ~150 per series; extraction sampling (500, stratified, cap ~30/series, fixed seed) happens later as a separate step.
+> - Keep all earlier Step 2 changes (JobCategory JSON, duties_hash, is_usable, fetched_at, industry fallback).
+> Propose the plan, then build.
+
+> where are we up to now?
+
+> let's do the parallel requests
+
+> Commit on branch sprint3-usajobs-corpus with a descriptive message, include scripts/q.py, confirm raw/cache folders are gitignored, then draft a PR description summarizing the corpus decisions
+
+> Before I push this, I want you to add data/llm_cache/ to .gitignore now. Add it as a second small commit on the same branch
+
+> One more commit on sprint3-usajobs-corpus:
+> 1. Add `include_public_notice: true` to the usajobs block in config.yaml, and have the extraction sampling honor it (public_notice postings keep their flag and reason, but are eligible for the sample when this is true).
+> 2. Update docs/data_contract.md if it describes public_notice as excluded.
+> Commit both with a clear message.
+
+**Result:**
+- **Corpus:** 2,600 postings (150 each for 17 series, plus all 50 available for 0803).
+  2,486 usable; 114 flagged (83 `public_notice`, 30 `short_duties`, 1 `viewing_only`).
+  Duties empty 0%, median 1,283 chars, duplicate rate 7.8%. 2,309 usable after removing
+  reposts.
+- **Commits:** `2543439` (loader, schema, contract), `82764f1` (ignore `data/llm_cache/`),
+  `e062ebb` (`include_public_notice`). PR description drafted.
+
+**Findings / decisions:**
+- **Paging:** 500 postings per page with a continuation token. Pages aren't in date order,
+  so all metadata is pulled before seeded sampling. The text endpoint rejects lists of IDs,
+  so it's fetched one posting at a time.
+- **`JobCategory` order is arbitrary** (only 42% of 0850 postings list 0850 first). So
+  `occ_series_code` is the series a posting was sampled under, with the full list stored
+  as JSON. This reverses the earlier "keep JobCategory[0]" decision, for that reason.
+- **Public-notice flyers:** 13% of engineering postings say they take no applications but
+  have real duties. They got their own reason (`public_notice`), then were made
+  **eligible** for sampling via `db.eligible_sql` (2,569 eligible). `sample_gold.py` now
+  respects eligibility; it previously ignored `is_usable`.
+
+**Follow-up:**
+- The text stage ran at about 5 s per request, roughly 2¾ hours sequentially. I stopped it
+  and restarted with 4 workers: about 61 per minute, 5 times faster, with no 503s. The
+  cache meant no lost work, and the seeded selection gave an identical sample.
+- **PR description:** the draft's follow-ups still say extraction sampling uses only
+  `is_usable` rows. Update that to "eligible rows" before posting.
+
+**Lesson:** Measure throughput early in a long API job. Check-ins ("where are we up to
+now?") caught a run that was 5 times slower than estimated. Caching plus deterministic
+selection made the mid-run restart safe.
+
+**Next:** #9, draw the extraction sample.
+
+## 2026-10-22 — #9 Extraction sample v1 and rules-v1 baseline
+**Goal:** Draw a balanced 500-posting sample and measure the unchanged rule extractor on it.
+
+**Prompt:**
+> Draw the extraction sample: 500 postings from eligible rows (db.eligible_sql), deduplicated on duties_hash (keep one per hash) BEFORE stratifying, then stratified by occ_series_code at ~28 per series, using the fixed seed from config. If a series has fewer than 28, take all of it and report the shortfall. Save the sampled posting_ids to data/samples/extraction_sample_v1.csv and commit it.
+>
+> Then run the rule-based extractor on that sample (kind=task, --ids-file). Report:
+> - statements per posting overall and by series
+> - postings with zero statements, split by duties_source (majorDutiesList vs HTML)
+> - 20 random statements, plus 10 from HTML-sourced postings
+> Don't change the extractor yet.
+
+**Result:**
+- **Sample:** `src/sample_extraction.py` gives 2,386 eligible postings after dedup. Per-series
+  quotas are 27 or 28 (seed 42), so the total is exactly 500; no shortfall (smallest pool:
+  0803 with 37). 481 usable plus 19 public notices; 181 `majorDutiesList`, 319 HTML. A rerun
+  produces a byte-identical file. Committed as `ac4d4ff` on `sprint3-extraction`.
+- **rules-v1:** 2,973 statements (mean 5.95, median 5). 28 postings produced none:
+  `majorDutiesList` 4 of 181 (2%), HTML 24 of 319 (8%). Attorney (0905) was 8 of 27.
+
+**Findings / decisions:**
+- **Causes of zero statements** (377 segments, classified with the extractor's own logic):
+  334 narrative prose, 11 "Duty N:" labels, 5 inline lead-ins, 2 over the 40-word limit.
+- **Precision looks good on inspection:** none of the 30 sampled statements were non-tasks.
+- **Quality bugs:**
+  - the comma after the first verb was dropped ("Install modifies");
+  - only the first verb was converted to base form ("Manage and maintains");
+  - HTML lines broken mid-sentence were truncated.
+
+**Lesson:** "Don't change the extractor yet" kept a clean, reproducible baseline, which made
+the v1/v2 comparison in #10 possible.
+
+**Next:** #10, rules-v2.
+
+## 2026-10-22 — #10 rules-v2 fix pass
+**Goal:** Fix the v1 bugs and recall gaps without splitting tasks or parsing prose, and keep
+v1 for comparison.
+
+**Prompt:**
+> Create rules-v2 of the rule extractor. Read prompt_version from config instead of hard-coding it, and keep the rules-v1 rows in statements for comparison.
+> Fixes:
+> 1. Keep punctuation after the first verb (no more "Install modifies").
+> 2. Convert every verb in a leading coordinated verb list to base form ("Manage and maintains" -> "Manage and maintain"; "Installs, modifies, repairs" -> "Install, modify, repair").
+> 3. Strip leading labels like "Duty 1:", "Major Duty 2 (40%):".
+> 4. For inline lead-ins ending in ":" (e.g. "As an Auditor, you will perform the following duties:"), extract from the text after the colon.
+> 5. For HTML-sourced duties, join a line to the next when it doesn't end in terminal punctuation and the next line starts lowercase.
+> Don't split multi-task statements and don't attempt narrative prose; just count how many v2 statements contain 2+ verbs.
+> Run v2 on the same sample. Report v1 vs v2 side by side: total statements, mean per posting by series, zero-statement postings by duties_source, and the same 20 posting IDs' statements before/after.
+
+**Result:**
+- **Versioning:** the version now comes from `rules.prompt_version` in config, and each
+  version maps to a set of fixes (`RULES`). The v1 path reproduces all 2,973 stored rows
+  exactly.
+- **rules-v2:** 2,983 statements. Zero-statement postings fell from 28 to 25 (HTML 24 → 21);
+  about 500 statements were rewritten. Committed as `62039d6`.
+
+**Findings / decisions:**
+- **Ablation, one fix off at a time:**
+  - labels: +12 statements, 2 postings rescued;
+  - HTML joins: 50 broken lines merged in 10 postings, so fewer but complete statements;
+  - fixes 1–2: rewrites only.
+- **Fix 4 self-correction.** My first version treated any colon after a cue word as a
+  lead-in. That cut the verb-first part off real tasks ("Serve as … including, but not
+  limited to: launch vehicles…"): 7 good statements lost, 2 false ones added.
+  - Tightened rule: take the text after the colon only when the part before isn't a task,
+    or when the text after is also a task.
+  - Net result: +2 statements, 1 posting rescued. Two false positives remain, from nouns
+    in the verb list ("Market research…", "Consult screening…").
+- **Multi-verb statements:** about 39% of v2 statements have 2+ verbs (approximate
+  heuristic). They're counted, not split.
+
+**Lesson:** Aggregate totals hid a net-harmful fix: the first v2 run's small net gain (+3
+statements) masked fix 4 losing 7 good statements. Per-fix ablation and diffs caught it. Implement a fix only as broadly as
+its spec; "inline lead-in" didn't mean "any colon".
+
+**Next:** #11, clustering.
+
+## 2026-10-22 — #11 Clustering plan, sweeps, dedup re-sweeps, final runs
+**Goal:** Cluster the rules-v2 task statements with HDBSCAN and K-means, choose one run per
+method, and write `topics` and `topic_membership`.
+
+**Prompts:**
+> Commit rules-v2 on sprint3-extraction first.
+>
+> Then Sprint 3 clustering on rules-v2 task statements only:
+> 1. Add the topics and topic_membership schemas to docs/data_contract.md first:
+>    - topics: topic_id, run_id, method, params (JSON), name (placeholder: top keywords via c-TF-IDF or similar), description (null for now), size, centroid embedding
+>    - topic_membership: statement_id, topic_id, run_id, strength, is_primary
+>    HDBSCAN noise points get no membership row; report noise % separately.
+> 2. Embed with sentence-transformers all-MiniLM-L6-v2, normalized to unit length; store embeddings in DuckDB keyed by statement_id with the model name. Cache so re-runs don't recompute.
+> 3. HDBSCAN: first reduce with UMAP (n_components 5–10, cosine metric, fixed random_state), then sweep min_cluster_size (e.g. 5, 10, 15, 25) and min_samples. Report clusters, noise %, and stability.
+> 4. K-means: run on both raw normalized embeddings and the UMAP-reduced ones; sweep k (e.g. 20–80 in steps). Report silhouette and stability.
+>    For both methods: compute silhouette in the raw normalized embedding space (cosine) so runs are comparable; measure stability as mean pairwise ARI across 3 seeds (for HDBSCAN, across 3 subsamples, on overlapping non-noise points).
+> 5. Multi-membership: primary topic for every assigned statement, plus a secondary topic when it's close to the primary (K-means: cosine similarity to centroids; HDBSCAN: soft membership vectors). Propose the threshold from the distribution of primary-vs-second-best scores and show me that distribution before finalizing. Report how many statements get a secondary, and whether multi-verb statements get them more often.
+> 6. Put all sweep parameters in config.yaml. Write sweep metrics to reports/sprint3_sweep.csv. Save full topics/topic_membership rows only for the chosen run per method.
+> Propose the module layout, chosen parameter ranges, and how you'll pick the final run per method, then STOP and wait for my approval before implementing. Don't name topics beyond top keywords; that's Sprint 4.
+
+> Approved, with these notes:
+> 1. Repeated texts: cluster the unique texts and propagate membership to every copy. Compute centroids and c-TF-IDF keywords from unique texts too; size counts all copies.
+> 2. Filler: keep it, no exclusion list. Dedup reduces it to one point.
+> 3. Installs: go ahead. If numpy gets pinned, confirm pandas/duckdb still work. If hdbscan fails to install (e.g. needs C++ build tools), stop and tell me. Don't switch libraries on your own.
+> 4. Thresholds: keep as proposed. If nothing passes, report and wait.
+> 5. When you show the top 5 per method, include for each: cluster count, noise %, and 5 sample topics (keywords + 3 example statements), so I can judge granularity and coherence by eye. Leaf topics should lean fine-grained, since Sprint 4 builds the hierarchy above them.
+> Proceed.
+
+> Decisions:
+> 1. Before finalizing: dedup on normalized text (lowercase, strip punctuation, collapse whitespace) instead of exact text. Re-run the sweep and tell me if the rule picks change. If they don't change materially, proceed with the steps below without waiting.
+> 2. Runs: accept the HDBSCAN pick (u10n30_mcs10_ms1) and K-means u10n15_k80. Don't extend k; 80 matches HDBSCAN's 81 for a fair comparison. Note the grid-edge in the report.
+> 3. K-means: option (b). After reassignment, recompute silhouette and stability on the final labels and report how many texts moved.
+> 4. HDBSCAN: don't reassign, but report how many assigned texts are closer (original space) to another topic's centroid, for comparison with K-means.
+> 5. Thresholds: HDBSCAN >= 0.65. For K-means, redraw the gap distribution under (b), propose a value, and use it unless it gives fewer than 5% or more than 25% secondaries; in that case stop and ask.
+> 6. Write the topic tables, then summarize final metrics for both runs side by side and add a "Known issues for Sprint 4" section to reports/ covering agency-vocabulary topics, the 28% HDBSCAN noise, and UMAP-seed sensitivity.
+> Commit on sprint3-extraction when done.
+
+> Option 1: dedup on normalized text, but embed the original text of one statement per unit (lowest statement_id). Re-embed and re-sweep.
+>
+> Then, without waiting:
+> - If my accepted runs (HDBSCAN u10n30_mcs10_ms1, K-means u10n15_k80) still pass the filters, finalize them regardless of rule-pick rank. Silhouette differences this small aren't a reason to switch.
+> - Only stop and ask if either accepted run fails the filters, or its cluster count changes by more than 15%.
+> Then continue with steps 3–6 from my previous message (K-means option (b) with re-measured metrics, the HDBSCAN centroid check, thresholds, topic tables, Known Issues section, commit).
+> Add the silhouette-fragility finding to the Known Issues section: both sweeps, before/after picks, and why final runs were chosen on stability and granularity.
+
+**Result:**
+- **Code:** `src/topics/` (`embed`, `sweep`, `finalize`). All parameters are in
+  `config.yaml` under `topics:`. The installs used prebuilt wheels; numpy was not pinned.
+- **Sweep:** 83 runs. Raw-space K-means was unstable (ARI 0.36–0.53) and filtered out.
+- **Final runs**, both with secondaries at about 13–14% of assigned statements:
+
+  | | Topics | Noise | Silhouette | Stability ARI | Secondary threshold |
+  |---|---:|---:|---:|---:|---|
+  | `rules-v2_hdbscan_u10n30_mcs10_ms1` | 76 | 23.9% of statements | 0.077 | 0.744 | ratio ≥ 0.65 |
+  | `rules-v2_kmeans_u10n15_k80` | 80 | 0% | 0.072 | 0.714 | gap ≤ 0.025 |
+
+  For K-means, 332 texts (12.5%) were reassigned to their nearest raw-space centroid.
+- **Reports:** `reports/sprint3_summary.md` (with Known Issues), `sprint3_sweep.csv`,
+  `sprint3_shortlist.md`, `sprint3_final_metrics.csv`. Committed as `8e244d4`.
+
+**Findings / decisions:**
+- **K-means misplacements.** UMAP-space K-means put 12.5% of texts closer to another
+  centroid in the original space (e.g. an anesthesia statement in an electrical topic).
+  Option (b) moved them to the nearest raw-space centroid, after which 3.4% remain. For
+  comparison, HDBSCAN without reassignment has 6.6%.
+- **Tie-break flipped** to prefer *more* clusters, following the "lean fine-grained" note.
+- **Unrequested change.** For the dedup re-sweep I also switched the *embedding input* to
+  punctuation-stripped text. That changed 2,007 vectors, the HDBSCAN run went from 81 to 67
+  topics, and the experiment was confounded. Only 3 units had actually merged. Option 1
+  restored original-text embeddings. The tokenizer lowercases, which I checked directly, so
+  sweeps 1 and 3 differ only by those 3 units.
+- **`params` rewrite.** The first table write didn't record the K-means reassignment in
+  `topics.params`. I fixed it and rewrote; the metrics were identical.
+- **Multi-verb statements** don't get secondaries noticeably more often (HDBSCAN 13.7% vs
+  14.0%; K-means 14.2% vs 12.3%).
+
+**Follow-up:** Known Issues for Sprint 4: agency-vocabulary topics (about 10–12% of topics),
+HDBSCAN noise, UMAP-seed ARI of only 0.69–0.74, and the fact that k = 80 sits at the edge of
+the grid.
+
+**Lessons:**
+- **Silhouette is fragile here.** Every run scores 0.05–0.11, and the leading runs differ
+  by about 0.005. Removing 3 of 2,658 points changed both rule picks and moved the accepted
+  HDBSCAN run from 81 to 76 topics, because UMAP's layout shifts. Choose runs on stability
+  and granularity, and don't re-rank by silhouette after small data changes.
+- **Scope prompts tightly, and keep changes inside the scope.** The unrequested
+  embedding-input change turned a one-variable experiment into a confounded one and cost a
+  round-trip. Design changes beyond the prompt should be proposed separately, not bundled
+  in.
+- **Explicit stop conditions** ("only stop and ask if… fails the filters or… changes by more
+  than 15%") let a multi-step finalize run without check-ins while keeping the real
+  decisions with the user.
+- **Store every setting that affects reproducibility** in the run's `params` when the rows
+  are written; the missing reassignment flag was caught only by checking afterwards.
+
+**Next:** Sprint 3 handoff doc (`docs/handoff_sprint3.md`). Sprint 4 starts by finding the
+topics that persist across runs and seeds, before labeling.
+

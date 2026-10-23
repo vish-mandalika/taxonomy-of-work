@@ -5,7 +5,36 @@ from datetime import datetime, timezone
 import duckdb
 
 # Which posting field each section extracts from (falls back to raw_text).
-FIELD_FOR_KIND = {"task": "job_description", "skill": "job_requirements"}
+FIELD_FOR_KIND = {"task": "duties", "skill": "qualifications"}
+
+# postings columns, per docs/data_contract.md. Loaders insert BY NAME, so a source
+# leaves columns it doesn't have as NULL.
+POSTINGS_COLUMNS = [
+    # contract core
+    ("posting_id", "VARCHAR"),          # source-prefixed hash, e.g. usaj_1a2b...
+    ("source", "VARCHAR"),
+    ("title", "VARCHAR"),
+    ("raw_text", "VARCHAR"),
+    ("industry", "VARCHAR"),
+    ("location", "VARCHAR"),
+    ("posted_date", "DATE"),
+    ("fetched_at", "TIMESTAMP"),        # UTC, when the source response was fetched
+    # shared section columns
+    ("company", "VARCHAR"),             # hiring organization
+    ("duties", "VARCHAR"),              # task-side text
+    ("qualifications", "VARCHAR"),      # skill-side text
+    ("duties_hash", "VARCHAR"),         # hash of normalized duties, for repost dedup
+    ("is_usable", "BOOLEAN"),
+    ("unusable_reason", "VARCHAR"),
+    # source-specific (USAJobs)
+    ("source_id", "VARCHAR"),           # USAJobs control number
+    ("occ_series_code", "VARCHAR"),     # series the posting was sampled under
+    ("occ_series_name", "VARCHAR"),
+    ("job_categories", "JSON"),         # every series on the posting
+    ("duties_source", "VARCHAR"),       # majorDutiesList | duties
+    ("position_status", "VARCHAR"),
+    ("apply_online_disabled", "BOOLEAN"),
+]
 
 EXTRA_COLUMNS = [
     ("extractor", "VARCHAR"),       # rules | llm
@@ -21,6 +50,50 @@ def connect(cfg):
     return duckdb.connect(cfg["db_path"])
 
 
+def ensure_postings_table(con):
+    """Create postings if missing and add any contract columns it lacks. Never drops columns."""
+    con.execute("CREATE TABLE IF NOT EXISTS postings (posting_id VARCHAR)")
+    for col, typ in POSTINGS_COLUMNS:
+        con.execute(f"ALTER TABLE postings ADD COLUMN IF NOT EXISTS {col} {typ}")
+
+
+def ensure_embeddings_table(con):
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS statement_embeddings (
+            statement_id VARCHAR NOT NULL,
+            model        VARCHAR NOT NULL,
+            text_hash    VARCHAR NOT NULL,
+            embedding    FLOAT[] NOT NULL,
+            created_at   TIMESTAMP,
+            PRIMARY KEY (statement_id, model)
+        )""")
+
+
+def ensure_topic_tables(con):
+    """topics + topic_membership, per docs/data_contract.md."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS topics (
+            topic_id    VARCHAR PRIMARY KEY,
+            run_id      VARCHAR NOT NULL,
+            method      VARCHAR NOT NULL,
+            params      JSON,
+            name        VARCHAR,
+            description VARCHAR,
+            size        INTEGER,
+            centroid    FLOAT[],
+            created_at  TIMESTAMP
+        )""")
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS topic_membership (
+            statement_id VARCHAR NOT NULL,
+            topic_id     VARCHAR NOT NULL,
+            run_id       VARCHAR NOT NULL,
+            strength     DOUBLE,
+            is_primary   BOOLEAN NOT NULL,
+            PRIMARY KEY (statement_id, topic_id, run_id)
+        )""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (
@@ -33,16 +106,28 @@ def ensure_statements_table(con):
         con.execute(f"ALTER TABLE statements ADD COLUMN IF NOT EXISTS {col} {typ}")
 
 
-def fetch_postings(con, kind, limit=None, posting_ids=None, source=None, min_chars=0):
+def eligible_sql(cfg):
+    """SQL predicate for postings eligible for extraction sampling (docs/data_contract.md).
+    public_notice postings stay flagged but count as eligible when usajobs.include_public_notice is true."""
+    if cfg.get("usajobs", {}).get("include_public_notice", False):
+        return "(is_usable OR unusable_reason = 'public_notice')"
+    return "is_usable"
+
+
+def fetch_postings(con, kind, limit=None, posting_ids=None, source=None, min_chars=0, eligible=None):
+    """eligible: an extra predicate from eligible_sql(cfg) for sampling; None returns every posting."""
     field = FIELD_FOR_KIND[kind]
     sql = f"""
         SELECT posting_id, source, title,
                COALESCE({field}, raw_text) AS text,
-               CASE WHEN {field} IS NOT NULL THEN '{field}' ELSE 'raw_text' END AS source_field
+               CASE WHEN {field} IS NOT NULL THEN '{field}' ELSE 'raw_text' END AS source_field,
+               duties_source
         FROM postings
         WHERE COALESCE({field}, raw_text) IS NOT NULL
           AND length(COALESCE({field}, raw_text)) >= ?"""
     params = [min_chars]
+    if eligible:
+        sql += f" AND {eligible}"
     if source:
         sql += " AND source = ?"
         params.append(source)
@@ -52,7 +137,7 @@ def fetch_postings(con, kind, limit=None, posting_ids=None, source=None, min_cha
     sql += " ORDER BY posting_id"
     if limit:
         sql += f" LIMIT {int(limit)}"
-    cols = ["posting_id", "source", "title", "text", "source_field"]
+    cols = ["posting_id", "source", "title", "text", "source_field", "duties_source"]
     return [dict(zip(cols, r)) for r in con.execute(sql, params).fetchall()]
 
 

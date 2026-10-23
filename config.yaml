@@ -12,6 +12,77 @@ llm:
   max_tokens: 2000
   max_input_chars: 8000     # truncate very long postings
 
+usajobs:                    # python -m src.ingest.load_usajobs (Historic JOA API)
+  open_date_start: "2025-01-01"
+  open_date_end: "2026-06-30"
+  series: [                 # occupational series codes, see table usajobs_occ_series
+    "0610", "0630", "0633",                    # medical
+    "0803", "0850", "0855", "0856",            # engineering
+    "2210",                                    # IT
+    "0510", "0511", "1102",                    # accounting, auditing, contracting
+    "0201", "0343",                            # HR, management analysis
+    "0905", "1811", "0018",                    # legal, investigation, safety
+    "2805", "2810",                            # electrical trades (FWS)
+  ]
+  max_per_series: 150       # load cap; extraction sampling is a separate, smaller step
+  seed: 42
+  min_duties_chars: 200     # shorter duties -> is_usable = false
+  include_public_notice: true  # public_notice postings stay flagged but are eligible for extraction sampling
+  raw_dir: data/raw/usajobs # every API response is cached here
+  request_delay_s: 0.3      # per worker, after each uncached request
+  max_retries: 5
+  text_workers: 4           # parallel announcementtext requests (metadata paging stays sequential)
+
+rules:                      # python -m src.extract_rules
+  prompt_version: rules-v2  # rules-v1 | rules-v2 (RULES in src/extract_rules.py); each version keeps its own rows
+
+extraction_sample:          # python -m src.sample_extraction
+  size: 500                 # spread evenly over series (500 / 18 -> 28 or 27 each)
+  seed: 42
+  out: data/samples/extraction_sample_v1.csv   # new file name per version; committed
+
+topics:                     # python -m src.topics.embed | sweep | finalize
+  input: {kind: task, extractor: rules, prompt_version: rules-v2}   # which statements to cluster
+  model: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 64
+  random_state: 42          # UMAP and the main K-means fit
+  cache_dir: data/cache/topics   # UMAP coordinates
+  umap:
+    n_components: [5, 10]
+    n_neighbors: [15, 30]
+    min_dist: 0.0
+    metric: cosine
+  hdbscan:                  # run on every UMAP setting
+    min_cluster_size: [5, 10, 15, 25]
+    min_samples: [null, 1, 5]   # null = same as min_cluster_size
+    cluster_selection_method: eom
+  kmeans:
+    k: [20, 30, 40, 50, 60, 70, 80]
+    spaces: [raw, umap]     # raw = normalized embeddings; umap = every UMAP setting
+    n_init: 10
+    reassign_to_raw_centroids: true   # final runs only: UMAP K-means texts move to the nearest raw-space centroid
+  stability:
+    seeds: [0, 1, 2]        # K-means init seeds / HDBSCAN subsample seeds
+    subsample_frac: 0.8     # HDBSCAN subsample size
+  selection:                # filter, then highest silhouette; ties -> more clusters (finer leaves)
+    min_stability: 0.6
+    max_largest_pct: 20     # largest cluster, % of assigned unique texts
+    min_clusters: 15
+    max_clusters: 100
+    max_noise_pct: 30       # HDBSCAN only
+    silhouette_tie: 0.005
+    shortlist: 5
+  chosen:                   # set after reviewing the shortlist (stability + granularity, not silhouette rank)
+    hdbscan: rules-v2_hdbscan_u10n30_mcs10_ms1
+    kmeans: rules-v2_kmeans_u10n15_k80
+  secondary:                # set from finalize --scores (both distributions have no natural break; ~top 14%)
+    kmeans_max_gap: 0.025   # ~p15 of the gap after raw-centroid reassignment
+    hdbscan_min_ratio: 0.65 # ~p85 of the 2nd-best / primary soft-membership ratio
+  top_keywords: 5
+  sweep_report: reports/sprint3_sweep.csv
+  shortlist_report: reports/sprint3_shortlist.md
+  final_report: reports/sprint3_final_metrics.csv
+
 cache_dir: data/llm_cache
 token_log: reports/token_log.csv
 

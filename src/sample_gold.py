@@ -10,7 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .config import load_config
-from .db import connect, fetch_postings
+from .db import connect, eligible_sql, fetch_postings
 
 
 def stratified_sample(postings, n, rng):
@@ -49,7 +49,8 @@ def main():
     rng = random.Random(g["seed"])
 
     con = connect(cfg)
-    postings = fetch_postings(con, cfg["kind"], min_chars=200)  # skip near-empty postings
+    postings = fetch_postings(con, cfg["kind"], min_chars=200,  # skip near-empty postings
+                              eligible=eligible_sql(cfg))
     sample = stratified_sample(postings, g["sample_size"] + g["dev_size"], rng)
     dev, gold = sample[:g["dev_size"]], sample[g["dev_size"]:]
     for i, p in enumerate(gold):

@@ -15,26 +15,15 @@ from .llm_client import LLMClient
 PROMPTS = {
     "task": """You extract work TASKS from job postings. A task is an activity the job holder performs.
 Rules:
-- One atomic activity per statement. Split "prepare and present monthly reports" into
-  "Prepare monthly reports" and "Present monthly reports".
-- Write each as an imperative verb phrase: verb + object (+ brief context),
-  e.g. "Analyze monthly sales data".
-- Include only activities the job holder performs. Exclude qualifications, degrees,
-  years of experience, personal traits, benefits, company descriptions, and
-  application instructions.
+- One action per statement. Split "Analyze data and prepare reports" into "Analyze data" and "Prepare reports".
+- Keep shared objects together unless they are clearly different work: "Process invoices and receipts" stays one statement; "Manage budgets and hire staff" becomes two.
+- Start each statement with a base-form verb ("Prepare", not "Prepares" or "Preparing").
+- Keep the object and key context, in 12 words or fewer, e.g. "Prepare monthly financial reports".
+- Drop filler such as "You will be responsible for", "The candidate will", "Ability to".
+- List each task once per posting, even if the posting repeats it.
+- Skip requirements and qualifications (experience, degrees, certifications, "proficient in Excel"), personal traits, company or agency descriptions, benefits, salary, application instructions, and vague catch-alls ("other duties as assigned", "support the team").
 - Stay faithful to the text. Do not invent or generalize tasks.
-- Do not include company names or personal details.
 - If the posting describes no tasks, return an empty list.""",
-    "skill": """You extract SKILLS from job postings. A skill is a capability the job requires:
-a tool, technology, method, body of knowledge, or interpersonal ability.
-Rules:
-- One atomic skill per statement. Split "Python, SQL and Tableau" into three statements.
-- Write each as a short noun phrase (1-6 words), e.g. "SQL", "Financial modeling",
-  "Stakeholder communication".
-- Exclude degrees, years of experience, certifications-as-requirements, personal
-  traits without a capability (e.g. "hardworking"), benefits, and application instructions.
-- Stay faithful to the text. Do not invent skills.
-- If the posting requires no skills, return an empty list.""",
 }
 
 TOOL_NAME = "record_statements"
@@ -48,7 +37,7 @@ SCHEMA = {
                 "properties": {
                     "text": {"type": "string", "description": "The atomic statement."},
                     "evidence": {"type": "string",
-                                 "description": "A short exact phrase from the posting it came from."},
+                                 "description": "At most 10 words copied from the posting line it came from."},
                 },
                 "required": ["text", "evidence"],
             },

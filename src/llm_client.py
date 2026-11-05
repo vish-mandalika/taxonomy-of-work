@@ -93,28 +93,40 @@ class LLMClient:
         return block.input, usage
 
     def _call_groq(self, system, user, tool_name, schema):
-        # OpenAI-style function calling; forcing the tool returns JSON matching `schema`.
-        resp = self._client.chat.completions.create(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            temperature=0,
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            tools=[{"type": "function",
-                    "function": {"name": tool_name,
-                                 "description": "Record the extracted statements.",
-                                 "parameters": schema}}],
-            tool_choice={"type": "function", "function": {"name": tool_name}},
-        )
-        choice = resp.choices[0]
-        if choice.finish_reason == "length":
-            raise RuntimeError("Output truncated; raise llm.max_tokens")
-        calls = choice.message.tool_calls or []
-        raw = calls[0].function.arguments if calls else (choice.message.content or "")
-        result = json.loads(raw)  # raises if the model returned invalid JSON
-        usage = {"input_tokens": resp.usage.prompt_tokens,
-                 "output_tokens": resp.usage.completion_tokens}
-        return result, usage
+        # JSON mode is more reliable than forced tool calls on Groq's open models,
+        # which sometimes skip the tool call or emit broken JSON. Retry up to 3 times.
+        import groq
+        instructions = (system + "\n\nReturn ONLY a JSON object that matches this JSON schema, "
+                        "with no other text:\n" + json.dumps(schema))
+        usage = {"input_tokens": 0, "output_tokens": 0}
+        last_err = None
+        for _ in range(3):
+            try:
+                resp = self._client.chat.completions.create(
+                    model=self.model,
+                    max_tokens=self.max_tokens,
+                    temperature=0,
+                    response_format={"type": "json_object"},
+                    extra_body={"reasoning_effort": "low"},
+                    messages=[{"role": "system", "content": instructions},
+                              {"role": "user", "content": user}],
+                )
+            except groq.BadRequestError as e:  # e.g. json_validate_failed
+                last_err = e
+                continue
+            usage["input_tokens"] += resp.usage.prompt_tokens
+            usage["output_tokens"] += resp.usage.completion_tokens
+            choice = resp.choices[0]
+            if choice.finish_reason == "length":
+                last_err = RuntimeError("output truncated; raise llm.max_tokens")
+                continue
+            try:
+                return json.loads(choice.message.content or ""), usage
+            except json.JSONDecodeError as e:
+                last_err = e
+        if usage["input_tokens"]:
+            self._log_tokens(usage)  # still record tokens spent on failed attempts
+        raise RuntimeError(f"no valid JSON after 3 attempts: {last_err}")
 
     def _log_tokens(self, usage):
         new = not self.token_log.exists()

@@ -26,8 +26,8 @@ SHEETS = ["Summary", "Gold_Labels", "Labeler_Agreement", "Extraction_Scores", "E
           "Hand_Review", "Token_Usage"]
 
 
-def read_csv(path):
-    return pd.read_csv(path, encoding="utf-8-sig")
+def read_csv(path, **kw):
+    return pd.read_csv(path, encoding="utf-8-sig", **kw)
 
 
 # ---------- one builder per sheet: return (DataFrame or None, sources, note) ----------
@@ -217,6 +217,22 @@ def hierarchy(cfg, args):
 
 
 def onet_eval(cfg, args):
+    final_summ, final_leaves = REPORTS / "sprint4_onet_final_summary.csv", REPORTS / "sprint4_onet_final_leaves.csv"
+    if final_summ.exists():  # final taxonomy first; Sprint 3 run results kept below for comparison
+        s = read_csv(final_summ)
+        frames = [s.assign(level="FINAL TAXONOMY")]
+        old = REPORTS / "sprint4_onet_summary.csv"
+        if old.exists():
+            frames.append(read_csv(old).assign(level="SPRINT 3 RUNS (for comparison)"))
+        if final_leaves.exists():
+            frames.append(read_csv(final_leaves, dtype={"leaf": str}).assign(level="final leaf"))
+        df = pd.concat(frames, ignore_index=True)
+        df.insert(0, "level", df.pop("level"))
+        r = s.set_index("variant").loc["leaves_core_fallback"]
+        note = (f"Final 46 leaves: GWA coverage {int(r.gwas_covered)}/{int(r.gwas_total)}, purity "
+                f"{r.purity_weighted:.2f} (core only {s.set_index('variant').loc['leaves_core', 'purity_weighted']:.2f}; "
+                f"chance {r.chance_purity:.2f}, {r.lift_over_chance:.1f}x), NN agreement {r.nn_agreement:.2f}")
+        return df, [str(p) for p in (final_summ, old, final_leaves) if p.exists()], note
     summ = REPORTS / "sprint4_onet_summary.csv"
     topic_files = sorted(REPORTS.glob("sprint4_onet_topics_*.csv"))
     if not summ.exists() and not topic_files:

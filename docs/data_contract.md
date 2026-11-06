@@ -154,9 +154,9 @@ noise-fallback step.
 
 `topics` joined to `topic_persistence`, keeping `persistent = true`. It adds the
 `persistence`, `mean_best_jaccard`, `min_best_jaccard` and `n_other_runs` columns.
-**Downstream evaluation and naming should read leaf topics from this view**, filtered by
-`run_id`, because it spans every seed-stability run. Treat topics that are not in it as
-provisional.
+This view lists the persistent topics, filtered by `run_id` because it spans every
+seed-stability run. The **final Sprint 4 leaf set** also includes provisional leaves, so use
+`topic_nodes` (level 1) for it, and `hierarchy_leaf_membership` for leaf membership.
 
 ## topic_fallback
 
@@ -184,8 +184,9 @@ later without rerunning (see `reports/sprint4_fallback_sensitivity.csv`). `topic
 
 ## persistent_membership (view)
 
-Leaf membership for downstream use. Core rows are the `topic_membership` primary rows whose
-topic is in `persistent_topics`. Fallback rows are the `topic_fallback` rows with
+Membership of the persistent topics (core + fallback). It is superseded for downstream use
+by `hierarchy_leaf_membership`, which adds the provisional leaves. Core rows are the
+`topic_membership` primary rows whose topic is in `persistent_topics`. Fallback rows are the `topic_fallback` rows with
 `assigned = true`. Each statement appears at most once per run.
 
 | Column | Meaning |
@@ -196,6 +197,59 @@ topic is in `persistent_topics`. Fallback rows are the `topic_fallback` rows wit
 | `strength_kind` | `hdbscan_soft` or `cosine`. Strengths are **not comparable** across kinds |
 
 Statements in neither are unassigned. They are in `topic_fallback` with `assigned = false`.
+
+## topic_nodes
+
+Every node of the topic hierarchy (`src/topics/hierarchy.py`): leaves (level 1), L2 parents
+and L3 parents. **One hierarchy per run.** A rewrite replaces all of that run's rows. The
+current one is `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10_ward_L2-12_L3-5`: Ward linkage,
+46 leaves (43 persistent + 3 provisional), 12 L2 parents and 5 L3 parents.
+
+| Column | Meaning |
+|---|---|
+| `node_id` | PK. Leaves: the `topics.topic_id`. Parents: `{hierarchy_id}:L2-{nn}` / `{hierarchy_id}:L3-{n}` |
+| `hierarchy_id` | `{run_id}_{avg\|ward}_L2-{k}_L3-{k}` |
+| `run_id`, `method` | Topic run; linkage method |
+| `level` | 1 = leaf, 2, 3 |
+| `topic_id` | Leaves only |
+| `provisional` | True for provisional leaves: non-persistent topics with ≥ 25 statements and ≤ 20% assigned by the fallback (031, 032, 056). False for persistent leaves and all parents |
+| `name` | Leaves: the stored topic name. Parents: **placeholder**, c-TF-IDF top 5 over the parent's unique texts with the agency stoplist. Final names come from manual review |
+| `size` | Statements in `hierarchy_leaf_membership` under the node |
+| `n_children` | Direct children (0 for leaves) |
+| `centroid` | Leaves: stored topic centroid. Parents: size-weighted mean of child centroids, re-normalized |
+| `params` | JSON: method, cut sizes, provisional rule, parent-naming rule and stoplist |
+| `created_at` | UTC write time |
+
+Parents are **not** stored in `topics`. Existing readers take every `topics` row of a run and
+parse topic numbers from `topic_id`.
+
+## topic_hierarchy
+
+One edge per child. PK `(hierarchy_id, child_id)`. L2 and L3 are cuts of the same dendrogram
+over leaf centroids, so they nest.
+
+| Column | Meaning |
+|---|---|
+| `parent_id`, `child_id` | FK → `topic_nodes.node_id` |
+| `level` | The parent's level (2 or 3) |
+| `method` | `ward` or `average` |
+| `merge_distance` | Dendrogram height of the parent's subtree: its highest internal merge, in the method's units (Ward distance or cosine); 0 for a one-child parent |
+| `run_id`, `hierarchy_id` | As in `topic_nodes` |
+
+## hierarchy_leaf_membership (view)
+
+**The final leaf membership for Sprint 4.** Downstream evaluation, naming and reporting
+should read it. It contains:
+- `persistent_membership` (core + fallback rows);
+- plus every primary `topic_membership` row of the provisional leaves in `topic_nodes`
+  (`membership = 'provisional'`, `strength_kind = 'hdbscan_soft'`);
+- minus fallback rows for statements that belong to a provisional leaf. Provisional topics
+  keep all their members. 15 such rows are excluded for the current run, and `topic_fallback`
+  is unchanged.
+
+Same columns as `persistent_membership`. Each statement appears at most once per run, and
+every `topic_id` is a level-1 node. Current run: 1,561 core + 356 fallback + 117 provisional
+= 2,034 statements.
 
 ## Notes for Section B (skills)
 

@@ -1,0 +1,71 @@
+Topic hierarchy for rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10
+hierarchy_id rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10_ward_L2-12_L3-5: ward linkage, 5 L3 / 12 L2 parents, 46 leaves (43 persistent + 3 provisional), 2,034 leaf statements
+Each line: id  (statements)  name. Parent names are c-TF-IDF placeholders with the agency stoplist; leaf names are the stored topic names. [provisional] = non-persistent leaf.
+
+L3-1  (408)  care, patient, treatment, physical, food
+    L2-01  (201)  treatment, care, patient, therapy, physical
+        011  (50)  document, medical record, discharge, notes, record
+        010  (46)  physical, therapy, physical therapy, treatment, pt
+        013  (27)  treatment, treatment plan, therapeutic, plan, goals
+        004  (36)  veteran, veterans, care, care veterans, quality care
+        008  (42)  nursing, care, nursing care, support colleagues, sharing provide
+    L2-02  (207)  nutrition, food, section, care, medical
+        001  (176)  food, nutrition, section, food operations, operations section
+        002  (17)  ihsc, medical, non, detained non, detained
+        003  (14)  anesthesia, anesthetic, administer, pre, patients
+
+L3-2  (533)  work, training, provide, management, personnel
+    L2-03  (218)  participate, management, provide, human, hr
+        068  (42)  hr, human, human resources, resources, human resource
+        043  (39)  branch, division, oversight, provide oversight, execution
+        044  (56)  army, military, dod, air force, personnel
+        037  (38)  lead, initiatives, project, process improvement, planning
+        021  (29)  participate, conferences, meetings, participate meetings, projects
+        036  (14)  liaison, organizations, maintain, maintain liaison, private
+    L2-04  (133)  performance, employees, actions, employee, management
+        045  (25)  supervisory, supervise, supervisory functions, employees, business relationship
+        072  (35)  position, classification, positions, position management, management
+        061  (56)  performance, employee, performance standards, employees, managers
+        066  (17)  disciplinary, employees, relations, provide advice, relations issues
+    L2-05  (182)  training, work, schedules, plan, develop
+        006  (20)  crew, lineman, lineman foreman, foreman iii, foreman
+        042  (72)  training, competency, cy program, apprentice, craft
+        049  (36)  duties, duties assigned, perform duties, assigned perform, perform
+        057  (54)  work, short, schedules, long, priorities
+
+L3-3  (409)  systems, equipment, electrical, maintenance, repair
+    L2-06  (284)  equipment, systems, electrical, repair, maintenance
+        047  (55)  warfare, drydock, weapon, systems, ship
+        014  (23)  maintenance, materials, material management, operations maintenance, adequate
+        050  (206)  equipment, repair, electrical, install, systems
+    L2-07  (125)  systems, technical, information, software, support
+        015  (13)  portfolio, networking communications, networking, communications, communications portfolio
+        051  (35)  database, software, information, agency wide, agency
+        052  (23)  ic, cybersecurity, security, cyberspace systems, security program
+        055  (14)  security, network, server, user accounts, systems implement
+        053  (14)  customer, support services, technical support, range customer, analyze customer
+        056  (26)  technical, problems, technical problems, products, malfunctions  [provisional]
+
+L3-4  (106)  criminal, legal, investigations, polygraph, investigative
+    L2-08  (106)  criminal, legal, investigations, polygraph, investigative
+        000  (15)  polygraph, examinations, foreign, dea, polygraph support
+        031  (31)  legal, litigation, legal issues, case, research  [provisional]
+        032  (60)  criminal, investigations, investigative, law enforcement, enforcement  [provisional]
+
+L3-5  (578)  accounting, financial, program, audit, reports
+    L2-09  (48)  reports, prepare, data, report, monthly
+        033  (15)  survey, inquiries, sa, general standards, comptroller general
+        040  (16)  monthly, reports, raters, monthly reports, statistics
+        041  (17)  reports, records, improper, end, report
+    L2-10  (191)  safety, compliance, policies, regulations, construction
+        018  (79)  accidents, injury, accident, incidents, causes
+        034  (81)  compliance, policies, regulations, procedures, policies procedures
+        058  (31)  construction, building, specifications, new construction, plans specifications
+    L2-11  (226)  accounting, financial, audit, internal, provide
+        016  (12)  investment, advisers, investment advisers, company, companies
+        019  (85)  audit, audits, auditors, internal, agency
+        020  (129)  accounting, financial, accounts, accounting systems, records
+    L2-12  (113)  program, procurement, cost, contracting, programs
+        060  (50)  program, program operations, effectiveness, research, improvement
+        059  (28)  cost, cost estimates, estimates, analysis, perform cost
+        069  (35)  procurement, department, procurement contracting, treasury, contracting

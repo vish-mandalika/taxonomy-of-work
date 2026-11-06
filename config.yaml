@@ -95,6 +95,21 @@ topics:                     # python -m src.topics.embed | sweep | finalize
     pool_report: reports/sprint4_fallback_pool.csv
     lowmargin_report: reports/sprint4_fallback_lowmargin_pairs.csv
     lowmargin_top: 15
+  hierarchy:                # python -m src.topics.hierarchy: leaves -> L2 parents -> L3 parents
+    run: rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10
+    provisional_min_size: 25        # non-persistent topic becomes a provisional leaf if >= this many statements
+    provisional_max_fallback_pct: 20  # ... and <= this % of its statements were assigned by the fallback
+    methods: [average, ward]        # average = cosine distance (primary); ward = Euclidean on unit centroids
+    l2_sizes: [10, 12, 15]
+    l3_sizes: [4, 5, 6]
+    chosen: {method: ward, l2: 12, l3: 5}      # chosen after the dry run: no one-child L2 parents, max L2 14%, best lift over chance
+    lowmargin_top: 30               # top unordered (top1, top2) pairs from topic_fallback with margin < fallback.min_margin
+    review_pairs: ["043-045", "044-068", "004-008", "004-010", "000-032", "053-056", "068-072", "034-060"]
+    max_parent_share: 25            # flag L2 parents holding > this % of leaf statements
+    tree_report: reports/sprint4_hierarchy_tree.txt
+    eval_report: reports/sprint4_hierarchy_eval.md
+    sweep_report: reports/sprint4_hierarchy_sweep.csv
+    figure: reports/figures/hierarchy_dendrogram.png
   selection:                # filter, then highest silhouette; ties -> more clusters (finer leaves)
     min_stability: 0.6
     max_largest_pct: 20     # largest cluster, % of assigned unique texts

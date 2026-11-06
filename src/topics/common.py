@@ -243,8 +243,10 @@ def centroids(X, labels):
     return C / np.linalg.norm(C, axis=1, keepdims=True)
 
 
-def ctfidf_keywords(texts, labels, top_n):
-    """c-TF-IDF (BERTopic-style) top terms per cluster, from unique texts."""
+def ctfidf_keywords(texts, labels, top_n, exclude=None):
+    """c-TF-IDF (BERTopic-style) top terms per cluster, from unique texts.
+    exclude: terms to drop after ranking (e.g. the agency stoplist). A single word drops every
+    keyword containing that token; a phrase ("air force") drops keywords containing the phrase."""
     from sklearn.feature_extraction.text import CountVectorizer
     K = labels.max() + 1
     docs = [" ".join(t for t, l in zip(texts, labels) if l == c) for c in range(K)]
@@ -254,7 +256,12 @@ def ctfidf_keywords(texts, labels, top_n):
     idf = np.log(1 + tf.sum(axis=1).mean() / np.maximum(tf.sum(axis=0), 1))
     scores = tf_norm * idf
     vocab = cv.get_feature_names_out()
-    return [[vocab[j] for j in np.argsort(-scores[c])[:top_n]] for c in range(K)]
+    if not exclude:
+        return [[vocab[j] for j in np.argsort(-scores[c])[:top_n]] for c in range(K)]
+    words = {e.lower() for e in exclude if " " not in e.strip()}
+    phrases = [" ".join(e.lower().split()) for e in exclude if " " in e.strip()]
+    keep = np.array([not (words & set(v.split()) or any(p in v for p in phrases)) for v in vocab])
+    return [[vocab[j] for j in np.argsort(-scores[c]) if keep[j]][:top_n] for c in range(K)]
 
 
 def representatives(X, labels, C, c, n=3):

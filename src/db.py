@@ -94,6 +94,27 @@ def ensure_topic_tables(con):
         )""")
 
 
+def ensure_topic_persistence_table(con):
+    """Per-topic persistence across UMAP seeds (src/topics/seed_stability.py), plus the
+    persistent_topics view that downstream evaluation and naming read from."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS topic_persistence (
+            topic_id          VARCHAR PRIMARY KEY,
+            run_id            VARCHAR NOT NULL,
+            persistence       DOUBLE NOT NULL,
+            persistent        BOOLEAN NOT NULL,
+            mean_best_jaccard DOUBLE,
+            min_best_jaccard  DOUBLE,
+            n_other_runs      INTEGER NOT NULL,
+            created_at        TIMESTAMP
+        )""")
+    con.execute("""
+        CREATE OR REPLACE VIEW persistent_topics AS
+        SELECT t.*, p.persistence, p.mean_best_jaccard, p.min_best_jaccard, p.n_other_runs
+        FROM topics t JOIN topic_persistence p USING (topic_id)
+        WHERE p.persistent""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (

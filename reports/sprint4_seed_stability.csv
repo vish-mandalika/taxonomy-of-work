@@ -1,0 +1,93 @@
+# run_id: rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10
+# base_run_id: rules-v2_hdbscan_u10n30_mcs10_ms1
+# umap_seeds: [42, 0, 1, 2, 3, 4, 5, 6, 7, 8]
+# reference_rule: size_weighted
+# reference_seed: 4
+# min_jaccard: 0.5  min_frac: 0.7  agency_stoplist: False
+# rationale: Reference selected by size-weighted mean best-match Jaccard (seed 4 = 0.672 vs seed 1 = 0.669, effectively tied). Unweighted selection picked seed 1 (0.674) but favors the coarsest run (65 topics); finer leaves are preferred because the hierarchy can merge topics but not split them.
+# per-seed reference scores (seed, topics, unweighted, size_weighted):
+#   seed 42, 76, 0.6053, 0.6305
+#   seed 0, 73, 0.5874, 0.6348
+#   seed 1, 65, 0.6741, 0.669
+#   seed 2, 68, 0.63, 0.6205
+#   seed 3, 76, 0.5972, 0.6476
+#   seed 4, 73, 0.6262, 0.6716  <- reference
+#   seed 5, 74, 0.6006, 0.6533
+#   seed 6, 77, 0.5788, 0.6326
+#   seed 7, 75, 0.5974, 0.6285
+#   seed 8, 68, 0.606, 0.6235
+# read with pandas.read_csv(path, comment='#')
+run_id,topic_id,size,n_texts,name,persistence,persistent,mean_best_jaccard,min_best_jaccard,jaccard_seed42,jaccard_seed0,jaccard_seed1,jaccard_seed2,jaccard_seed3,jaccard_seed5,jaccard_seed6,jaccard_seed7,jaccard_seed8
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:000,15,15,"polygraph, examinations, foreign, dea, polygraph support",1.0,True,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:001,176,67,"food, nutrition, section, food operations, operations section",0.8889,True,0.7872,0.4886,0.5284,1.0,0.9943,0.9943,0.5625,0.9943,0.9943,0.4886,0.5284
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:002,17,17,"ihsc, medical, non, detained non, detained",1.0,True,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:003,13,13,"anesthesia, anesthetic, administer, pre, patients",1.0,True,0.8297,0.7059,0.7647,0.8462,0.7059,0.9286,0.8462,0.8462,0.7647,1.0,0.7647
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:004,34,20,"veteran, veterans, care, care veterans, quality care",1.0,True,0.9447,0.85,0.8947,0.9714,0.85,1.0,0.8718,0.9714,1.0,0.9714,0.9714
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:005,15,13,"mobility, early mobility, early, icu, adaptive",0.1111,False,0.0708,0.0,0.5789,0.0581,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:006,18,16,"crew, lineman, lineman foreman, foreman iii, foreman",1.0,True,0.9259,0.7778,1.0,1.0,0.9444,0.9444,0.9444,0.9444,0.7778,0.9444,0.8333
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:007,12,10,"leadership, care, position responsibilities, responsibilities demonstrate, leadership experience",0.2222,False,0.3913,0.0,0.25,0.0,1.0,0.3333,0.1951,0.0,0.4286,0.3143,1.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:008,24,17,"nursing, care, nursing care, support colleagues, sharing provide",0.8889,True,0.717,0.4444,0.8,0.8,0.8,0.8,0.5641,0.8,0.4444,0.6111,0.8333
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:009,47,40,"care, patient, medical center, patient care, medical",0.2222,False,0.4043,0.3191,0.5323,0.3404,0.4255,0.4167,0.3962,0.3191,0.3889,0.3191,0.5
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:010,41,38,"physical, therapy, physical therapy, treatment, pt",0.8889,True,0.825,0.2752,1.0,0.2752,0.8667,0.878,0.8293,0.9756,0.9268,0.7872,0.8864
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:011,30,13,"document, medical record, discharge, notes, record",0.8889,True,0.664,0.2013,0.75,0.2013,0.5472,0.75,0.8485,0.7436,0.9062,0.5472,0.6818
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:012,14,13,"referrals, patient, treatment, treatment team, patient caseload",0.5556,False,0.4187,0.094,0.4444,0.094,0.5263,0.6,0.3714,0.5,0.5882,0.55,0.0943
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:013,24,21,"treatment, treatment plan, therapeutic, plan, goals",0.8889,True,0.6231,0.1611,0.5,0.1611,0.7692,0.7308,0.8333,0.6,0.8333,0.68,0.5
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:014,14,14,"maintenance, materials, material management, operations maintenance, adequate",1.0,True,0.8414,0.7222,0.8571,0.8571,0.8571,0.9286,0.9286,0.7222,0.7778,0.7778,0.8667
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:015,13,13,"portfolio, networking communications, networking, communications, communications portfolio",0.7778,True,0.6806,0.0,0.9231,0.0,0.9231,0.7692,0.8462,0.9231,0.6667,0.6,0.4737
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:016,12,12,"investment, advisers, investment advisers, company, companies",0.8889,True,0.7754,0.0,0.9167,0.0,0.9167,0.9167,0.8462,0.8333,0.8462,0.8571,0.8462
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:017,16,12,"inspections, conduct, recurring inspections, worksites, timely repairs",0.6667,False,0.5411,0.0548,0.7222,0.8333,0.055,0.0548,0.8824,0.5172,0.8889,0.8421,0.0737
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:018,40,34,"accidents, injury, accident, incidents, causes",0.7778,True,0.7947,0.137,0.9512,0.9756,0.1375,0.137,0.9756,0.9756,1.0,1.0,1.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:019,79,77,"audit, audits, auditors, internal, agency",1.0,True,0.8549,0.8,0.9,0.8182,0.8276,0.825,0.9,0.9,0.8481,0.8,0.875
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:020,129,129,"accounting, financial, accounts, accounting systems, records",0.7778,True,0.7339,0.2636,0.9143,0.9143,0.927,0.2636,0.9149,0.2791,0.8714,0.6,0.9203
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:021,24,24,"participate, conferences, meetings, participate meetings, projects",0.7778,True,0.6807,0.4043,0.8333,0.9167,0.7778,0.875,0.5417,0.5128,0.4872,0.7778,0.4043
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:022,12,11,"iaa, interagency, ensuring, policy, requirements",0.0,False,0.2011,0.1538,0.1667,0.1667,0.1538,0.1818,0.2727,0.1818,0.3529,0.1667,0.1667
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:023,22,22,"safety, explosive safety, explosive, explosives, weapon",0.6667,False,0.5413,0.0753,0.6286,0.7391,0.0756,0.0753,0.88,0.6667,0.7917,0.913,0.1014
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:024,12,12,"commissioner, oig, legal advice, legal, controller",0.3333,False,0.3538,0.0,0.6,0.0,0.5455,0.0719,0.2619,0.3636,0.5,0.375,0.4667
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:025,10,10,"oig, ethics, hud, ethics program, agency ethics",0.3333,False,0.3222,0.0,0.5625,0.0,0.3333,0.0599,0.2439,0.303,0.5556,0.3125,0.5294
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:026,19,19,"aviation, safety, force, naval aviation, amc",0.6667,False,0.5764,0.0651,0.8095,0.9,0.0653,0.0651,0.9,0.7,0.8421,0.8182,0.0876
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:027,88,81,"safety, health, occupational, occupational health, safety occupational",0.0,False,0.3566,0.236,0.3371,0.236,0.3024,0.3014,0.4494,0.2614,0.4333,0.4891,0.3991
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:028,16,15,"briefings, oral, volunteers, presentation, correspondence",0.6667,False,0.6427,0.3182,0.625,0.8125,0.8125,0.8235,0.8125,0.3784,0.3889,0.8125,0.3182
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:029,17,15,"hazards, control eliminate, eliminate, hazardous, risk",0.5556,False,0.4387,0.0582,0.3939,0.6111,0.0584,0.0582,0.5263,0.6667,0.9444,0.6111,0.0783
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:030,16,16,"osha, hazards, surveys, working conditions, hazardous",0.3333,False,0.3418,0.0548,0.4062,0.65,0.055,0.0548,0.3684,0.2069,0.65,0.6111,0.0737
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:031,31,30,"legal, litigation, legal issues, case, research",0.6667,False,0.5955,0.1856,0.2583,0.8125,0.7778,0.1856,0.2897,0.6364,0.7879,0.7632,0.8485
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:032,60,54,"criminal, investigations, investigative, law enforcement, enforcement",0.3333,False,0.5088,0.3593,0.5,0.5833,0.4667,0.3593,0.4911,0.4167,0.4833,0.8451,0.4333
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:033,11,11,"survey, inquiries, sa, general standards, comptroller general",0.8889,True,0.8761,0.4762,1.0,1.0,1.0,0.9091,0.8333,1.0,0.8333,0.4762,0.8333
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:034,49,47,"compliance, policies, regulations, procedures, policies procedures",1.0,True,0.9167,0.7656,0.7903,1.0,0.98,0.7656,0.9796,0.8136,1.0,0.9608,0.96
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:035,11,11,"vendor, payment, documents, outgoing, leave diem",0.4444,False,0.4352,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.9167,0.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:036,10,10,"liaison, organizations, maintain, maintain liaison, private",0.8889,True,0.5776,0.0,0.625,0.625,0.5556,0.7143,0.0,0.7143,0.7143,0.625,0.625
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:037,33,18,"lead, initiatives, project, process improvement, planning",1.0,True,0.8726,0.7778,0.9167,1.0,0.9429,0.7941,0.8684,0.8205,0.7778,0.8649,0.8684
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:038,10,10,"changes, work, resource, justify, plans schedules",0.0,False,0.0363,0.0,0.0,0.0,0.0167,0.0179,0.0678,0.1475,0.0603,0.0161,0.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:039,16,16,"recommendations, packages, programs policies, mwr, impact",0.0,False,0.1031,0.0,0.4444,0.0,0.04,0.0,0.3,0.0377,0.0385,0.0286,0.0385
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:040,14,13,"monthly, reports, raters, monthly reports, statistics",0.7778,True,0.7844,0.4242,1.0,0.4828,0.5,0.875,1.0,1.0,0.7778,0.4242,1.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:041,14,12,"reports, records, improper, end, report",0.7778,True,0.7674,0.3871,0.9333,0.3871,0.5,0.9333,0.9286,0.9333,1.0,0.4242,0.8667
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:042,62,59,"training, competency, cy program, apprentice, craft",1.0,True,0.8254,0.7143,0.7143,0.7903,0.9375,0.7778,0.9385,0.7903,0.7879,0.7536,0.9385
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:043,23,23,"branch, division, oversight, provide oversight, execution",1.0,True,0.8107,0.6389,0.8077,0.7097,0.8261,0.6389,0.9583,0.9583,0.697,0.9583,0.7419
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:044,41,41,"army, military, dod, air force, personnel",1.0,True,0.7679,0.6667,0.6667,0.7073,0.7619,0.7143,0.6667,0.814,0.75,0.878,0.9524
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:045,14,14,"supervisory, supervise, supervisory functions, employees, business relationship",1.0,True,0.8841,0.7647,0.9333,0.8235,0.9333,0.8235,0.875,0.875,1.0,0.9286,0.7647
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:046,13,13,"mission, wings, technical, mission accomplishment, mission readiness",0.4444,False,0.4571,0.0,0.1961,0.8462,0.7857,0.0,0.6842,0.0,0.8667,0.48,0.2549
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:047,36,36,"warfare, drydock, weapon, systems, ship",1.0,True,0.7651,0.5,0.68,0.6111,0.5278,0.5,0.9722,0.9444,1.0,0.9444,0.7059
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:048,49,48,"engineering, electrical, electrical engineering, electronics, engineers",0.2222,False,0.3972,0.2857,0.3061,0.537,0.2857,0.449,0.36,0.3265,0.3061,0.3061,0.6981
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:049,36,15,"duties, duties assigned, perform duties, assigned perform, perform",1.0,True,0.997,0.973,1.0,1.0,1.0,1.0,1.0,0.973,1.0,1.0,1.0
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:050,197,186,"equipment, repair, electrical, install, systems",0.7778,True,0.7204,0.3198,0.5736,0.3198,0.9091,0.9394,0.9394,0.9543,0.4315,0.9086,0.5076
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:051,31,31,"database, software, information, agency wide, agency",1.0,True,0.7946,0.65,0.7647,0.8571,0.8125,0.7222,0.9688,0.8611,0.8387,0.6765,0.65
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:052,21,21,"ic, cybersecurity, security, cyberspace systems, security program",0.8889,True,0.7383,0.4545,0.7619,0.8095,0.9048,0.6667,0.9048,0.6667,0.4545,0.7143,0.7619
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:053,10,10,"customer, support services, technical support, range customer, analyze customer",0.7778,True,0.6847,0.1163,0.7692,1.0,0.8182,1.0,0.5,0.3333,1.0,0.1163,0.625
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:054,14,14,"avionics, engineering, embedded systems, avionics engineering, engineering investigations",0.1111,False,0.3049,0.1333,0.3043,0.52,0.1333,0.3889,0.4118,0.1522,0.4118,0.1628,0.2593
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:055,14,13,"security, network, server, user accounts, systems implement",0.8889,True,0.7585,0.1628,0.875,0.875,0.875,0.875,0.875,0.5385,0.875,0.1628,0.875
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:056,26,26,"technical, problems, technical problems, products, malfunctions",0.4444,False,0.4239,0.2105,0.375,0.5385,0.6154,0.525,0.2778,0.5476,0.4231,0.3023,0.2105
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:057,44,41,"work, short, schedules, long, priorities",1.0,True,0.8558,0.7049,0.898,1.0,0.8627,0.9362,0.8302,0.7049,0.8462,0.7778,0.8462
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:058,15,13,"construction, building, specifications, new construction, plans specifications",0.7778,True,0.4671,0.1228,0.5217,0.5,0.5652,0.5714,0.5556,0.1818,0.1228,0.56,0.625
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:059,16,16,"cost, cost estimates, estimates, analysis, perform cost",1.0,True,0.8172,0.6818,0.7273,1.0,0.7619,0.7619,1.0,0.7778,0.6818,0.8824,0.7619
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:060,35,35,"program, program operations, effectiveness, research, improvement",1.0,True,0.8409,0.7,0.8537,0.7292,0.9189,0.8158,0.7,0.85,0.8333,0.9211,0.9459
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:061,30,25,"performance, employee, performance standards, employees, managers",0.8889,True,0.6028,0.439,0.7333,0.439,0.7812,0.7097,0.5333,0.5,0.5,0.7143,0.5143
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:062,14,14,"engineers, coordinate, architect, construction, project",0.5556,False,0.5952,0.114,0.75,0.9286,0.5417,0.4815,1.0,0.3,0.114,0.8125,0.4286
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:063,19,19,"contractor, contract, specifications, technical, contractors",0.4444,False,0.4221,0.1681,0.5238,0.5263,0.3125,0.3636,0.75,0.3043,0.1681,0.5263,0.3235
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:064,45,45,"project, budget, projects, resources, objectives",0.6667,False,0.5792,0.3111,0.6613,0.5,0.5652,0.9167,0.6,0.3111,0.3982,0.7818,0.4783
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:065,11,11,"improvements, process performance, implement process, increasing, processes",0.6667,False,0.5623,0.18,0.1897,0.18,0.7857,0.7857,0.22,0.6667,0.7333,0.75,0.75
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:066,14,13,"disciplinary, employees, relations, provide advice, relations issues",0.7778,True,0.6084,0.1186,0.6364,0.7857,0.7,0.5,0.3023,0.6471,0.1186,1.0,0.7857
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:067,28,28,"contracting, contracting officer, contract, administration, officer",0.6667,False,0.5747,0.2373,0.4,0.7429,0.7568,0.75,0.6429,0.2373,0.7647,0.6389,0.2393
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:068,37,37,"hr, human, human resources, resources, human resource",1.0,True,0.7676,0.6304,0.7073,0.814,0.8409,0.7551,0.6304,0.8222,0.8043,0.7115,0.8222
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:069,21,21,"procurement, department, procurement contracting, treasury, contracting",0.7778,True,0.6278,0.178,0.7,0.7273,0.913,0.6957,0.7727,0.178,0.913,0.5714,0.1795
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:070,28,27,"acquisition, negotiation, contracts, contracting, negotiate",0.2222,False,0.4071,0.2373,0.4,0.4667,0.5897,0.4194,0.2667,0.2373,0.6875,0.3571,0.2393
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:071,12,12,"manpower, rpas, eod, recruitment, hiring",0.1111,False,0.2629,0.0182,0.2941,0.1818,0.0182,0.1296,0.1364,0.9231,0.1852,0.1852,0.3125
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:072,30,29,"position, classification, positions, position management, management",0.8889,True,0.6361,0.4694,0.55,0.5405,0.7097,0.7097,0.4694,0.7333,0.5769,0.9355,0.5

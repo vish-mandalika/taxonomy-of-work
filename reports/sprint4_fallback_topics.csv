@@ -1,0 +1,44 @@
+run_id,topic_id,name,core_size,core_texts,fallback_stmts,after_size,growth_pct,own_cos_p10
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:058,"construction, building, specifications, new construction, plans specifications",15,13,16,31,106.7,0.6859
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:018,"accidents, injury, accident, incidents, causes",40,34,39,79,97.5,0.6325
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:061,"performance, employee, performance standards, employees, managers",30,25,26,56,86.7,0.6157
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:045,"supervisory, supervise, supervisory functions, employees, business relationship",14,14,11,25,78.6,0.7147
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:008,"nursing, care, nursing care, support colleagues, sharing provide",24,17,18,42,75.0,0.6697
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:059,"cost, cost estimates, estimates, analysis, perform cost",16,16,12,28,75.0,0.6798
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:043,"branch, division, oversight, provide oversight, execution",23,23,16,39,69.6,0.6068
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:034,"compliance, policies, regulations, procedures, policies procedures",49,47,34,83,69.4,0.5246
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:011,"document, medical record, discharge, notes, record",30,13,20,50,66.7,0.6725
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:069,"procurement, department, procurement contracting, treasury, contracting",21,21,14,35,66.7,0.6604
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:014,"maintenance, materials, material management, operations maintenance, adequate",14,14,9,23,64.3,0.6431
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:053,"customer, support services, technical support, range customer, analyze customer",10,10,6,16,60.0,0.6091
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:047,"warfare, drydock, weapon, systems, ship",36,36,19,55,52.8,0.5192
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:036,"liaison, organizations, maintain, maintain liaison, private",10,10,5,15,50.0,0.6423
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:060,"program, program operations, effectiveness, research, improvement",35,35,15,50,42.9,0.6504
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:044,"army, military, dod, air force, personnel",41,41,17,58,41.5,0.5784
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:033,"survey, inquiries, sa, general standards, comptroller general",11,11,4,15,36.4,0.6274
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:066,"disciplinary, employees, relations, provide advice, relations issues",14,13,4,18,28.6,0.701
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:057,"work, short, schedules, long, priorities",44,41,10,54,22.7,0.5961
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:041,"reports, records, improper, end, report",14,12,3,17,21.4,0.6496
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:021,"participate, conferences, meetings, participate meetings, projects",24,24,5,29,20.8,0.5473
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:072,"position, classification, positions, position management, management",30,29,5,35,16.7,0.599
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:042,"training, competency, cy program, apprentice, craft",62,59,10,72,16.1,0.5131
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:051,"database, software, information, agency wide, agency",31,31,5,36,16.1,0.539
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:019,"audit, audits, auditors, internal, agency",79,77,12,91,15.2,0.6081
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:037,"lead, initiatives, project, process improvement, planning",33,18,5,38,15.2,0.5619
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:040,"monthly, reports, raters, monthly reports, statistics",14,13,2,16,14.3,0.5549
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:068,"hr, human, human resources, resources, human resource",37,37,5,42,13.5,0.6327
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:013,"treatment, treatment plan, therapeutic, plan, goals",24,21,3,27,12.5,0.5445
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:010,"physical, therapy, physical therapy, treatment, pt",41,38,5,46,12.2,0.6198
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:006,"crew, lineman, lineman foreman, foreman iii, foreman",18,16,2,20,11.1,0.5966
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:052,"ic, cybersecurity, security, cyberspace systems, security program",21,21,2,23,9.5,0.6012
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:003,"anesthesia, anesthetic, administer, pre, patients",13,13,1,14,7.7,0.6236
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:004,"veteran, veterans, care, care veterans, quality care",34,20,2,36,5.9,0.6606
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:050,"equipment, repair, electrical, install, systems",197,186,9,206,4.6,0.419
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:000,"polygraph, examinations, foreign, dea, polygraph support",15,15,0,15,0.0,0.7518
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:001,"food, nutrition, section, food operations, operations section",176,67,0,176,0.0,0.5754
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:002,"ihsc, medical, non, detained non, detained",17,17,0,17,0.0,0.6036
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:015,"portfolio, networking communications, networking, communications, communications portfolio",13,13,0,13,0.0,0.6462
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:016,"investment, advisers, investment advisers, company, companies",12,12,0,12,0.0,0.6057
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:020,"accounting, financial, accounts, accounting systems, records",129,129,0,129,0.0,0.5713
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:049,"duties, duties assigned, perform duties, assigned perform, perform",36,15,0,36,0.0,0.5781
+rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10,rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10:055,"security, network, server, user accounts, systems implement",14,13,0,14,0.0,0.6403

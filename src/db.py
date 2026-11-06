@@ -115,6 +115,42 @@ def ensure_topic_persistence_table(con):
         WHERE p.persistent""")
 
 
+def ensure_topic_fallback_table(con):
+    """Noise-fallback decisions (src/topics/fallback.py) for every pool statement, plus the
+    persistent_membership view: core rows from topic_membership + assigned fallback rows.
+    Needs ensure_topic_tables and ensure_topic_persistence_table first."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS topic_fallback (
+            statement_id      VARCHAR NOT NULL,
+            run_id            VARCHAR NOT NULL,
+            source            VARCHAR NOT NULL,   -- noise | non_persistent
+            original_topic_id VARCHAR,
+            top1_topic_id     VARCHAR NOT NULL,
+            top1_cosine       DOUBLE NOT NULL,
+            top2_topic_id     VARCHAR,
+            top2_cosine       DOUBLE,
+            margin            DOUBLE,
+            threshold         DOUBLE NOT NULL,
+            min_margin        DOUBLE NOT NULL,
+            core_percentile   DOUBLE NOT NULL,
+            assigned          BOOLEAN NOT NULL,
+            soft_topic_id     VARCHAR,
+            soft_prob         DOUBLE,
+            params            JSON,               -- settings + rationale for this write
+            created_at        TIMESTAMP,
+            PRIMARY KEY (statement_id, run_id)
+        )""")
+    con.execute("""
+        CREATE OR REPLACE VIEW persistent_membership AS
+        SELECT m.statement_id, m.topic_id, m.run_id, m.strength,
+               'core' AS membership, 'hdbscan_soft' AS strength_kind
+        FROM topic_membership m JOIN persistent_topics p ON p.topic_id = m.topic_id
+        WHERE m.is_primary
+        UNION ALL
+        SELECT statement_id, top1_topic_id, run_id, top1_cosine, 'fallback', 'cosine'
+        FROM topic_fallback WHERE assigned""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (

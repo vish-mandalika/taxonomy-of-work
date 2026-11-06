@@ -1,0 +1,108 @@
+# Taxonomy of Work
+
+This project builds a **task taxonomy** (Section A) from US federal job postings on
+USAJobs. Duty statements are extracted from each posting. They are then embedded and
+clustered into leaf topics, and the leaves are arranged into a three-level hierarchy.
+**O*NET 31.0** is the reference standard: tasks, DWAs and GWAs. ESCO v1.2.1 is also loaded
+for the skills side (Section B).
+
+## Setup
+
+- **Python 3.11.9** in a virtual environment at `.venv`:
+  ```
+  python -m venv .venv
+  .venv\Scripts\activate
+  pip install -r requirements.txt
+  ```
+- **`.env`** in the repo root, read with python-dotenv. Never commit it. Keys:
+  - `GROQ_API_KEY`: LLM extractor with the default provider (`llm.provider: groq`).
+  - `ANTHROPIC_API_KEY`: only if `llm.provider` is set to `anthropic`.
+  - The USAJobs Historic JOA and codelist APIs need no key.
+- **Reference files** currently live in the repo at `data/onet/` (O*NET 31.0, Excel) and
+  `data/esco/` (ESCO v1.2.1, CSV).
+  - `src/topics/onet_eval.py` reads `data/onet/` directly.
+  - `src/ingest/load_reference.py` currently expects `data/raw/onet/` and `data/raw/esco/`.
+    To reload the reference tables, copy the two folders there first.
+  - A parked fix is in [docs/cleanup_plan_sprint4.md](docs/cleanup_plan_sprint4.md).
+- Everything is built into `data/taxonomy.duckdb`, which is not in git. Run every command
+  from the repo root. Settings are in `config.yaml`.
+
+## Pipeline
+
+Run in this order. The last three steps have a `--dry-run` option, which opens the database
+read-only and writes only reports. Run it first, then rerun without the flag to write.
+
+```
+python -m src.ingest.load_usajobs_codelist                                  # occupational series names
+python -m src.ingest.load_usajobs                                           # USAJobs postings (responses cached in data/raw/usajobs)
+python -m src.ingest.load_reference                                         # O*NET + ESCO reference tables (see Setup)
+python -m src.sample_extraction                                             # extraction sample (committed: data/samples/extraction_sample_v1.csv)
+python -m src.extract_rules --ids-file data/samples/extraction_sample_v1.csv  # rule-based task statements (rules-v2)
+python -m src.topics.embed                                                  # MiniLM embeddings
+python -m src.topics.sweep                                                  # UMAP + HDBSCAN / K-means sweep
+python -m src.topics.finalize --scores                                      # secondary-topic score distributions (no writes)
+python -m src.topics.finalize                                               # Sprint 3 topics + topic_membership
+python -m src.topics.seed_stability --dry-run                               # refit under 10 UMAP seeds -> persistent topics
+python -m src.topics.fallback --dry-run                                     # assign noise / non-persistent statements to persistent topics
+python -m src.topics.hierarchy --dry-run                                    # leaves -> L2 -> L3 hierarchy
+```
+
+Reports (read-only):
+```
+python -m src.topics.plots          # Sprint 3 figures
+python -m src.topics.onet_eval      # leaf topics vs O*NET GWAs
+python -m src.topics.mixed_topics   # mixed-topic listing
+python -m src.topics.review_pack    # cluster review pack + topic diversity table
+```
+
+Gold set and evaluation:
+```
+python -m src.sample_gold                                              # draw dev + gold postings
+python -m src.evaluate --agreement                                     # labeler agreement
+python -m src.evaluate --extractor rules --prompt-version rules-v2     # P/R/F1 against data/gold/labels.csv
+python -m src.extract_llm --ids-file data/gold/dev_postings.csv --dry-run  # LLM extractor (add --limit N to scale)
+```
+
+## Current state (Sprint 4)
+
+- **Statements:** `kind = task`, `extractor = rules`, `prompt_version = rules-v2`.
+- **Topic run:** `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10`. These are the topics of
+  reference seed 4, from the Sprint 3 HDBSCAN run refit under 10 UMAP seeds.
+- **Hierarchy:** `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10_ward_L2-12_L3-5`. It uses Ward
+  linkage and has 46 leaves (43 persistent + 3 provisional), 12 L2 parents and 5 L3 parents.
+  Parent names are placeholders.
+- **What to read:**
+  - `hierarchy_leaf_membership` (view): **the final leaf membership**, one row per statement.
+  - `topic_nodes` / `topic_hierarchy`: the hierarchy's nodes (leaves, L2, L3) and edges.
+  - `persistent_topics` (view): the persistent topics with their persistence scores.
+- The Sprint 3 runs `rules-v2_hdbscan_u10n30_mcs10_ms1` and `rules-v2_kmeans_u10n15_k80` are
+  kept unchanged.
+
+## Documentation
+
+- [docs/data_contract.md](docs/data_contract.md): every table and view, and what downstream
+  stages may rely on.
+- [docs/labeling_guide.md](docs/labeling_guide.md): how gold labels are written.
+- [docs/handoff_sprint3.md](docs/handoff_sprint3.md): Sprint 3 handoff and known limitations.
+
+Sprint 4 reports:
+- [reports/sprint4_summary.md](reports/sprint4_summary.md): summary and known issues (in progress).
+- **Seed stability:** [reports/sprint4_seed_stability.csv](reports/sprint4_seed_stability.csv),
+  [reports/sprint4_seed_sensitivity.csv](reports/sprint4_seed_sensitivity.csv),
+  [reports/figures/seed_persistence.png](reports/figures/seed_persistence.png).
+- **Noise fallback:** [reports/sprint4_fallback_topics.csv](reports/sprint4_fallback_topics.csv),
+  [reports/sprint4_fallback_sensitivity.csv](reports/sprint4_fallback_sensitivity.csv),
+  [reports/sprint4_fallback_pool.csv](reports/sprint4_fallback_pool.csv),
+  [reports/sprint4_fallback_lowmargin_pairs.csv](reports/sprint4_fallback_lowmargin_pairs.csv).
+- **Cluster review:** [reports/sprint4_cluster_review.md](reports/sprint4_cluster_review.md),
+  [reports/sprint4_cluster_review_pack.md](reports/sprint4_cluster_review_pack.md),
+  [reports/sprint4_topic_diversity.csv](reports/sprint4_topic_diversity.csv).
+- **Hierarchy:** [reports/sprint4_hierarchy_eval.md](reports/sprint4_hierarchy_eval.md) (includes
+  the manual review), [reports/sprint4_hierarchy_tree.txt](reports/sprint4_hierarchy_tree.txt),
+  [reports/sprint4_hierarchy_sweep.csv](reports/sprint4_hierarchy_sweep.csv),
+  [reports/figures/hierarchy_dendrogram.png](reports/figures/hierarchy_dendrogram.png)
+  (average-linkage comparison: [reports/figures/hierarchy_dendrogram_average.png](reports/figures/hierarchy_dendrogram_average.png)).
+- **O*NET evaluation of the Sprint 3 runs:** [reports/sprint4_onet_summary.csv](reports/sprint4_onet_summary.csv),
+  [reports/sprint4_onet_topics_hdbscan.csv](reports/sprint4_onet_topics_hdbscan.csv),
+  [reports/sprint4_onet_topics_kmeans.csv](reports/sprint4_onet_topics_kmeans.csv).
+- **Mixed topics (K-means):** [reports/sprint4_mixed_topics_kmeans.csv](reports/sprint4_mixed_topics_kmeans.csv).

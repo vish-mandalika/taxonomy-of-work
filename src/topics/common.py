@@ -44,7 +44,10 @@ class Units:
         return np.array([len(c) for c in self.copies])
 
 
-def load_units(con, cfg):
+def load_units(con, cfg, embedded_only=False):
+    """embedded_only=True skips statements with no embedding instead of failing. Use it to
+    read an existing run (e.g. rules-v2 statements added later for the gold postings, which
+    were never clustered); keep the default when (re)clustering."""
     where, params = input_filter(cfg)
     rows = con.execute(f"""
         SELECT e.text_hash, s.statement_id, s.text, e.embedding
@@ -53,7 +56,10 @@ def load_units(con, cfg):
         WHERE {where}
         ORDER BY e.text_hash, s.statement_id""", [cfg["topics"]["model"], *params]).fetchall()
     missing = sum(r[0] is None for r in rows)
-    if missing:
+    if missing and embedded_only:
+        print(f"  skipping {missing} statements with no embedding (not in the clustered set)")
+        rows = [r for r in rows if r[0] is not None]
+    elif missing:
         raise RuntimeError(f"{missing} statements have no embedding; run python -m src.topics.embed first")
     hashes, texts, vecs, copies = [], [], [], []
     for h, sid, text, emb in rows:

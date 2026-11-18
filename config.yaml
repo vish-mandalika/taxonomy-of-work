@@ -62,8 +62,24 @@ topics:                     # python -m src.topics.embed | sweep | finalize
     n_init: 10
     reassign_to_raw_centroids: true   # final runs only: UMAP K-means texts move to the nearest raw-space centroid
   stability:
-    seeds: [0, 1, 2]        # K-means init seeds / HDBSCAN subsample seeds
-    subsample_frac: 0.8     # HDBSCAN subsample size
+    seeds: [0, 1, 2]        # sweep/finalize: K-means init seeds / HDBSCAN subsample seeds
+    subsample_frac: 0.8     # sweep/finalize: HDBSCAN subsample size
+    # Sprint 4 seed-stability refit (python -m src.topics.seed_stability) reads only the keys below
+    n_seeds: 10             # UMAP seeds = [random_state] + 0..n_seeds-2
+    min_jaccard: 0.5        # best-match Jaccard (statement IDs) that counts as "matched" in another seed
+    min_frac: 0.7           # persistent = matched in >= this share of the other seeds
+    reference_rule: size_weighted   # size_weighted | unweighted: how topic best-match Jaccards are averaged to pick the reference seed
+    reference_rationale: >-
+      Reference selected by size-weighted mean best-match Jaccard (seed 4 = 0.672 vs seed 1 = 0.669,
+      effectively tied). Unweighted selection picked seed 1 (0.674) but favors the coarsest run (65 topics);
+      finer leaves are preferred because the hierarchy can merge topics but not split them.
+    report: reports/sprint4_seed_stability.csv
+    sensitivity_report: reports/sprint4_seed_sensitivity.csv
+    figure: reports/figures/seed_persistence.png
+  agency_stoplist:          # topic NAMES only (c-TF-IDF keywords); clustering is unchanged. Owner: Abhi
+    enabled: false          # or pass --agency-stoplist
+    terms: [dea, ihsc, veteran, veterans, amc, mwr, army, commanders, military, uscis,
+            oig, daeo, hud, nls, cy, treasury, wings, gsa, air force, reserve]
   selection:                # filter, then highest silhouette; ties -> more clusters (finer leaves)
     min_stability: 0.6
     max_largest_pct: 20     # largest cluster, % of assigned unique texts

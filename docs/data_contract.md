@@ -80,8 +80,15 @@ Primary key `(statement_id, model)`. Re-runs only embed statements that have no 
 
 ## topics
 
-One row per topic per clustering run (`src/topics/finalize.py`). Only the chosen
-run per method is stored. Every candidate run's metrics are in `reports/sprint3_sweep.csv`.
+One row per topic per stored clustering run. Two kinds of run are stored:
+- **Sprint 3 chosen runs** (`src/topics/finalize.py`): one per method, named in
+  `topics.chosen`. Every candidate run's metrics are in `reports/sprint3_sweep.csv`.
+- **Sprint 4 seed-stability runs** (`src/topics/seed_stability.py`): `{base_run_id}_seeds{N}`,
+  plus `_stop` when the agency stoplist was applied to names. These hold the topics of the
+  reference UMAP seed among N refits of the chosen HDBSCAN run. `params` adds `base_run_id`,
+  `umap_seeds`, `reference_seed`, `reference_rule`, `reference_rationale`,
+  `reference_scores` (both scores per seed), `min_jaccard`, `min_frac` and `agency_stoplist`,
+  and `random_state` is the reference seed. Per-topic persistence is in `topic_persistence`.
 
 | Column | Meaning |
 |---|---|
@@ -117,6 +124,39 @@ its second-best topic is close to the primary. The threshold is recorded in `top
 
 **HDBSCAN noise points get no membership row.** The noise share is reported separately
 (sweep CSV and finalize summary).
+
+Seed-stability runs store **primary rows only** (no secondaries). `strength` is the
+HDBSCAN soft membership of the reference seed's fit.
+
+## topic_persistence
+
+One row per topic of a seed-stability run (`src/topics/seed_stability.py`). Topics are
+matched across the N UMAP seeds by Jaccard overlap of statement-ID sets (noise is in no
+topic). Each reference topic takes its best match in every other seed.
+
+| Column | Meaning |
+|---|---|
+| `topic_id` | PK, FK → `topics.topic_id` |
+| `run_id` | The seed-stability run |
+| `persistence` | Share of the other N−1 seeds where the best-match Jaccard ≥ `min_jaccard` |
+| `persistent` | `persistence ≥ min_frac` (thresholds recorded in `topics.params`) |
+| `mean_best_jaccard`, `min_best_jaccard` | Best-match Jaccard over the other seeds |
+| `n_other_runs` | N−1 |
+| `created_at` | UTC write time |
+
+Per-seed best-match Jaccards are in `reports/sprint4_seed_stability.csv`, and the threshold
+sensitivity grid is in `reports/sprint4_seed_sensitivity.csv`. Unit-level labels for every
+seed and the reference seed's soft-membership matrix are cached in
+`data/cache/topics/seed_stability/<key>/` (`meta.json` describes the files) for the
+noise-fallback step.
+
+## persistent_topics (view)
+
+`topics` joined to `topic_persistence`, keeping `persistent = true`. It adds the
+`persistence`, `mean_best_jaccard`, `min_best_jaccard` and `n_other_runs` columns.
+**Downstream evaluation and naming should read leaf topics from this view**, filtered by
+`run_id`, because it spans every seed-stability run. Treat topics that are not in it as
+provisional.
 
 ## Notes for Section B (skills)
 

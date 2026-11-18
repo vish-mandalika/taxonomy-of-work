@@ -77,9 +77,11 @@ topics:                     # python -m src.topics.embed | sweep | finalize
     sensitivity_report: reports/sprint4_seed_sensitivity.csv
     figure: reports/figures/seed_persistence.png
   agency_stoplist:          # topic NAMES only (c-TF-IDF keywords); clustering is unchanged. Owner: Abhi
+                            # label_topics always applies it, and also masks these terms (plus the
+                            # built-in lists in src/topics/agency.py) in statements shown to the LLM
     enabled: false          # or pass --agency-stoplist
     terms: [dea, ihsc, veteran, veterans, amc, mwr, army, commanders, military, uscis,
-            oig, daeo, hud, nls, cy, treasury, wings, gsa, air force, reserve]
+            oig, daeo, hud, nls, cy, treasury, wings, gsa, air force, reserve, dod, ng]
   fallback:                 # python -m src.topics.fallback: pool (noise + non-persistent) -> persistent topics
     run: rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10
     core_percentile: 10     # global threshold = this percentile of core members' cosine to their own centroid
@@ -128,6 +130,16 @@ topics:                     # python -m src.topics.embed | sweep | finalize
   sweep_report: reports/sprint3_sweep.csv
   shortlist_report: reports/sprint3_shortlist.md
   final_report: reports/sprint3_final_metrics.csv
+  labels:                   # python -m src.topics.label_topics: names for the persistent leaf topics. Owner: Abhi
+    run: rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10   # read via persistent_topics / persistent_membership (core)
+    report: reports/sprint4_topic_labels.csv          # LLM drafts + human review columns
+    parent_report: reports/sprint4_parent_labels.csv  # hierarchy parents + provisional leaves (confirmed = yes)
+    # llm:                    # optional override of the top-level llm block for naming only.
+    #   provider: anthropic   # needs ANTHROPIC_API_KEY in .env; uncomment all five lines
+    #   model: claude-opus-5-5
+    #   effort: medium        # low | medium | high
+    #   fallbacks: default    # server-side fallback if the model declines a request
+    #   max_tokens: 16000     # room for thinking + the JSON answer
 
 cache_dir: data/llm_cache
 token_log: reports/token_log.csv

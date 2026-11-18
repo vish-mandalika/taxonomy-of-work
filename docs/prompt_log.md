@@ -491,3 +491,34 @@ the grid.
 **Next:** Sprint 3 handoff doc (`docs/handoff_sprint3.md`). Sprint 4 starts by finding the
 topics that persist across runs and seeds, before labeling.
 
+
+## 2026-11-06 — #12 Agency stoplist, topic naming, hierarchy parent names (Abhi)
+
+**Tool:** Claude Code. **Naming model:** Groq `openai/gpt-oss-120b` (JSON mode, cached), prompt
+`topic-labels-v1` in `src/topics/label_topics.py`; 43 calls, logged as sprint4 in
+`reports/token_log.csv`.
+
+**What was done:**
+- **Agency stoplist:** `topics.agency_stoplist.terms` (Vish's 20 terms, plus `dod` and `ng`
+  from the cluster review) is applied to topic keywords only. Statements shown to the LLM have
+  agency names replaced by `[agency]` (`src/topics/agency.py`: stoplist plus built-in acronym
+  and phrase lists; `reserve` is not masked because it is an ordinary word). Clustering is
+  unchanged.
+- **Leaf names:** the LLM drafted a name, description and clean/mixed/vague flag for the 43
+  persistent topics (core members closest to the centroid, plus 4 random members). Review:
+  Vish's names and verdicts for the 7 topics in his cluster review (PR #9), Claude-suggested
+  verdicts for the rest, accepted by Abhi. Result: 31 clean, 5 mixed, 7 vague.
+- **Hierarchy:** names for the 3 provisional leaves and the 12 L2 / 5 L3 parents were proposed
+  from the leaf names and accepted (`reports/sprint4_parent_labels.csv`). L3 parents name the
+  field and L2 parents the shared activity. Review notes: `reports/sprint4_hierarchy_review.md`.
+- **Applied** with `python -m src.topics.label_topics --apply`, which writes `topics.name` /
+  `description` and refreshes `topic_nodes` names.
+
+**Lessons:**
+- **The LLM is lenient on quality.** It flagged 0 of 43 topics as vague. The human review found
+  7 (generic management wording and the "perform other duties" boilerplate). Keep the human
+  check.
+- **Mask employer names in the input, not only in the output.** Stoplisting keywords alone still
+  lets the LLM see "VA" or "Army" in the example statements.
+- **A Claude API path exists** (`topics.labels.llm` override, structured outputs) but wasn't
+  used: no valid API key.

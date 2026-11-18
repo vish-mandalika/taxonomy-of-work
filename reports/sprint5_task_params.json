@@ -2,19 +2,19 @@
   "matcher": "llm_pick",
   "matchers": {
     "centroid": {
-      "threshold": 0.5,
+      "threshold": 0.55,
       "second_margin": 0.06,
-      "dev_f1": 0.716
+      "dev_f1": 0.6486
     },
     "statements": {
-      "threshold": 0.5,
-      "second_margin": 0.06,
-      "dev_f1": 0.7105
+      "threshold": 0.475,
+      "second_margin": 0.04,
+      "dev_f1": 0.6024
     },
     "llm_pick": {
       "threshold": null,
       "second_margin": null,
-      "dev_f1": 0.7529
+      "dev_f1": 0.8
     }
   },
   "tuned_on": "dev (10 initiatives)",
@@ -23,5 +23,5 @@
     "initiative-decompose-v1",
     "task-pick-v1"
   ],
-  "llm": "groq:openai/gpt-oss-120b"
+  "llm": "anthropic:claude-opus-5-5"
 }

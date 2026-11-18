@@ -13,7 +13,7 @@ The numbers below are from the **provisional** gold set (author key). Update the
 - [ ] `cd taxonomy-of-work && source .venv/bin/activate`
 - [ ] `HF_HUB_OFFLINE=1 streamlit run demo/app.py`. Offline mode stops the embedding model from calling the internet.
 - [ ] Warm it up: on **Find tasks**, type anything once, so the model is loaded before the audience watches.
-- [ ] Open the three initiatives below once each (T17, T04, T20).
+- [ ] Open the three initiatives below once each (T17, T09, T20).
 - [ ] Browser zoom 125%, light theme, close other tabs.
 - [ ] Backup: screenshots of each step in `docs/demo_screens/`, in case the laptop fails.
 
@@ -47,20 +47,21 @@ also needs no API.
 **T17 · Investigate benefits fraud** (the main example)
 1. Select it. Read the initiative out loud (blue box).
 2. Point at the **activities table**:
-   > "The AI first breaks the goal into 6 concrete activities, written like job-posting duties.
+   > "The AI (Claude) first breaks the goal into 8 concrete activities, written like job-posting duties.
    > Then each activity is matched to our taxonomy, with its path: area › group › task."
 3. Call out the mix: **audit (019) + criminal investigations (032) + legal support (031)**.
    > "One goal crosses three kinds of work. Matching the whole sentence at once misses that.
    > Splitting it into activities finds all three."
 
-**T04 · Health oversight in immigration detention** (the biggest improvement)
-- > "Here the simple approach scored 0.25 F1; the pipeline scores 0.86. It finds compliance
-  > review, medical liaison and reporting."
+**T09 · Cost out a new aircraft maintenance program** (the biggest improvement)
+- > "Matching the whole text at once grabs the word *maintenance* and returns inventory,
+  > construction review and scheduling: F1 0.29. Split into activities, it finds cost
+  > estimating, program analysis and monthly reporting: all three expected tasks, F1 1.0."
 
 **T20 · Social-media recruiting campaign** (the honest limit)
 - > "Our postings have no marketing work, so there's no right task to find. The system still
-  > returns weak matches like 'participate in meetings'. Next sprint: a 'no good match'
-  > threshold, so it says *not in our taxonomy* instead of guessing."
+  > forces matches, mostly to HR position classification. Next sprint: a 'no good match'
+  > option, so it says *not in our taxonomy* instead of guessing."
 
 ## Part 4 — Tasks → skills (1.5 min) · *once Vish's mapping table is in*
 
@@ -80,12 +81,14 @@ also needs no API.
   | Method | Precision | Recall | F1 |
   |---|---|---|---|
   | Match the whole initiative at once | 0.54 | 0.58 | 0.56 |
-  | **Split into activities + AI pick** | **0.64** | **0.77** | **0.70** |
+  | Split into activities + AI pick (Groq gpt-oss-120b) | 0.64 | 0.77 | 0.70 |
+  | **Split into activities + AI pick (Claude Opus 5.5)** | **0.77** | **0.80** | **0.78** |
 
   > "We picked the method on the 10 dev initiatives and only then scored it on the 20 test ones.
   > The first version we tried did *not* beat the baseline on test, so we report all variants
   > honestly in the notebook."
-- Cost: 60 LLM calls for all 30 initiatives, cached.
+- Same pipeline, two LLMs: switching from the open Groq model to Claude Opus 5.5 raised F1 from
+  0.70 to 0.78. Cost: 60 Claude calls for all 30 initiatives, about $0.74, cached.
 
 ## Part 6 — Try one live (30 s, optional)
 
@@ -100,7 +103,8 @@ Type into **…or write your own**: *"Modernize patient scheduling at VA hospita
 |---|---|
 | Where do the tasks come from? | 2,983 task statements extracted from 475 USAJobs postings (sampled from a 2,600-posting corpus), embedded and clustered (HDBSCAN, kept only topics stable across 10 seeds), then arranged in a Ward hierarchy. |
 | Isn't the gold set biased if you wrote it? | The initiatives were written before running the pipeline. Two people label each one independently, and we report their agreement. The test split was never used for tuning. |
-| Why an LLM for matching? | Matching to one averaged point per task blurred related tasks. Letting the LLM choose among the top 5 candidates raised recall from 0.53 to 0.77. |
+| Why an LLM for matching? | Matching to one averaged point per task blurred related tasks. Letting the LLM choose among the top 5 candidates raised F1 from 0.68 to 0.78 on test (Claude). |
+| Which LLM? | Claude Opus 5.5 (course key), with the open Groq model as a comparison: 0.78 vs 0.70 test F1, same prompts and the same dev-only tuning. |
 | What about the skills team (Section B)? | Until their skill taxonomy is joined, skills use the O*NET Skills list; the pipeline swaps in theirs without code changes. |
 | What would you do next? | A "no good match" option (T20), gold labels adjudicated, Section B skills, and initiatives outside federal work. |
 

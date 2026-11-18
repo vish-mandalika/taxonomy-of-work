@@ -1,0 +1,9 @@
+method,level,split,initiatives,micro_precision,micro_recall,micro_f1,macro_f1,gold
+baseline (top-4),tasks,dev,10,0.675,0.643,0.659,0.661,data/initiatives/author_key.csv (provisional: not yet double-labeled)
+baseline (top-4),tasks,test,20,0.538,0.581,0.558,0.555,data/initiatives/author_key.csv (provisional: not yet double-labeled)
+decompose + centroid,tasks,dev,10,0.744,0.69,0.716,0.715,data/initiatives/author_key.csv (provisional: not yet double-labeled)
+decompose + centroid,tasks,test,20,0.582,0.527,0.553,0.531,data/initiatives/author_key.csv (provisional: not yet double-labeled)
+decompose + llm_pick (chosen on dev),tasks,dev,10,0.744,0.762,0.753,0.764,data/initiatives/author_key.csv (provisional: not yet double-labeled)
+decompose + llm_pick (chosen on dev),tasks,test,20,0.64,0.77,0.699,0.712,data/initiatives/author_key.csv (provisional: not yet double-labeled)
+decompose + statements,tasks,dev,10,0.794,0.643,0.711,0.702,data/initiatives/author_key.csv (provisional: not yet double-labeled)
+decompose + statements,tasks,test,20,0.594,0.554,0.573,0.564,data/initiatives/author_key.csv (provisional: not yet double-labeled)

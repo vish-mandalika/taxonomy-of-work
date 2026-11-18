@@ -599,3 +599,26 @@ contact is still open.
   `docs/demo_screens/`, captured with the app running offline.
 - Demo: the activities are shown as a readable list (activity → task · area › group).
 - Labeling re-assigned after Sid lost his laptop: Abhisek and Vish each label all 30.
+
+## 2026-11-18 — #16 Sprint 5: switch the LLM to Claude Opus 5.5 (Abhi)
+
+**Prompt (summary):** "Can we use the Claude API key from our professor instead of Groq?"
+
+**What was done:**
+- `config.yaml` → `llm`: `anthropic` / `claude-opus-5-5`, effort `medium`, server-side refusal
+  fallback on. Groq is kept as a commented option. The key is in `.env` (`ANTHROPIC_API_KEY`),
+  which is git-ignored.
+- `src/llm_client.py`: structured outputs accept only `minItems` 0/1 and no `maxItems`, so the
+  Claude path drops those bounds (the prompt states 4–8 and the caller trims to 8). The Groq path
+  is unchanged.
+- Re-ran `map_tasks --tune` (60 Claude calls, 112k input / 14.5k output tokens, about $0.74) and the
+  evaluation. The matcher was re-chosen on dev only; `llm_pick` won again (dev F1 0.80).
+- Test F1: Claude 0.78 (P 0.77, R 0.80) vs Groq 0.70 (P 0.64, R 0.77); baseline 0.56. The Groq
+  run is archived in `reports/sprint5_groq/`, and the comparison is in sheet `S5_LLM_Compare`.
+- Demo script: T09 replaces T04 as the "biggest improvement" example (T04 fell from 0.86 to
+  0.67 with Claude); T17 is still perfect.
+
+**Lessons:**
+- **The stronger model mostly raised precision** (0.64 → 0.77) with the same prompts. Claude
+  writes more specific activities, which the matcher maps more cleanly.
+- **Per-example claims in demo scripts go stale.** Re-check them after any model change.

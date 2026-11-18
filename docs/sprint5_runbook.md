@@ -31,7 +31,7 @@ python -m src.initiatives.map_tasks --tune     # LLM calls cached in data/llm_ca
 python -m src.initiatives.evaluate_mapping     # scores + errors in reports/sprint5_eval_*.csv
 jupyter notebook notebooks/sprint5_evaluation.ipynb
 ```
-1. **Decompose:** the LLM (`config.yaml` → `llm`, Groq `gpt-oss-120b`) rewrites the initiative as 4–8 activities, phrased like posting duty statements (prompt `initiative-decompose-v1`).
+1. **Decompose:** the LLM (`config.yaml` → `llm`: Claude Opus 5.5 via `ANTHROPIC_API_KEY`; Groq `gpt-oss-120b` before 2026-11-18) rewrites the initiative as 4–8 activities, phrased like posting duty statements (prompt `initiative-decompose-v1`).
 2. **Match:** each activity is embedded (MiniLM) and compared with the leaves. There are three matchers: leaf
    `centroid`; `statements` (mean of the 3 closest real statements per leaf); and `llm_pick`, where the LLM picks 0–2 of the
    statements matcher's top 5 (prompt `task-pick-v1`).
@@ -43,9 +43,12 @@ Results on 20 test initiatives against the **provisional** author key (re-run af
 | Method | Precision | Recall | F1 |
 |---|---|---|---|
 | Baseline: whole initiative, top-4 leaves | 0.54 | 0.58 | 0.56 |
-| Decompose + centroid | 0.58 | 0.53 | 0.55 |
-| Decompose + statements | 0.59 | 0.55 | 0.57 |
-| **Decompose + llm_pick** (chosen on dev) | **0.64** | **0.77** | **0.70** |
+| Decompose + centroid | 0.80 | 0.60 | 0.68 |
+| Decompose + statements | 0.58 | 0.60 | 0.59 |
+| **Decompose + llm_pick** (chosen on dev) | **0.77** | **0.80** | **0.78** |
+
+These are the Claude Opus 5.5 numbers (60 calls, about $0.74). The earlier Groq run is archived in
+`reports/sprint5_groq/`: llm_pick got test F1 0.70 (P 0.64, R 0.77). Sheet `S5_LLM_Compare` has both.
 
 **Backup skill list:** the 35 O*NET Skills (`ONET_SKILLS` in `src/initiatives/common.py`). The
 gold set's skill labels use them until Section B's taxonomy is confirmed.

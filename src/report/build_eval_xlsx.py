@@ -27,7 +27,7 @@ SHEETS = ["Summary", "Gold_Labels", "Labeler_Agreement", "Extraction_Scores", "E
           "Clustering_Sweep", "Final_Runs", "Topic_Labels", "Hierarchy", "ONET_Eval",
           "Hand_Review", "S5_Initiatives", "S5_Label_Agreement", "S5_Task_Eval",
           "S5_Task_By_Initiative", "S5_Activities", "S5_Task_Errors", "S5_Skill_Eval",
-          "S5_Task_Skill_Map", "Token_Usage"]
+          "S5_Task_Skill_Map", "S5_LLM_Compare", "Token_Usage"]
 
 
 def read_csv(path, **kw):
@@ -398,6 +398,19 @@ def s5_task_skill_map(cfg, args):
     return df, [str(path)], f"{len(df)} task-skill pairs, {df.skill.nunique()} skills"
 
 
+def s5_llm_compare(cfg, args):
+    """Same pipeline and gold, two LLMs: the archived Groq run vs the current run."""
+    old, new = REPORTS / "sprint5_groq/sprint5_eval_summary.csv", REPORTS / "sprint5_eval_summary.csv"
+    if not (old.exists() and new.exists()):
+        return None, [], ""
+    llm = f"{cfg['llm']['provider']}:{cfg['llm']['model']}"
+    df = pd.concat([read_csv(old).assign(llm="groq:openai/gpt-oss-120b"), read_csv(new).assign(llm=llm)])
+    df = df[df.level == "tasks"]
+    t = df[(df.split == "test") & df.method.str.contains("llm_pick")].set_index("llm").micro_f1
+    note = "test micro-F1 (decompose + llm_pick): " + ", ".join(f"{k} {v:.2f}" for k, v in t.items())
+    return df[["llm"] + [c for c in df.columns if c != "llm"]], [str(old), str(new)], note
+
+
 BUILDERS = {"Gold_Labels": gold_labels, "Labeler_Agreement": labeler_agreement,
             "Extraction_Scores": extraction_scores, "Extraction_Errors": extraction_errors,
             "Clustering_Sweep": clustering_sweep, "Final_Runs": final_runs,
@@ -406,12 +419,13 @@ BUILDERS = {"Gold_Labels": gold_labels, "Labeler_Agreement": labeler_agreement,
             "S5_Label_Agreement": s5_label_agreement, "S5_Task_Eval": s5_task_eval,
             "S5_Task_By_Initiative": s5_task_by_initiative, "S5_Activities": s5_activities,
             "S5_Task_Errors": s5_task_errors, "S5_Skill_Eval": s5_skill_eval,
-            "S5_Task_Skill_Map": s5_task_skill_map, "Token_Usage": token_usage}
+            "S5_Task_Skill_Map": s5_task_skill_map, "S5_LLM_Compare": s5_llm_compare,
+            "Token_Usage": token_usage}
 SPRINT = {"Gold_Labels": 2, "Labeler_Agreement": 2, "Extraction_Scores": 2, "Extraction_Errors": 2,
           "Clustering_Sweep": 3, "Final_Runs": 3, "Topic_Labels": 4, "Hierarchy": 4, "ONET_Eval": 4,
           "Hand_Review": 4, "S5_Initiatives": 5, "S5_Label_Agreement": 5, "S5_Task_Eval": 5,
           "S5_Task_By_Initiative": 5, "S5_Activities": 5, "S5_Task_Errors": 5, "S5_Skill_Eval": 5,
-          "S5_Task_Skill_Map": 5, "Token_Usage": "all"}
+          "S5_Task_Skill_Map": 5, "S5_LLM_Compare": 5, "Token_Usage": "all"}
 
 
 # ---------- formatting ----------

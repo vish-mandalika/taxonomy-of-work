@@ -151,6 +151,50 @@ def ensure_topic_fallback_table(con):
         FROM topic_fallback WHERE assigned""")
 
 
+def ensure_hierarchy_tables(con):
+    """topic_nodes + topic_hierarchy (src/topics/hierarchy.py) and the hierarchy_leaf_membership
+    view (final Sprint 4 leaf membership). Needs ensure_topic_fallback_table first."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS topic_nodes (
+            node_id      VARCHAR PRIMARY KEY,   -- leaves: topics.topic_id; parents: {hierarchy_id}:L{level}-{nn}
+            hierarchy_id VARCHAR NOT NULL,
+            run_id       VARCHAR NOT NULL,
+            method       VARCHAR NOT NULL,
+            level        INTEGER NOT NULL,      -- 1 = leaf, 2, 3
+            topic_id     VARCHAR,               -- leaves only
+            provisional  BOOLEAN NOT NULL,
+            name         VARCHAR,
+            size         INTEGER,
+            n_children   INTEGER,
+            centroid     FLOAT[],
+            params       JSON,
+            created_at   TIMESTAMP
+        )""")
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS topic_hierarchy (
+            parent_id      VARCHAR NOT NULL,
+            child_id       VARCHAR NOT NULL,
+            level          INTEGER NOT NULL,    -- the parent's level
+            method         VARCHAR NOT NULL,
+            merge_distance DOUBLE,
+            run_id         VARCHAR NOT NULL,
+            hierarchy_id   VARCHAR NOT NULL,
+            PRIMARY KEY (hierarchy_id, child_id)
+        )""")
+    con.execute("""
+        CREATE OR REPLACE VIEW hierarchy_leaf_membership AS
+        WITH prov AS (SELECT DISTINCT run_id, topic_id FROM topic_nodes WHERE level = 1 AND provisional),
+        prov_members AS (
+            SELECT m.statement_id, m.topic_id, m.run_id, m.strength FROM topic_membership m
+            JOIN prov p ON p.topic_id = m.topic_id AND p.run_id = m.run_id WHERE m.is_primary)
+        SELECT pm.statement_id, pm.topic_id, pm.run_id, pm.strength, pm.membership, pm.strength_kind
+        FROM persistent_membership pm
+        WHERE NOT (pm.membership = 'fallback' AND EXISTS (
+            SELECT 1 FROM prov_members x WHERE x.statement_id = pm.statement_id AND x.run_id = pm.run_id))
+        UNION ALL
+        SELECT statement_id, topic_id, run_id, strength, 'provisional', 'hdbscan_soft' FROM prov_members""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (

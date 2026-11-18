@@ -80,6 +80,21 @@ topics:                     # python -m src.topics.embed | sweep | finalize
     enabled: false          # or pass --agency-stoplist
     terms: [dea, ihsc, veteran, veterans, amc, mwr, army, commanders, military, uscis,
             oig, daeo, hud, nls, cy, treasury, wings, gsa, air force, reserve]
+  fallback:                 # python -m src.topics.fallback: pool (noise + non-persistent) -> persistent topics
+    run: rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10
+    core_percentile: 10     # global threshold = this percentile of core members' cosine to their own centroid
+    min_margin: 0.05        # top1 - top2 cosine over persistent centroids
+    min_margin_rationale: >-
+      0.05 chosen over 0.02 (global p10 kept): soft-argmax agreement on assigned statements rises
+      48.4% -> 57.5%, and low-margin absorption by catch-all topics (043 oversight, 034 compliance) drops.
+      topic_fallback keeps every pool statement's cosines and margin, so other settings can be derived later.
+    sensitivity_percentiles: [5, 10, 25]
+    sensitivity_margins: [0.0, 0.02, 0.05]
+    topics_report: reports/sprint4_fallback_topics.csv
+    sensitivity_report: reports/sprint4_fallback_sensitivity.csv
+    pool_report: reports/sprint4_fallback_pool.csv
+    lowmargin_report: reports/sprint4_fallback_lowmargin_pairs.csv
+    lowmargin_top: 15
   selection:                # filter, then highest silhouette; ties -> more clusters (finer leaves)
     min_stability: 0.6
     max_largest_pct: 20     # largest cluster, % of assigned unique texts

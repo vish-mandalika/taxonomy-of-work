@@ -158,6 +158,45 @@ noise-fallback step.
 `run_id`, because it spans every seed-stability run. Treat topics that are not in it as
 provisional.
 
+## topic_fallback
+
+One row per **pool statement** of a seed-stability run (`src/topics/fallback.py`), assigned
+or not. The pool is the statements that are HDBSCAN noise in the reference seed or that sit in
+a non-persistent topic. Each pool statement is compared by cosine (stored MiniLM embeddings)
+with the stored centroids of the run's persistent topics. Those centroids are core members
+only and are never recomputed.
+
+| Column | Meaning |
+|---|---|
+| `statement_id`, `run_id` | PK |
+| `source` | `noise` or `non_persistent` |
+| `original_topic_id` | The statement's non-persistent topic; NULL for noise |
+| `top1_topic_id`, `top1_cosine`, `top2_topic_id`, `top2_cosine`, `margin` | Best and second-best persistent topic by cosine; `margin = top1 − top2` |
+| `threshold`, `core_percentile`, `min_margin` | Settings applied. `threshold` is the `core_percentile`-th percentile of core members' cosine to their own centroid (unique texts, global) |
+| `assigned` | `top1_cosine ≥ threshold AND margin ≥ min_margin` |
+| `soft_topic_id`, `soft_prob` | Comparison only: argmax of the reference seed's HDBSCAN soft membership over persistent topics. NULL when every persistent topic has 0 soft membership, which is common for non-persistent members |
+| `params` | JSON: settings plus the rationale for `min_margin` |
+| `created_at` | UTC write time |
+
+Cosines and margins are stored for every pool statement, so other settings can be derived
+later without rerunning (see `reports/sprint4_fallback_sensitivity.csv`). `topics.size` and
+`topics.centroid` are **not** updated with fallback members.
+
+## persistent_membership (view)
+
+Leaf membership for downstream use. Core rows are the `topic_membership` primary rows whose
+topic is in `persistent_topics`. Fallback rows are the `topic_fallback` rows with
+`assigned = true`. Each statement appears at most once per run.
+
+| Column | Meaning |
+|---|---|
+| `statement_id`, `topic_id`, `run_id` | As in `topic_membership` |
+| `strength` | Core: HDBSCAN soft membership. Fallback: cosine to the topic centroid |
+| `membership` | `core` or `fallback` |
+| `strength_kind` | `hdbscan_soft` or `cosine`. Strengths are **not comparable** across kinds |
+
+Statements in neither are unassigned. They are in `topic_fallback` with `assigned = false`.
+
 ## Notes for Section B (skills)
 
 `qualifications` holds USAJobs `requirementsQualifications` with HTML stripped and

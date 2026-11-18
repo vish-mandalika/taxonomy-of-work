@@ -1,49 +1,162 @@
-posting_id,labeler,text
-usaj_9ac9ba6e0d556ec1,sid,Supervise cybersecurity staff
-usaj_9ac9ba6e0d556ec1,sid,Coordinate operations
-usaj_9ac9ba6e0d556ec1,sid,Ensure readiness
-usaj_9ac9ba6e0d556ec1,sid,Defend systems
-usaj_520ede094612604c,sid,Integrate military satellite communications systems
-usaj_520ede094612604c,sid,Test military satellite communications systems
-usaj_520ede094612604c,sid,Troubleshoot military satellite communications systems
-usaj_520ede094612604c,sid,Improve military satellite communications systems
-usaj_3f0f010555f25b13,sid,Manage organizational programs
-usaj_3f0f010555f25b13,sid,Manage resources
-usaj_3f0f010555f25b13,sid,Manage staffing
-usaj_3f0f010555f25b13,sid,Manage budgets
-usaj_3f0f010555f25b13,sid,Manage planning
-usaj_3f0f010555f25b13,sid,Manage coordination
-usaj_dcc67b51bc07a2b0,sid,Assess Veterans' symptoms by phone
-usaj_dcc67b51bc07a2b0,abhi,Coordinate care
-usaj_dcc67b51bc07a2b0,abhi,Document calls
-usaj_560c3b51342c7e39,abhi,Coordinate installation of shipboard systems
-usaj_560c3b51342c7e39,abhi,Coordinate testing of shipboard systems
-usaj_560c3b51342c7e39,abhi,Coordinate inspection of shipboard systems
-usaj_560c3b51342c7e39,abhi,Coordinate troubleshooting of shipboard systems
-usaj_560c3b51342c7e39,abhi,Coordinate upgrades of shipboard systems
-usaj_527115009f8b81eb,abhi,Investigate workplace hazards 
-usaj_527115009f8b81eb,abhi,Review safety standards
-usaj_641850be452ec408,abhi,Supervise staff
-usaj_641850be452ec408,abhi,Plan programs
-usaj_641850be452ec408,abhi,Manage naval weapons systems support
-usaj_0926daa83dab826a,abhi,Advise on employee relations
-usaj_0926daa83dab826a,abhi,Resolve HR issues 
-usaj_0926daa83dab826a,abhi,Ensure compliance
-usaj_51478fc7ebd445ed,abhi,Manage staffing
-usaj_51478fc7ebd445ed,abhi,Manage recruitment
-usaj_51478fc7ebd445ed,vish,Manage Pay
-usaj_51478fc7ebd445ed,vish,Manage Labor Relations
-usaj_ed15cb67f2226c0f,vish,Install Medical equipment
-usaj_ed15cb67f2226c0f,vish,Maintain Medical equipment
-usaj_ed15cb67f2226c0f,vish,Calibrate Medical equipment
-usaj_ed15cb67f2226c0f,vish,Train users
-usaj_02f00355d8067695,vish,Lead Treasury procurement policy
-usaj_02f00355d8067695,vish,Oversee contracting
-usaj_02f00355d8067695,vish,Manage acquisition leadership
-usaj_e3ca4391a1b3f1f2,vish,Manage safety programs
-usaj_e3ca4391a1b3f1f2,vish,Investigate accidents
-usaj_e3ca4391a1b3f1f2,vish,Inspect sites
-usaj_e3ca4391a1b3f1f2,vish,Provide Training
-usaj_814f8e970d1dae38,vish,Lead nursing strategy
-usaj_814f8e970d1dae38,vish,Develop policies
-usaj_814f8e970d1dae38,vish,Improve Patient care quality
+posting_id,labeler,text,unsure
+usaj_9ac9ba6e0d556ec1,sid,Supervise cybersecurity staff,
+usaj_9ac9ba6e0d556ec1,sid,Coordinate operations,
+usaj_9ac9ba6e0d556ec1,sid,Ensure readiness,
+usaj_9ac9ba6e0d556ec1,sid,Defend systems,
+usaj_520ede094612604c,sid,Integrate military satellite communications systems,
+usaj_520ede094612604c,sid,Test military satellite communications systems,
+usaj_520ede094612604c,sid,Troubleshoot military satellite communications systems,
+usaj_520ede094612604c,sid,Improve military satellite communications systems,
+usaj_3f0f010555f25b13,sid,Manage organizational programs,
+usaj_3f0f010555f25b13,sid,Manage resources,
+usaj_3f0f010555f25b13,sid,Manage staffing,
+usaj_3f0f010555f25b13,sid,Manage budgets,
+usaj_3f0f010555f25b13,sid,Manage planning,
+usaj_3f0f010555f25b13,sid,Manage coordination,
+usaj_dcc67b51bc07a2b0,sid,Assess Veterans' symptoms by phone,
+usaj_dcc67b51bc07a2b0,abhi,Coordinate care,
+usaj_dcc67b51bc07a2b0,abhi,Document calls,
+usaj_560c3b51342c7e39,abhi,Coordinate installation of shipboard systems,
+usaj_560c3b51342c7e39,abhi,Coordinate testing of shipboard systems,
+usaj_560c3b51342c7e39,abhi,Coordinate inspection of shipboard systems,
+usaj_560c3b51342c7e39,abhi,Coordinate troubleshooting of shipboard systems,
+usaj_560c3b51342c7e39,abhi,Coordinate upgrades of shipboard systems,
+usaj_527115009f8b81eb,abhi,Investigate workplace hazards, 
+usaj_527115009f8b81eb,abhi,Review safety standards,
+usaj_641850be452ec408,abhi,Supervise staff,
+usaj_641850be452ec408,abhi,Plan programs,
+usaj_641850be452ec408,abhi,Manage naval weapons systems support,
+usaj_0926daa83dab826a,abhi,Advise on employee relations,
+usaj_0926daa83dab826a,abhi,Resolve HR issues,
+usaj_0926daa83dab826a,abhi,Ensure compliance,
+usaj_51478fc7ebd445ed,abhi,Manage staffing,
+usaj_51478fc7ebd445ed,abhi,Manage recruitment,
+usaj_51478fc7ebd445ed,vish,Manage Pay,
+usaj_51478fc7ebd445ed,vish,Manage Labor Relations,
+usaj_ed15cb67f2226c0f,vish,Install Medical equipment,
+usaj_ed15cb67f2226c0f,vish,Maintain Medical equipment,
+usaj_ed15cb67f2226c0f,vish,Calibrate Medical equipment,
+usaj_ed15cb67f2226c0f,vish,Train users,
+usaj_02f00355d8067695,vish,Lead Treasury procurement policy,
+usaj_02f00355d8067695,vish,Oversee contracting,
+usaj_02f00355d8067695,vish,Manage acquisition leadership,
+usaj_e3ca4391a1b3f1f2,vish,Manage safety programs,
+usaj_e3ca4391a1b3f1f2,vish,Investigate accidents,
+usaj_e3ca4391a1b3f1f2,vish,Inspect sites,
+usaj_e3ca4391a1b3f1f2,vish,Provide Training,
+usaj_814f8e970d1dae38,vish,Lead nursing strategy,
+usaj_814f8e970d1dae38,vish,Develop policies,
+usaj_814f8e970d1dae38,vish,Improve Patient care quality,
+usaj_9ac9ba6e0d556ec1,vish,Exercise supervisory personnel management,
+usaj_9ac9ba6e0d556ec1,vish,"Select candidates for promotions, vacancies, promotions, details and reassignments",
+usaj_9ac9ba6e0d556ec1,vish,Develop performance standards,
+usaj_9ac9ba6e0d556ec1,vish,Modify performance standards,
+usaj_9ac9ba6e0d556ec1,vish,Interpret performance standards,
+usaj_9ac9ba6e0d556ec1,vish,Explain performance expectations to employees,
+usaj_9ac9ba6e0d556ec1,vish,Provide feedback on strengths and weaknesses to employees,
+usaj_9ac9ba6e0d556ec1,vish,Resolve employee complaints,
+usaj_9ac9ba6e0d556ec1,vish,Refer serious unresolved complaints to higher level management,
+usaj_9ac9ba6e0d556ec1,vish,Prepare training events for Mission Ready Cyberspace Operators,
+usaj_9ac9ba6e0d556ec1,vish,Conduct risk and vulnerability assessments of DoD information systems,
+usaj_520ede094612604c,vish,Guide the integration of Mobile User Objective System (MUOS) communications technology,
+usaj_520ede094612604c,vish,"Coordinate with satellite and terminal acquisition program offices, key technical and operational organizations",
+usaj_520ede094612604c,vish,Coordinate engineering issues impacting UHF and Mobile User Objective System management,
+usaj_520ede094612604c,vish,Resolve engineering issues impacting UHF and Mobile User Objective System management,
+usaj_520ede094612604c,vish,Identify engineering issues impacting UHF and Mobile User Objective System management,
+usaj_520ede094612604c,vish,Provide terminal certification recommendations,
+usaj_520ede094612604c,vish,"Provide technical assessments, reports and mitigations for anomalies and planned outages",
+usaj_520ede094612604c,vish,Support select MUOS satellite and terminal test events,
+usaj_520ede094612604c,vish,Analyze situational awareness information,
+usaj_520ede094612604c,vish,Analyze system usage,
+usaj_520ede094612604c,vish,Analyze performance data,
+usaj_520ede094612604c,vish,Produce situational awareness information,
+usaj_520ede094612604c,vish,Produce performance data,
+usaj_520ede094612604c,vish,Optimize system configuration,
+usaj_3f0f010555f25b13,vish,"Direct programs in resource management, planning, and acquisition management",
+usaj_3f0f010555f25b13,vish,Interview selections for vacant positions,
+usaj_3f0f010555f25b13,vish,Recommend selections for vacant positions,
+usaj_3f0f010555f25b13,vish,"Support programs in human resources, manpower analysis, or training for the organization",
+usaj_dcc67b51bc07a2b0,vish,Triage clinical calls about new symptoms or condition changes using TRM protocols,
+usaj_dcc67b51bc07a2b0,vish,Disposition patients per protocol,
+usaj_dcc67b51bc07a2b0,vish,"Document all patient contacts in CPRS, TRM",
+usaj_dcc67b51bc07a2b0,vish,Receive patient/family calls concerning clinical aspects of patient care,
+usaj_dcc67b51bc07a2b0,vish,Network with PACT RN's to hand off as appropriate throughout Facilities,
+usaj_dcc67b51bc07a2b0,vish,Enter encounter/workload capture according to policy,
+usaj_560c3b51342c7e39,vish,"Provide technical guidance and coordination to checkout, test and inspection teams",
+usaj_560c3b51342c7e39,vish,Prioritize work,
+usaj_560c3b51342c7e39,vish,Resolve conflicts,
+usaj_560c3b51342c7e39,vish,Prepare technical reports and formal correspondence on root causes and corrections,
+usaj_560c3b51342c7e39,vish,Determine state of operability of assigned systems,
+usaj_560c3b51342c7e39,vish,Determine contractors' compliance with installation objectives for assigned systems,
+usaj_560c3b51342c7e39,vish,Represent INSURV in inspection and functional checkout/demonstration of shipboard systems,
+usaj_560c3b51342c7e39,vish,Provide technical guidance to RMC and Naval Shipyards on repair and test problems,
+usaj_560c3b51342c7e39,vish,Perform analyses supporting SYSCOM/ISEA to identify design and maintenance improvements,
+usaj_560c3b51342c7e39,vish,"Install Ordnance Alterations, Ship Alterations, Machinery Alterations, and Field Changes",
+usaj_560c3b51342c7e39,vish,"Perform functional checkout, grooming, adjustment and tests of shipboard systems",
+usaj_560c3b51342c7e39,vish,Operate systems during operational evaluations,
+usaj_af9ba70ef5e55932,vish,Optimize business results,
+usaj_af9ba70ef5e55932,vish,Optimize customer experience,
+usaj_af9ba70ef5e55932,vish,Develop strategic plans in conjunction with program officials to define requirements,
+usaj_af9ba70ef5e55932,vish,"Prepare solicitation documents which incorporate FAR, HHS policies and provisions",
+usaj_3f0797b2498918bb,vish,Provide administrative and technical supervision,
+usaj_3f0797b2498918bb,vish,Furnish strategic HR consulting services,
+usaj_3f0797b2498918bb,vish,Offer guidance on organizational challenges across DOE HR programs,
+usaj_3f0797b2498918bb,vish,Evaluate business processes and procedures,
+usaj_3f0797b2498918bb,vish,Perform supervisory duties directing a program,
+usaj_3f0797b2498918bb,vish,Develop quantitative and qualitative reports,
+usaj_3f0797b2498918bb,vish,Generate reports,
+usaj_3f0797b2498918bb,vish,Conduct data analysis,
+usaj_3f0797b2498918bb,vish,Provide insights for decision-making,
+usaj_3f0797b2498918bb,vish,Advise on human capital matters,
+usaj_2b5ceab1d0d9463a,vish,"Lead dietitians and multidisciplinary teams in developing nutrition services, policies and procedures",
+usaj_2b5ceab1d0d9463a,vish,Provide nutritional care applying the NCP,
+usaj_2b5ceab1d0d9463a,vish,Provide nutrition education,
+usaj_2b5ceab1d0d9463a,vish,"Provide consultative services regarding advanced therapies, policies and procedures",
+usaj_2b5ceab1d0d9463a,vish,Research provision of nutritional care,
+usaj_2b5ceab1d0d9463a,vish,Lead implementation of new nutrition initiatives,
+usaj_2b5ceab1d0d9463a,vish,Lead nutrition research studies,
+usaj_e0cf337d75cd1902,vish,Provide classroom instruction and individual student health education and counseling,
+usaj_e0cf337d75cd1902,vish,Provide emergency care of illness or injury during school hours,
+usaj_e0cf337d75cd1902,vish,Maintain health information,
+usaj_e0cf337d75cd1902,vish,Collaborate with school personnel to interpret student health status,
+usaj_e0cf337d75cd1902,vish,Establish school health program,
+usaj_e0cf337d75cd1902,vish,Manage school health program,
+usaj_e0cf337d75cd1902,vish,Evaluate school health program,
+usaj_32e1f83f16d070bf,vish,Provide technical guidance and training to staff and stakeholders,
+usaj_32e1f83f16d070bf,vish,"Review required transactions for expense accruals, adjustments, and advance payments",
+usaj_32e1f83f16d070bf,vish,Plan research and analysis related to financial decision-making,
+usaj_32e1f83f16d070bf,vish,Conduct research and analysis related to financial decision-making,
+usaj_73f31ce9c2e2f70b,vish,Deliver nutrition services and education to optimize soldier performance,
+usaj_73f31ce9c2e2f70b,vish,Coordinate programs for needs of health and injured soldiers,
+usaj_73f31ce9c2e2f70b,vish,Conduct assessments for nutrition related concerns,
+usaj_73f31ce9c2e2f70b,vish,"Execute programs, services, education and resources for performance enhancement",
+usaj_73f31ce9c2e2f70b,vish,"Evaluate programs, services, education and resources for performance enhancement",
+usaj_2041dbd785b52972,vish,Execute service contracts,
+usaj_2041dbd785b52972,vish,Prepare procurement reports for General Services Administration and DoJ,
+usaj_2041dbd785b52972,vish,Submit procurement reports to General Services Administration and DoJ,
+usaj_2041dbd785b52972,vish,Develop new sources of supply,
+usaj_2041dbd785b52972,vish,Administer procurement actions,
+usaj_778e835f46a2510e,vish,"Develop operating policies, objectives plans and methods",
+usaj_778e835f46a2510e,vish,Lead technical analyses for improvements to SSA operations,
+usaj_778e835f46a2510e,vish,"Provide evaluation on IT systems planning, IT investments, IT Project Governance",
+usaj_778e835f46a2510e,vish,"Provide recommendations on IT systems planning, IT investments, IT Project Governance",
+usaj_778e835f46a2510e,vish,Ensure compliance with policies and standards,
+usaj_3543fd8cf457db50,vish,Ensure contracting actions comply with legal and regulatory requirements,
+usaj_3543fd8cf457db50,vish,Exercise supervisory personnel management,
+usaj_3543fd8cf457db50,vish,Represent Contracting Squadron with installation and business organizations,
+usaj_3543fd8cf457db50,vish,Participate in special projects and initiatives,
+usaj_3543fd8cf457db50,vish,Perform special assignments,
+usaj_b29f96bd43f8d7aa,vish,Validate data in automated accounting systems,
+usaj_b29f96bd43f8d7aa,vish,Pinpoint key deficiencies,
+usaj_b29f96bd43f8d7aa,vish,Recommend solutions to improve data integrity and efficiency,
+usaj_b29f96bd43f8d7aa,vish,Analyze complex financial data
+usaj_b29f96bd43f8d7aa,vish,Identify anomalies,
+usaj_b29f96bd43f8d7aa,vish,Recommend corrective actions for compliance with GAAP and regulatory standards,
+usaj_b29f96bd43f8d7aa,vish,Streamline financial reporting,
+usaj_b29f96bd43f8d7aa,vish,Develop financial policies,
+usaj_b29f96bd43f8d7aa,vish,Evaluate financial policies,
+usaj_b29f96bd43f8d7aa,vish,Implement financial policies,
+usaj_b29f96bd43f8d7aa,vish,Prepare variance analyses for senior management,
+usaj_b29f96bd43f8d7aa,vish,Fulfill PBC requests,
+usaj_b29f96bd43f8d7aa,vish,Prepare journal vouchers,
+

@@ -13,4 +13,5 @@ pyyaml
 scikit-learn
 umap-learn
 hdbscan
-sentence-transformers
+sentence-transformersstreamlit
+plotly

@@ -1,0 +1,926 @@
+initiative_id,activity_no,activity,rank,task_id,similarity,picked
+D01,1,Develop individualized discharge care plans for each patient,1,013,0.5723,True
+D01,1,Develop individualized discharge care plans for each patient,2,011,0.5319,False
+D01,1,Develop individualized discharge care plans for each patient,3,008,0.4708,False
+D01,1,Develop individualized discharge care plans for each patient,4,004,0.4699,False
+D01,1,Develop individualized discharge care plans for each patient,5,057,0.4576,False
+D01,2,Document detailed follow‑up instructions in the electronic health record,1,011,0.6694,True
+D01,2,Document detailed follow‑up instructions in the electronic health record,2,034,0.5109,False
+D01,2,Document detailed follow‑up instructions in the electronic health record,3,013,0.509,False
+D01,2,Document detailed follow‑up instructions in the electronic health record,4,041,0.5032,False
+D01,2,Document detailed follow‑up instructions in the electronic health record,5,018,0.4665,False
+D01,3,Educate patients and families on home symptom management techniques,1,008,0.5569,True
+D01,3,Educate patients and families on home symptom management techniques,2,013,0.4699,False
+D01,3,Educate patients and families on home symptom management techniques,3,010,0.4433,False
+D01,3,Educate patients and families on home symptom management techniques,4,011,0.4306,False
+D01,3,Educate patients and families on home symptom management techniques,5,001,0.4166,False
+D01,4,Coordinate post‑discharge appointments and referrals with outpatient services,1,010,0.4898,False
+D01,4,Coordinate post‑discharge appointments and referrals with outpatient services,2,011,0.4879,False
+D01,4,Coordinate post‑discharge appointments and referrals with outpatient services,3,004,0.4847,True
+D01,4,Coordinate post‑discharge appointments and referrals with outpatient services,4,002,0.4504,False
+D01,4,Coordinate post‑discharge appointments and referrals with outpatient services,5,008,0.4423,False
+D01,5,Review medication regimens and reconcile prescriptions prior to discharge,1,011,0.5129,False
+D01,5,Review medication regimens and reconcile prescriptions prior to discharge,2,003,0.4848,False
+D01,5,Review medication regimens and reconcile prescriptions prior to discharge,3,013,0.4274,False
+D01,5,Review medication regimens and reconcile prescriptions prior to discharge,4,034,0.3883,False
+D01,5,Review medication regimens and reconcile prescriptions prior to discharge,5,004,0.3668,False
+D01,6,Assess patient understanding and provide written education materials,1,011,0.6802,False
+D01,6,Assess patient understanding and provide written education materials,2,008,0.6115,False
+D01,6,Assess patient understanding and provide written education materials,3,013,0.574,False
+D01,6,Assess patient understanding and provide written education materials,4,042,0.4894,True
+D01,6,Assess patient understanding and provide written education materials,5,010,0.4732,False
+D02,1,Develop and maintain material requisition and tracking system for equipment,1,050,0.6109,False
+D02,1,Develop and maintain material requisition and tracking system for equipment,2,014,0.5621,True
+D02,1,Develop and maintain material requisition and tracking system for equipment,3,047,0.4295,False
+D02,1,Develop and maintain material requisition and tracking system for equipment,4,058,0.3959,False
+D02,1,Develop and maintain material requisition and tracking system for equipment,5,057,0.3664,False
+D02,2,Create detailed work sequencing plan aligned with mission schedules,1,057,0.624,True
+D02,2,Create detailed work sequencing plan aligned with mission schedules,2,006,0.5166,False
+D02,2,Create detailed work sequencing plan aligned with mission schedules,3,042,0.4417,False
+D02,2,Create detailed work sequencing plan aligned with mission schedules,4,043,0.4412,False
+D02,2,Create detailed work sequencing plan aligned with mission schedules,5,060,0.4288,False
+D02,3,Perform safety assessments and implement energized line protection procedures,1,050,0.5583,False
+D02,3,Perform safety assessments and implement energized line protection procedures,2,018,0.555,False
+D02,3,Perform safety assessments and implement energized line protection procedures,3,034,0.5216,True
+D02,3,Perform safety assessments and implement energized line protection procedures,4,058,0.4971,False
+D02,3,Perform safety assessments and implement energized line protection procedures,5,014,0.4828,False
+D02,4,Install new switchgear and associated control equipment in substation,1,050,0.5707,True
+D02,4,Install new switchgear and associated control equipment in substation,2,047,0.3535,False
+D02,4,Install new switchgear and associated control equipment in substation,3,052,0.3125,False
+D02,4,Install new switchgear and associated control equipment in substation,4,015,0.3081,False
+D02,4,Install new switchgear and associated control equipment in substation,5,045,0.2678,False
+D02,5,Install and connect new transformers to overhead feeder system,1,050,0.4868,True
+D02,5,Install and connect new transformers to overhead feeder system,2,045,0.2544,False
+D02,5,Install and connect new transformers to overhead feeder system,3,043,0.2394,False
+D02,5,Install and connect new transformers to overhead feeder system,4,015,0.2323,False
+D02,5,Install and connect new transformers to overhead feeder system,5,036,0.231,False
+D02,6,"Splice, tension, and secure overhead conductors to new equipment",1,050,0.464,True
+D02,6,"Splice, tension, and secure overhead conductors to new equipment",2,047,0.3747,False
+D02,6,"Splice, tension, and secure overhead conductors to new equipment",3,058,0.3421,False
+D02,6,"Splice, tension, and secure overhead conductors to new equipment",4,014,0.2841,False
+D02,6,"Splice, tension, and secure overhead conductors to new equipment",5,055,0.2831,False
+D02,7,"Conduct testing, energization, and commissioning of upgraded substation",1,050,0.6118,True
+D02,7,"Conduct testing, energization, and commissioning of upgraded substation",2,058,0.3775,False
+D02,7,"Conduct testing, energization, and commissioning of upgraded substation",3,047,0.3736,False
+D02,7,"Conduct testing, energization, and commissioning of upgraded substation",4,059,0.3509,False
+D02,7,"Conduct testing, energization, and commissioning of upgraded substation",5,019,0.3456,False
+D03,1,Reconcile general ledger accounts and investigate discrepancies,1,020,0.8186,True
+D03,1,Reconcile general ledger accounts and investigate discrepancies,2,019,0.3465,False
+D03,1,Reconcile general ledger accounts and investigate discrepancies,3,034,0.3243,False
+D03,1,Reconcile general ledger accounts and investigate discrepancies,4,016,0.3187,False
+D03,1,Reconcile general ledger accounts and investigate discrepancies,5,032,0.3173,False
+D03,2,Identify and correct unsupported account balances,1,020,0.5615,True
+D03,2,Identify and correct unsupported account balances,2,034,0.3251,False
+D03,2,Identify and correct unsupported account balances,3,050,0.2581,False
+D03,2,Identify and correct unsupported account balances,4,041,0.2396,False
+D03,2,Identify and correct unsupported account balances,5,040,0.2335,False
+D03,3,Document internal control procedures and testing results,1,019,0.5353,True
+D03,3,Document internal control procedures and testing results,2,041,0.5167,True
+D03,3,Document internal control procedures and testing results,3,020,0.4828,False
+D03,3,Document internal control procedures and testing results,4,033,0.4664,False
+D03,3,Document internal control procedures and testing results,5,034,0.4629,False
+D03,4,Review and update financial reporting policies for compliance with Treasury and OMB regulations,1,020,0.6318,False
+D03,4,Review and update financial reporting policies for compliance with Treasury and OMB regulations,2,034,0.5993,True
+D03,4,Review and update financial reporting policies for compliance with Treasury and OMB regulations,3,016,0.5228,False
+D03,4,Review and update financial reporting policies for compliance with Treasury and OMB regulations,4,019,0.4608,False
+D03,4,Review and update financial reporting policies for compliance with Treasury and OMB regulations,5,041,0.4533,False
+D03,5,Prepare supporting schedules and workpapers for audit readiness,1,019,0.6926,False
+D03,5,Prepare supporting schedules and workpapers for audit readiness,2,041,0.5657,True
+D03,5,Prepare supporting schedules and workpapers for audit readiness,3,020,0.5584,False
+D03,5,Prepare supporting schedules and workpapers for audit readiness,4,014,0.5104,False
+D03,5,Prepare supporting schedules and workpapers for audit readiness,5,016,0.4883,False
+D03,6,Coordinate with auditors to address findings and provide required documentation,1,019,0.6997,True
+D03,6,Coordinate with auditors to address findings and provide required documentation,2,020,0.5436,False
+D03,6,Coordinate with auditors to address findings and provide required documentation,3,041,0.5394,True
+D03,6,Coordinate with auditors to address findings and provide required documentation,4,016,0.5258,False
+D03,6,Coordinate with auditors to address findings and provide required documentation,5,033,0.5244,False
+D04,1,Develop and document five-level performance rating criteria and standards,1,061,0.5635,True
+D04,1,Develop and document five-level performance rating criteria and standards,2,033,0.4658,False
+D04,1,Develop and document five-level performance rating criteria and standards,3,041,0.425,False
+D04,1,Develop and document five-level performance rating criteria and standards,4,042,0.424,False
+D04,1,Develop and document five-level performance rating criteria and standards,5,060,0.4216,False
+D04,2,Design and produce training curriculum on fair rating practices for supervisors,1,061,0.5157,False
+D04,2,Design and produce training curriculum on fair rating practices for supervisors,2,042,0.4898,True
+D04,2,Design and produce training curriculum on fair rating practices for supervisors,3,045,0.474,False
+D04,2,Design and produce training curriculum on fair rating practices for supervisors,4,066,0.4438,False
+D04,2,Design and produce training curriculum on fair rating practices for supervisors,5,072,0.4432,False
+D04,3,Conduct classroom and virtual training sessions for supervisors on new appraisal system,1,042,0.4904,True
+D04,3,Conduct classroom and virtual training sessions for supervisors on new appraisal system,2,061,0.48,False
+D04,3,Conduct classroom and virtual training sessions for supervisors on new appraisal system,3,010,0.4076,False
+D04,3,Conduct classroom and virtual training sessions for supervisors on new appraisal system,4,045,0.3892,False
+D04,3,Conduct classroom and virtual training sessions for supervisors on new appraisal system,5,021,0.3711,False
+D04,4,Update HR policies and guidance documents to reflect new rating structure and dispute procedures,1,068,0.5547,False
+D04,4,Update HR policies and guidance documents to reflect new rating structure and dispute procedures,2,061,0.5233,False
+D04,4,Update HR policies and guidance documents to reflect new rating structure and dispute procedures,3,034,0.5123,True
+D04,4,Update HR policies and guidance documents to reflect new rating structure and dispute procedures,4,066,0.506,False
+D04,4,Update HR policies and guidance documents to reflect new rating structure and dispute procedures,5,041,0.4702,False
+D04,5,Create and implement a standardized process for handling rating disputes and poor performance cases,1,061,0.5136,False
+D04,5,Create and implement a standardized process for handling rating disputes and poor performance cases,2,066,0.4945,True
+D04,5,Create and implement a standardized process for handling rating disputes and poor performance cases,3,031,0.4898,False
+D04,5,Create and implement a standardized process for handling rating disputes and poor performance cases,4,041,0.488,False
+D04,5,Create and implement a standardized process for handling rating disputes and poor performance cases,5,040,0.4487,False
+D04,6,Configure and test the performance management software to support five-level ratings,1,061,0.5264,False
+D04,6,Configure and test the performance management software to support five-level ratings,2,060,0.4603,True
+D04,6,Configure and test the performance management software to support five-level ratings,3,040,0.442,False
+D04,6,Configure and test the performance management software to support five-level ratings,4,001,0.3965,False
+D04,6,Configure and test the performance management software to support five-level ratings,5,019,0.3865,False
+D04,7,Communicate the appraisal system changes and resources to all employees,1,061,0.4864,False
+D04,7,Communicate the appraisal system changes and resources to all employees,2,068,0.4445,True
+D04,7,Communicate the appraisal system changes and resources to all employees,3,043,0.4261,False
+D04,7,Communicate the appraisal system changes and resources to all employees,4,033,0.4214,False
+D04,7,Communicate the appraisal system changes and resources to all employees,5,020,0.4155,False
+D05,1,Conduct inventory and assessment of all Windows and Linux servers in the headquarters server room,1,055,0.4789,True
+D05,1,Conduct inventory and assessment of all Windows and Linux servers in the headquarters server room,2,050,0.4446,False
+D05,1,Conduct inventory and assessment of all Windows and Linux servers in the headquarters server room,3,014,0.4122,False
+D05,1,Conduct inventory and assessment of all Windows and Linux servers in the headquarters server room,4,051,0.3878,False
+D05,1,Conduct inventory and assessment of all Windows and Linux servers in the headquarters server room,5,072,0.3768,False
+D05,2,Develop and document migration plan to relocate servers to the hardened data center,1,055,0.4035,False
+D05,2,Develop and document migration plan to relocate servers to the hardened data center,2,050,0.3723,False
+D05,2,Develop and document migration plan to relocate servers to the hardened data center,3,056,0.3573,False
+D05,2,Develop and document migration plan to relocate servers to the hardened data center,4,051,0.3467,False
+D05,2,Develop and document migration plan to relocate servers to the hardened data center,5,052,0.3199,False
+D05,3,"Configure network connectivity, storage, and virtualization resources at the target data center",1,051,0.3606,False
+D05,3,"Configure network connectivity, storage, and virtualization resources at the target data center",2,055,0.3526,True
+D05,3,"Configure network connectivity, storage, and virtualization resources at the target data center",3,015,0.3317,False
+D05,3,"Configure network connectivity, storage, and virtualization resources at the target data center",4,050,0.3211,False
+D05,3,"Configure network connectivity, storage, and virtualization resources at the target data center",5,004,0.3017,False
+D05,4,Create and provision user accounts and role‑based access controls for migrated servers,1,055,0.4253,True
+D05,4,Create and provision user accounts and role‑based access controls for migrated servers,2,034,0.358,False
+D05,4,Create and provision user accounts and role‑based access controls for migrated servers,3,036,0.3355,False
+D05,4,Create and provision user accounts and role‑based access controls for migrated servers,4,020,0.3282,False
+D05,4,Create and provision user accounts and role‑based access controls for migrated servers,5,043,0.3197,False
+D05,5,Apply agency security baseline configurations and hardening procedures to each server,1,055,0.5484,True
+D05,5,Apply agency security baseline configurations and hardening procedures to each server,2,052,0.522,True
+D05,5,Apply agency security baseline configurations and hardening procedures to each server,3,034,0.455,False
+D05,5,Apply agency security baseline configurations and hardening procedures to each server,4,044,0.4402,False
+D05,5,Apply agency security baseline configurations and hardening procedures to each server,5,019,0.4164,False
+D05,6,"Execute server cutover, validate functionality, and resolve migration‑related issues",1,055,0.3872,True
+D05,6,"Execute server cutover, validate functionality, and resolve migration‑related issues",2,056,0.3549,True
+D05,6,"Execute server cutover, validate functionality, and resolve migration‑related issues",3,050,0.3179,False
+D05,6,"Execute server cutover, validate functionality, and resolve migration‑related issues",4,034,0.3153,False
+D05,6,"Execute server cutover, validate functionality, and resolve migration‑related issues",5,047,0.3002,False
+D06,1,Establish interagency coordination protocols and joint operating procedures,1,043,0.4882,False
+D06,1,Establish interagency coordination protocols and joint operating procedures,2,044,0.4465,False
+D06,1,Establish interagency coordination protocols and joint operating procedures,3,034,0.443,False
+D06,1,Establish interagency coordination protocols and joint operating procedures,4,055,0.4326,False
+D06,1,Establish interagency coordination protocols and joint operating procedures,5,036,0.4203,True
+D06,2,Conduct investigative interviews and collect evidentiary material,1,032,0.675,True
+D06,2,Conduct investigative interviews and collect evidentiary material,2,031,0.5578,False
+D06,2,Conduct investigative interviews and collect evidentiary material,3,019,0.5532,False
+D06,2,Conduct investigative interviews and collect evidentiary material,4,018,0.4811,False
+D06,2,Conduct investigative interviews and collect evidentiary material,5,000,0.4452,False
+D06,3,Analyze intelligence to identify fentanyl distribution network nodes,1,032,0.3798,False
+D06,3,Analyze intelligence to identify fentanyl distribution network nodes,2,000,0.3004,False
+D06,3,Analyze intelligence to identify fentanyl distribution network nodes,3,050,0.2991,False
+D06,3,Analyze intelligence to identify fentanyl distribution network nodes,4,047,0.2915,False
+D06,3,Analyze intelligence to identify fentanyl distribution network nodes,5,056,0.2564,False
+D06,4,Develop and maintain comprehensive case files for court proceedings,1,031,0.7411,False
+D06,4,Develop and maintain comprehensive case files for court proceedings,2,020,0.4281,False
+D06,4,Develop and maintain comprehensive case files for court proceedings,3,032,0.4255,False
+D06,4,Develop and maintain comprehensive case files for court proceedings,4,069,0.3829,False
+D06,4,Develop and maintain comprehensive case files for court proceedings,5,019,0.3733,False
+D06,5,Collaborate with prosecutors to prepare charging recommendations,1,031,0.5302,True
+D06,5,Collaborate with prosecutors to prepare charging recommendations,2,032,0.4654,False
+D06,5,Collaborate with prosecutors to prepare charging recommendations,3,019,0.4463,False
+D06,5,Collaborate with prosecutors to prepare charging recommendations,4,045,0.3827,False
+D06,5,Collaborate with prosecutors to prepare charging recommendations,5,020,0.3825,False
+D06,6,Coordinate operational planning and resource allocation with partner agencies,1,057,0.5781,True
+D06,6,Coordinate operational planning and resource allocation with partner agencies,2,036,0.5745,True
+D06,6,Coordinate operational planning and resource allocation with partner agencies,3,043,0.547,False
+D06,6,Coordinate operational planning and resource allocation with partner agencies,4,015,0.5077,False
+D06,6,Coordinate operational planning and resource allocation with partner agencies,5,034,0.5021,False
+D07,1,Develop detailed architectural and engineering drawings and specifications for the outpatient clinic,1,011,0.4829,False
+D07,1,Develop detailed architectural and engineering drawings and specifications for the outpatient clinic,2,013,0.446,False
+D07,1,Develop detailed architectural and engineering drawings and specifications for the outpatient clinic,3,003,0.4398,False
+D07,1,Develop detailed architectural and engineering drawings and specifications for the outpatient clinic,4,001,0.4327,False
+D07,1,Develop detailed architectural and engineering drawings and specifications for the outpatient clinic,5,010,0.4319,False
+D07,2,Review and verify design documents for compliance with applicable building codes and regulations,1,058,0.7385,True
+D07,2,Review and verify design documents for compliance with applicable building codes and regulations,2,034,0.5527,False
+D07,2,Review and verify design documents for compliance with applicable building codes and regulations,3,018,0.4493,False
+D07,2,Review and verify design documents for compliance with applicable building codes and regulations,4,041,0.4144,False
+D07,2,Review and verify design documents for compliance with applicable building codes and regulations,5,020,0.4091,False
+D07,3,Prepare an independent construction cost estimate based on design documents,1,059,0.6142,True
+D07,3,Prepare an independent construction cost estimate based on design documents,2,058,0.5124,False
+D07,3,Prepare an independent construction cost estimate based on design documents,3,057,0.4218,False
+D07,3,Prepare an independent construction cost estimate based on design documents,4,019,0.4079,False
+D07,3,Prepare an independent construction cost estimate based on design documents,5,069,0.3644,False
+D07,4,"Solicit bids, evaluate proposals, and award the construction contract",1,058,0.5949,False
+D07,4,"Solicit bids, evaluate proposals, and award the construction contract",2,069,0.5934,True
+D07,4,"Solicit bids, evaluate proposals, and award the construction contract",3,059,0.5888,True
+D07,4,"Solicit bids, evaluate proposals, and award the construction contract",4,057,0.4687,False
+D07,4,"Solicit bids, evaluate proposals, and award the construction contract",5,043,0.4394,False
+D07,5,"Monitor and update the project schedule throughout design, construction, and commissioning phases",1,057,0.67,True
+D07,5,"Monitor and update the project schedule throughout design, construction, and commissioning phases",2,058,0.6217,False
+D07,5,"Monitor and update the project schedule throughout design, construction, and commissioning phases",3,059,0.5256,False
+D07,5,"Monitor and update the project schedule throughout design, construction, and commissioning phases",4,041,0.4934,False
+D07,5,"Monitor and update the project schedule throughout design, construction, and commissioning phases",5,040,0.487,False
+D07,6,"Coordinate construction activities, inspections, and subcontractor performance to meet project milestones",1,058,0.6069,True
+D07,6,"Coordinate construction activities, inspections, and subcontractor performance to meet project milestones",2,057,0.5593,True
+D07,6,"Coordinate construction activities, inspections, and subcontractor performance to meet project milestones",3,059,0.4867,False
+D07,6,"Coordinate construction activities, inspections, and subcontractor performance to meet project milestones",4,014,0.4762,False
+D07,6,"Coordinate construction activities, inspections, and subcontractor performance to meet project milestones",5,050,0.4747,False
+D07,7,"Manage the transition and move‑in process, including equipment placement and final occupancy approvals",1,014,0.4847,True
+D07,7,"Manage the transition and move‑in process, including equipment placement and final occupancy approvals",2,050,0.4753,False
+D07,7,"Manage the transition and move‑in process, including equipment placement and final occupancy approvals",3,059,0.4708,False
+D07,7,"Manage the transition and move‑in process, including equipment placement and final occupancy approvals",4,057,0.4581,True
+D07,7,"Manage the transition and move‑in process, including equipment placement and final occupancy approvals",5,058,0.4545,False
+D08,1,Analyze regional laptop and network gear purchases and compile pricing data,1,059,0.4597,True
+D08,1,Analyze regional laptop and network gear purchases and compile pricing data,2,050,0.3943,False
+D08,1,Analyze regional laptop and network gear purchases and compile pricing data,3,020,0.3842,False
+D08,1,Analyze regional laptop and network gear purchases and compile pricing data,4,051,0.3755,False
+D08,1,Analyze regional laptop and network gear purchases and compile pricing data,5,053,0.3514,False
+D08,2,Develop cost‑benefit model estimating savings from a consolidated contract,1,059,0.5296,True
+D08,2,Develop cost‑benefit model estimating savings from a consolidated contract,2,069,0.3802,False
+D08,2,Develop cost‑benefit model estimating savings from a consolidated contract,3,019,0.373,False
+D08,2,Develop cost‑benefit model estimating savings from a consolidated contract,4,020,0.3618,False
+D08,2,Develop cost‑benefit model estimating savings from a consolidated contract,5,058,0.3446,False
+D08,3,Draft acquisition strategy and contract vehicle documentation,1,069,0.5638,True
+D08,3,Draft acquisition strategy and contract vehicle documentation,2,059,0.4661,False
+D08,3,Draft acquisition strategy and contract vehicle documentation,3,058,0.4531,False
+D08,3,Draft acquisition strategy and contract vehicle documentation,4,060,0.4095,False
+D08,3,Draft acquisition strategy and contract vehicle documentation,5,031,0.3893,False
+D08,4,Prepare solicitation materials and coordinate with procurement officials,1,069,0.7024,True
+D08,4,Prepare solicitation materials and coordinate with procurement officials,2,059,0.4942,False
+D08,4,Prepare solicitation materials and coordinate with procurement officials,3,057,0.4287,False
+D08,4,Prepare solicitation materials and coordinate with procurement officials,4,034,0.4219,False
+D08,4,Prepare solicitation materials and coordinate with procurement officials,5,058,0.4209,False
+D08,5,Manage award and administration of the agency‑wide contract,1,069,0.5736,True
+D08,5,Manage award and administration of the agency‑wide contract,2,043,0.501,False
+D08,5,Manage award and administration of the agency‑wide contract,3,034,0.4883,False
+D08,5,Manage award and administration of the agency‑wide contract,4,044,0.4812,False
+D08,5,Manage award and administration of the agency‑wide contract,5,020,0.4745,False
+D08,6,Receive delivered equipment and conduct inventory verification,1,014,0.5501,True
+D08,6,Receive delivered equipment and conduct inventory verification,2,050,0.5121,False
+D08,6,Receive delivered equipment and conduct inventory verification,3,069,0.5119,False
+D08,6,Receive delivered equipment and conduct inventory verification,4,058,0.4336,False
+D08,6,Receive delivered equipment and conduct inventory verification,5,034,0.432,False
+D08,7,Update and maintain centralized equipment inventory database,1,014,0.5389,True
+D08,7,Update and maintain centralized equipment inventory database,2,050,0.5011,False
+D08,7,Update and maintain centralized equipment inventory database,3,051,0.4592,False
+D08,7,Update and maintain centralized equipment inventory database,4,041,0.4164,False
+D08,7,Update and maintain centralized equipment inventory database,5,055,0.4126,False
+D09,1,Develop a standardized monthly reporting template and associated calendar,1,040,0.5575,False
+D09,1,Develop a standardized monthly reporting template and associated calendar,2,057,0.4339,True
+D09,1,Develop a standardized monthly reporting template and associated calendar,3,020,0.4104,False
+D09,1,Develop a standardized monthly reporting template and associated calendar,4,033,0.4035,False
+D09,1,Develop a standardized monthly reporting template and associated calendar,5,041,0.3784,False
+D09,2,Distribute the template to all divisions and request data submissions,1,057,0.319,True
+D09,2,Distribute the template to all divisions and request data submissions,2,040,0.2971,False
+D09,2,Distribute the template to all divisions and request data submissions,3,069,0.2961,False
+D09,2,Distribute the template to all divisions and request data submissions,4,033,0.2944,False
+D09,2,Distribute the template to all divisions and request data submissions,5,043,0.2887,False
+D09,3,"Receive, review, and verify data for completeness and accuracy",1,041,0.5086,True
+D09,3,"Receive, review, and verify data for completeness and accuracy",2,020,0.5078,False
+D09,3,"Receive, review, and verify data for completeness and accuracy",3,019,0.4863,False
+D09,3,"Receive, review, and verify data for completeness and accuracy",4,034,0.468,False
+D09,3,"Receive, review, and verify data for completeness and accuracy",5,058,0.4459,False
+D09,4,Organize and maintain collected data in a central repository,1,020,0.4284,False
+D09,4,Organize and maintain collected data in a central repository,2,041,0.4265,True
+D09,4,Organize and maintain collected data in a central repository,3,043,0.4025,False
+D09,4,Organize and maintain collected data in a central repository,4,057,0.3882,False
+D09,4,Organize and maintain collected data in a central repository,5,051,0.3842,False
+D09,5,Compile validated data into a consolidated summary report,1,040,0.502,True
+D09,5,Compile validated data into a consolidated summary report,2,041,0.4635,False
+D09,5,Compile validated data into a consolidated summary report,3,020,0.4446,False
+D09,5,Compile validated data into a consolidated summary report,4,018,0.377,False
+D09,5,Compile validated data into a consolidated summary report,5,019,0.3652,False
+D09,6,Prepare briefing materials and visual aids for staff meeting,1,043,0.5012,False
+D09,6,Prepare briefing materials and visual aids for staff meeting,2,042,0.476,True
+D09,6,Prepare briefing materials and visual aids for staff meeting,3,061,0.4607,False
+D09,6,Prepare briefing materials and visual aids for staff meeting,4,006,0.4409,False
+D09,6,Prepare briefing materials and visual aids for staff meeting,5,019,0.4301,False
+D09,7,Present the consolidated results and answer questions at the monthly meeting,1,033,0.507,True
+D09,7,Present the consolidated results and answer questions at the monthly meeting,2,020,0.4725,False
+D09,7,Present the consolidated results and answer questions at the monthly meeting,3,040,0.4579,False
+D09,7,Present the consolidated results and answer questions at the monthly meeting,4,043,0.3964,False
+D09,7,Present the consolidated results and answer questions at the monthly meeting,5,041,0.3911,False
+D10,1,Research and analyze relevant case law and legal precedents,1,031,0.6345,True
+D10,1,Research and analyze relevant case law and legal precedents,2,034,0.4511,False
+D10,1,Research and analyze relevant case law and legal precedents,3,018,0.4059,False
+D10,1,Research and analyze relevant case law and legal precedents,4,032,0.3972,False
+D10,1,Research and analyze relevant case law and legal precedents,5,068,0.3695,False
+D10,2,Prepare written agency position statements for upcoming hearings,1,032,0.4515,False
+D10,2,Prepare written agency position statements for upcoming hearings,2,072,0.4402,False
+D10,2,Prepare written agency position statements for upcoming hearings,3,020,0.4384,False
+D10,2,Prepare written agency position statements for upcoming hearings,4,019,0.4215,False
+D10,2,Prepare written agency position statements for upcoming hearings,5,031,0.4195,True
+D10,3,Advise managers on appropriate responses to employee complaints,1,066,0.6303,True
+D10,3,Advise managers on appropriate responses to employee complaints,2,061,0.5211,False
+D10,3,Advise managers on appropriate responses to employee complaints,3,072,0.513,False
+D10,3,Advise managers on appropriate responses to employee complaints,4,033,0.4774,False
+D10,3,Advise managers on appropriate responses to employee complaints,5,018,0.4306,False
+D10,4,Maintain complete and organized records for each discrimination case,1,031,0.459,False
+D10,4,Maintain complete and organized records for each discrimination case,2,041,0.4575,True
+D10,4,Maintain complete and organized records for each discrimination case,3,032,0.4392,False
+D10,4,Maintain complete and organized records for each discrimination case,4,020,0.4153,False
+D10,4,Maintain complete and organized records for each discrimination case,5,072,0.3983,False
+D10,5,Coordinate with hearing officials to schedule and submit required documentation,1,034,0.474,False
+D10,5,Coordinate with hearing officials to schedule and submit required documentation,2,042,0.4684,False
+D10,5,Coordinate with hearing officials to schedule and submit required documentation,3,057,0.4344,True
+D10,5,Coordinate with hearing officials to schedule and submit required documentation,4,006,0.4134,False
+D10,5,Coordinate with hearing officials to schedule and submit required documentation,5,011,0.4061,False
+T01,1,Conduct initial functional assessments and baseline measurements for each patient,1,013,0.5543,False
+T01,1,Conduct initial functional assessments and baseline measurements for each patient,2,011,0.5522,False
+T01,1,Conduct initial functional assessments and baseline measurements for each patient,3,010,0.5116,True
+T01,1,Conduct initial functional assessments and baseline measurements for each patient,4,003,0.4854,False
+T01,1,Conduct initial functional assessments and baseline measurements for each patient,5,057,0.4589,False
+T01,2,Develop individualized therapeutic goals and exercise regimens based on assessment findings,1,013,0.6243,True
+T01,2,Develop individualized therapeutic goals and exercise regimens based on assessment findings,2,010,0.6088,False
+T01,2,Develop individualized therapeutic goals and exercise regimens based on assessment findings,3,057,0.5214,False
+T01,2,Develop individualized therapeutic goals and exercise regimens based on assessment findings,4,011,0.4563,False
+T01,2,Develop individualized therapeutic goals and exercise regimens based on assessment findings,5,001,0.4559,False
+T01,3,Deliver supervised therapy sessions including manual techniques and prescribed exercises,1,010,0.6605,True
+T01,3,Deliver supervised therapy sessions including manual techniques and prescribed exercises,2,013,0.5598,False
+T01,3,Deliver supervised therapy sessions including manual techniques and prescribed exercises,3,011,0.4744,False
+T01,3,Deliver supervised therapy sessions including manual techniques and prescribed exercises,4,042,0.463,False
+T01,3,Deliver supervised therapy sessions including manual techniques and prescribed exercises,5,004,0.4567,False
+T01,4,Monitor patient response during sessions and modify interventions as needed,1,013,0.6047,False
+T01,4,Monitor patient response during sessions and modify interventions as needed,2,011,0.542,False
+T01,4,Monitor patient response during sessions and modify interventions as needed,3,010,0.5374,True
+T01,4,Monitor patient response during sessions and modify interventions as needed,4,004,0.505,False
+T01,4,Monitor patient response during sessions and modify interventions as needed,5,003,0.4535,False
+T01,5,"Document treatment details, progress notes, and outcome metrics in patient records",1,011,0.7554,True
+T01,5,"Document treatment details, progress notes, and outcome metrics in patient records",2,013,0.675,False
+T01,5,"Document treatment details, progress notes, and outcome metrics in patient records",3,010,0.5066,False
+T01,5,"Document treatment details, progress notes, and outcome metrics in patient records",4,004,0.4674,False
+T01,5,"Document treatment details, progress notes, and outcome metrics in patient records",5,057,0.4346,False
+T01,6,Communicate patient status and progress updates to surgical team,1,011,0.5219,True
+T01,6,Communicate patient status and progress updates to surgical team,2,008,0.4859,False
+T01,6,Communicate patient status and progress updates to surgical team,3,003,0.4761,False
+T01,6,Communicate patient status and progress updates to surgical team,4,013,0.4712,False
+T01,6,Communicate patient status and progress updates to surgical team,5,010,0.4586,False
+T02,1,Redesign resident menus to meet nutritional standards and preferences,1,001,0.6861,True
+T02,1,Redesign resident menus to meet nutritional standards and preferences,2,010,0.2719,False
+T02,1,Redesign resident menus to meet nutritional standards and preferences,3,003,0.2624,False
+T02,1,Redesign resident menus to meet nutritional standards and preferences,4,053,0.2547,False
+T02,1,Redesign resident menus to meet nutritional standards and preferences,5,014,0.2513,False
+T02,2,Screen residents for malnutrition using validated assessment tools,1,001,0.5892,False
+T02,2,Screen residents for malnutrition using validated assessment tools,2,013,0.3933,False
+T02,2,Screen residents for malnutrition using validated assessment tools,3,011,0.3658,False
+T02,2,Screen residents for malnutrition using validated assessment tools,4,010,0.3498,False
+T02,2,Screen residents for malnutrition using validated assessment tools,5,042,0.3467,False
+T02,3,Develop and adjust individualized diet plans based on screening results,1,001,0.5897,False
+T02,3,Develop and adjust individualized diet plans based on screening results,2,057,0.4565,False
+T02,3,Develop and adjust individualized diet plans based on screening results,3,013,0.4096,True
+T02,3,Develop and adjust individualized diet plans based on screening results,4,010,0.3478,False
+T02,3,Develop and adjust individualized diet plans based on screening results,5,018,0.3064,False
+T02,4,Collaborate with nursing staff during mealtimes to ensure proper feeding assistance,1,001,0.6219,False
+T02,4,Collaborate with nursing staff during mealtimes to ensure proper feeding assistance,2,008,0.4993,True
+T02,4,Collaborate with nursing staff during mealtimes to ensure proper feeding assistance,3,045,0.4636,False
+T02,4,Collaborate with nursing staff during mealtimes to ensure proper feeding assistance,4,042,0.3994,False
+T02,4,Collaborate with nursing staff during mealtimes to ensure proper feeding assistance,5,061,0.3931,False
+T02,5,Train food service personnel on preparation of specialized dietary meals,1,001,0.7625,False
+T02,5,Train food service personnel on preparation of specialized dietary meals,2,042,0.4778,True
+T02,5,Train food service personnel on preparation of specialized dietary meals,3,006,0.4417,False
+T02,5,Train food service personnel on preparation of specialized dietary meals,4,045,0.4346,False
+T02,5,Train food service personnel on preparation of specialized dietary meals,5,010,0.3844,False
+T02,6,Monitor and document resident food intake and weight changes,1,001,0.5576,False
+T02,6,Monitor and document resident food intake and weight changes,2,040,0.331,False
+T02,6,Monitor and document resident food intake and weight changes,3,050,0.3115,False
+T02,6,Monitor and document resident food intake and weight changes,4,011,0.3106,True
+T02,6,Monitor and document resident food intake and weight changes,5,020,0.3009,False
+T02,7,Update nutrition records and communicate plan modifications to care team,1,001,0.6128,False
+T02,7,Update nutrition records and communicate plan modifications to care team,2,013,0.4557,False
+T02,7,Update nutrition records and communicate plan modifications to care team,3,008,0.4425,False
+T02,7,Update nutrition records and communicate plan modifications to care team,4,011,0.414,True
+T02,7,Update nutrition records and communicate plan modifications to care team,5,010,0.3863,False
+T03,1,Coordinate anesthesia staffing schedules for additional operating rooms,1,003,0.6488,False
+T03,1,Coordinate anesthesia staffing schedules for additional operating rooms,2,008,0.4419,False
+T03,1,Coordinate anesthesia staffing schedules for additional operating rooms,3,057,0.4399,True
+T03,1,Coordinate anesthesia staffing schedules for additional operating rooms,4,001,0.4394,False
+T03,1,Coordinate anesthesia staffing schedules for additional operating rooms,5,013,0.4222,False
+T03,2,Conduct pre‑operative screening assessments for same‑day surgery patients,1,013,0.4602,False
+T03,2,Conduct pre‑operative screening assessments for same‑day surgery patients,2,018,0.452,False
+T03,2,Conduct pre‑operative screening assessments for same‑day surgery patients,3,011,0.4338,False
+T03,2,Conduct pre‑operative screening assessments for same‑day surgery patients,4,003,0.4187,True
+T03,2,Conduct pre‑operative screening assessments for same‑day surgery patients,5,010,0.3837,False
+T03,3,Provide post‑anesthesia recovery nursing care in the recovery area,1,003,0.5776,False
+T03,3,Provide post‑anesthesia recovery nursing care in the recovery area,2,008,0.4505,False
+T03,3,Provide post‑anesthesia recovery nursing care in the recovery area,3,004,0.4237,True
+T03,3,Provide post‑anesthesia recovery nursing care in the recovery area,4,002,0.3967,False
+T03,3,Provide post‑anesthesia recovery nursing care in the recovery area,5,013,0.3959,False
+T03,4,Develop and maintain operating‑room schedule to optimize utilization,1,057,0.4949,True
+T03,4,Develop and maintain operating‑room schedule to optimize utilization,2,060,0.4742,False
+T03,4,Develop and maintain operating‑room schedule to optimize utilization,3,006,0.4585,False
+T03,4,Develop and maintain operating‑room schedule to optimize utilization,4,050,0.4409,False
+T03,4,Develop and maintain operating‑room schedule to optimize utilization,5,014,0.4322,False
+T03,5,Prepare and turn over operating rooms between cases,1,003,0.3982,False
+T03,5,Prepare and turn over operating rooms between cases,2,018,0.3922,False
+T03,5,Prepare and turn over operating rooms between cases,3,014,0.3918,True
+T03,5,Prepare and turn over operating rooms between cases,4,002,0.3909,False
+T03,5,Prepare and turn over operating rooms between cases,5,008,0.3865,False
+T03,6,Manage patient flow from pre‑op to recovery to ensure minimal delays,1,013,0.4934,False
+T03,6,Manage patient flow from pre‑op to recovery to ensure minimal delays,2,003,0.4676,False
+T03,6,Manage patient flow from pre‑op to recovery to ensure minimal delays,3,011,0.4544,False
+T03,6,Manage patient flow from pre‑op to recovery to ensure minimal delays,4,008,0.4475,False
+T03,6,Manage patient flow from pre‑op to recovery to ensure minimal delays,5,004,0.4324,True
+T04,1,Review detainee health records and documented complaints for compliance,1,002,0.5408,False
+T04,1,Review detainee health records and documented complaints for compliance,2,018,0.4846,False
+T04,1,Review detainee health records and documented complaints for compliance,3,034,0.4573,True
+T04,1,Review detainee health records and documented complaints for compliance,4,041,0.443,False
+T04,1,Review detainee health records and documented complaints for compliance,5,032,0.4271,False
+T04,2,Conduct on‑site inspections of detention facilities against health standards,1,014,0.5178,False
+T04,2,Conduct on‑site inspections of detention facilities against health standards,2,002,0.5167,False
+T04,2,Conduct on‑site inspections of detention facilities against health standards,3,018,0.5163,False
+T04,2,Conduct on‑site inspections of detention facilities against health standards,4,034,0.51,True
+T04,2,Conduct on‑site inspections of detention facilities against health standards,5,008,0.4824,False
+T04,3,Coordinate with facility operators and external medical providers to address identified issues,1,010,0.5615,False
+T04,3,Coordinate with facility operators and external medical providers to address identified issues,2,002,0.5526,True
+T04,3,Coordinate with facility operators and external medical providers to address identified issues,3,008,0.5441,False
+T04,3,Coordinate with facility operators and external medical providers to address identified issues,4,001,0.536,False
+T04,3,Coordinate with facility operators and external medical providers to address identified issues,5,011,0.5267,False
+T04,4,Document inspection findings and prepare detailed reports for headquarters,1,041,0.587,True
+T04,4,Document inspection findings and prepare detailed reports for headquarters,2,019,0.5769,False
+T04,4,Document inspection findings and prepare detailed reports for headquarters,3,014,0.541,False
+T04,4,Document inspection findings and prepare detailed reports for headquarters,4,018,0.5386,False
+T04,4,Document inspection findings and prepare detailed reports for headquarters,5,058,0.5383,False
+T04,5,Develop and track corrective action plans based on oversight findings,1,057,0.6374,False
+T04,5,Develop and track corrective action plans based on oversight findings,2,041,0.5752,False
+T04,5,Develop and track corrective action plans based on oversight findings,3,034,0.5712,True
+T04,5,Develop and track corrective action plans based on oversight findings,4,060,0.5401,False
+T04,5,Develop and track corrective action plans based on oversight findings,5,018,0.5215,False
+T04,6,Maintain oversight logs and update status of health compliance activities,1,034,0.6237,False
+T04,6,Maintain oversight logs and update status of health compliance activities,2,018,0.5528,False
+T04,6,Maintain oversight logs and update status of health compliance activities,3,041,0.5144,True
+T04,6,Maintain oversight logs and update status of health compliance activities,4,011,0.4928,False
+T04,6,Maintain oversight logs and update status of health compliance activities,5,014,0.4838,False
+T05,1,Assess damage to electrical distribution system and identify critical facility priorities,1,050,0.593,True
+T05,1,Assess damage to electrical distribution system and identify critical facility priorities,2,058,0.4549,False
+T05,1,Assess damage to electrical distribution system and identify critical facility priorities,3,018,0.4438,False
+T05,1,Assess damage to electrical distribution system and identify critical facility priorities,4,047,0.427,False
+T05,1,Assess damage to electrical distribution system and identify critical facility priorities,5,014,0.3918,False
+T05,2,Coordinate deployment of line crews to damaged circuits and schedule restoration tasks,1,050,0.6006,False
+T05,2,Coordinate deployment of line crews to damaged circuits and schedule restoration tasks,2,006,0.564,True
+T05,2,Coordinate deployment of line crews to damaged circuits and schedule restoration tasks,3,047,0.4575,False
+T05,2,Coordinate deployment of line crews to damaged circuits and schedule restoration tasks,4,014,0.448,False
+T05,2,Coordinate deployment of line crews to damaged circuits and schedule restoration tasks,5,058,0.421,False
+T05,3,"Procure, stage, and transport replacement poles and transformers to the site",1,050,0.5746,False
+T05,3,"Procure, stage, and transport replacement poles and transformers to the site",2,047,0.3648,False
+T05,3,"Procure, stage, and transport replacement poles and transformers to the site",3,014,0.3488,False
+T05,3,"Procure, stage, and transport replacement poles and transformers to the site",4,058,0.3412,False
+T05,3,"Procure, stage, and transport replacement poles and transformers to the site",5,069,0.3097,True
+T05,4,Conduct safety investigation of crew injuries and develop corrective actions,1,006,0.6921,False
+T05,4,Conduct safety investigation of crew injuries and develop corrective actions,2,018,0.6354,True
+T05,4,Conduct safety investigation of crew injuries and develop corrective actions,3,034,0.5556,False
+T05,4,Conduct safety investigation of crew injuries and develop corrective actions,4,047,0.5306,False
+T05,4,Conduct safety investigation of crew injuries and develop corrective actions,5,044,0.4978,False
+T05,5,Restore electrical service to prioritized critical facilities following safety protocols,1,050,0.5825,True
+T05,5,Restore electrical service to prioritized critical facilities following safety protocols,2,018,0.4691,False
+T05,5,Restore electrical service to prioritized critical facilities following safety protocols,3,055,0.4654,False
+T05,5,Restore electrical service to prioritized critical facilities following safety protocols,4,034,0.4648,False
+T05,5,Restore electrical service to prioritized critical facilities following safety protocols,5,014,0.4614,False
+T05,6,"Document restoration activities, equipment usage, and lessons learned for after‑action reporting",1,041,0.5045,True
+T05,6,"Document restoration activities, equipment usage, and lessons learned for after‑action reporting",2,050,0.458,False
+T05,6,"Document restoration activities, equipment usage, and lessons learned for after‑action reporting",3,011,0.4565,False
+T05,6,"Document restoration activities, equipment usage, and lessons learned for after‑action reporting",4,018,0.4372,False
+T05,6,"Document restoration activities, equipment usage, and lessons learned for after‑action reporting",5,019,0.4361,False
+T06,1,"Inspect and assess condition of radar, fire‑control, and weapons systems",1,047,0.518,True
+T06,1,"Inspect and assess condition of radar, fire‑control, and weapons systems",2,050,0.4701,False
+T06,1,"Inspect and assess condition of radar, fire‑control, and weapons systems",3,018,0.4487,False
+T06,1,"Inspect and assess condition of radar, fire‑control, and weapons systems",4,044,0.3586,False
+T06,1,"Inspect and assess condition of radar, fire‑control, and weapons systems",5,058,0.3576,False
+T06,2,Develop detailed maintenance work packages aligned with shipyard schedule,1,006,0.5842,False
+T06,2,Develop detailed maintenance work packages aligned with shipyard schedule,2,014,0.5538,False
+T06,2,Develop detailed maintenance work packages aligned with shipyard schedule,3,047,0.5338,False
+T06,2,Develop detailed maintenance work packages aligned with shipyard schedule,4,057,0.4882,True
+T06,2,Develop detailed maintenance work packages aligned with shipyard schedule,5,058,0.4593,False
+T06,3,Coordinate maintenance tasks with shipyard timeline and crew availability,1,006,0.6341,False
+T06,3,Coordinate maintenance tasks with shipyard timeline and crew availability,2,014,0.5109,False
+T06,3,Coordinate maintenance tasks with shipyard timeline and crew availability,3,047,0.5018,False
+T06,3,Coordinate maintenance tasks with shipyard timeline and crew availability,4,057,0.4604,True
+T06,3,Coordinate maintenance tasks with shipyard timeline and crew availability,5,050,0.4396,False
+T06,4,Procure and stage required parts and materials for scheduled repairs,1,050,0.591,False
+T06,4,Procure and stage required parts and materials for scheduled repairs,2,014,0.515,True
+T06,4,Procure and stage required parts and materials for scheduled repairs,3,058,0.4645,False
+T06,4,Procure and stage required parts and materials for scheduled repairs,4,057,0.4574,False
+T06,4,Procure and stage required parts and materials for scheduled repairs,5,059,0.4571,False
+T06,5,Supervise repair crews performing system repairs and replacements,1,050,0.6402,False
+T06,5,Supervise repair crews performing system repairs and replacements,2,006,0.6333,True
+T06,5,Supervise repair crews performing system repairs and replacements,3,014,0.5882,False
+T06,5,Supervise repair crews performing system repairs and replacements,4,053,0.559,False
+T06,5,Supervise repair crews performing system repairs and replacements,5,040,0.5036,False
+T06,6,Conduct functional testing and certification of repaired systems,1,050,0.6677,False
+T06,6,Conduct functional testing and certification of repaired systems,2,056,0.4991,False
+T06,6,Conduct functional testing and certification of repaired systems,3,014,0.4972,False
+T06,6,Conduct functional testing and certification of repaired systems,4,034,0.481,False
+T06,6,Conduct functional testing and certification of repaired systems,5,047,0.47,True
+T07,1,Analyze existing accounting data and map account balances to the new system,1,020,0.6282,True
+T07,1,Analyze existing accounting data and map account balances to the new system,2,019,0.3831,False
+T07,1,Analyze existing accounting data and map account balances to the new system,3,034,0.3516,False
+T07,1,Analyze existing accounting data and map account balances to the new system,4,041,0.3472,False
+T07,1,Analyze existing accounting data and map account balances to the new system,5,040,0.3323,False
+T07,2,Develop functional requirements for the cloud financial management system with the IT office,1,051,0.5287,True
+T07,2,Develop functional requirements for the cloud financial management system with the IT office,2,020,0.499,False
+T07,2,Develop functional requirements for the cloud financial management system with the IT office,3,052,0.3814,False
+T07,2,Develop functional requirements for the cloud financial management system with the IT office,4,056,0.3548,False
+T07,2,Develop functional requirements for the cloud financial management system with the IT office,5,034,0.3508,False
+T07,3,Configure and test data conversion scripts for migrating account balances,1,020,0.3894,False
+T07,3,Configure and test data conversion scripts for migrating account balances,2,050,0.25,False
+T07,3,Configure and test data conversion scripts for migrating account balances,3,040,0.2204,False
+T07,3,Configure and test data conversion scripts for migrating account balances,4,041,0.2184,False
+T07,3,Configure and test data conversion scripts for migrating account balances,5,034,0.2007,False
+T07,4,Conduct training sessions for finance staff on new system functionalities,1,020,0.5544,False
+T07,4,Conduct training sessions for finance staff on new system functionalities,2,042,0.517,True
+T07,4,Conduct training sessions for finance staff on new system functionalities,3,060,0.4336,False
+T07,4,Conduct training sessions for finance staff on new system functionalities,4,068,0.4217,False
+T07,4,Conduct training sessions for finance staff on new system functionalities,5,043,0.4201,False
+T07,5,Execute month‑end close processes and record timing metrics to assess speed improvements,1,040,0.4816,True
+T07,5,Execute month‑end close processes and record timing metrics to assess speed improvements,2,041,0.4646,False
+T07,5,Execute month‑end close processes and record timing metrics to assess speed improvements,3,060,0.4182,False
+T07,5,Execute month‑end close processes and record timing metrics to assess speed improvements,4,057,0.4004,False
+T07,5,Execute month‑end close processes and record timing metrics to assess speed improvements,5,019,0.3987,False
+T07,6,Provide post‑implementation support and troubleshoot system issues,1,056,0.573,True
+T07,6,Provide post‑implementation support and troubleshoot system issues,2,053,0.5171,True
+T07,6,Provide post‑implementation support and troubleshoot system issues,3,050,0.476,False
+T07,6,Provide post‑implementation support and troubleshoot system issues,4,055,0.4593,False
+T07,6,Provide post‑implementation support and troubleshoot system issues,5,034,0.4335,False
+T08,1,Develop audit plan for sampling grant payments and define audit objectives,1,019,0.6459,True
+T08,1,Develop audit plan for sampling grant payments and define audit objectives,2,020,0.4939,False
+T08,1,Develop audit plan for sampling grant payments and define audit objectives,3,069,0.4398,False
+T08,1,Develop audit plan for sampling grant payments and define audit objectives,4,034,0.4316,False
+T08,1,Develop audit plan for sampling grant payments and define audit objectives,5,059,0.43,False
+T08,2,Select representative sample of grant payments and gather supporting documentation,1,069,0.4769,False
+T08,2,Select representative sample of grant payments and gather supporting documentation,2,060,0.4518,False
+T08,2,Select representative sample of grant payments and gather supporting documentation,3,059,0.4133,False
+T08,2,Select representative sample of grant payments and gather supporting documentation,4,020,0.4115,False
+T08,2,Select representative sample of grant payments and gather supporting documentation,5,019,0.4077,True
+T08,3,Trace each sampled payment through accounting records to verify transaction details,1,020,0.5682,True
+T08,3,Trace each sampled payment through accounting records to verify transaction details,2,019,0.3843,False
+T08,3,Trace each sampled payment through accounting records to verify transaction details,3,041,0.3547,False
+T08,3,Trace each sampled payment through accounting records to verify transaction details,4,034,0.3303,False
+T08,3,Trace each sampled payment through accounting records to verify transaction details,5,040,0.3084,False
+T08,4,Compare payment amounts and purposes against applicable grant regulations and award terms,1,059,0.4538,False
+T08,4,Compare payment amounts and purposes against applicable grant regulations and award terms,2,069,0.4503,False
+T08,4,Compare payment amounts and purposes against applicable grant regulations and award terms,3,020,0.403,False
+T08,4,Compare payment amounts and purposes against applicable grant regulations and award terms,4,034,0.3955,True
+T08,4,Compare payment amounts and purposes against applicable grant regulations and award terms,5,019,0.3939,False
+T08,5,Document any discrepancies and classify them as improper or questionable payments,1,020,0.5914,False
+T08,5,Document any discrepancies and classify them as improper or questionable payments,2,031,0.4704,False
+T08,5,Document any discrepancies and classify them as improper or questionable payments,3,019,0.4528,True
+T08,5,Document any discrepancies and classify them as improper or questionable payments,4,032,0.4439,False
+T08,5,Document any discrepancies and classify them as improper or questionable payments,5,034,0.4395,False
+T08,6,"Prepare audit workpapers summarizing findings, evidence, and conclusions for each case",1,019,0.7109,True
+T08,6,"Prepare audit workpapers summarizing findings, evidence, and conclusions for each case",2,031,0.5809,False
+T08,6,"Prepare audit workpapers summarizing findings, evidence, and conclusions for each case",3,020,0.5497,False
+T08,6,"Prepare audit workpapers summarizing findings, evidence, and conclusions for each case",4,032,0.537,False
+T08,6,"Prepare audit workpapers summarizing findings, evidence, and conclusions for each case",5,041,0.4736,False
+T08,7,Write final audit report describing improper payments and recommend corrective actions,1,019,0.6107,False
+T08,7,Write final audit report describing improper payments and recommend corrective actions,2,020,0.5766,False
+T08,7,Write final audit report describing improper payments and recommend corrective actions,3,041,0.5534,True
+T08,7,Write final audit report describing improper payments and recommend corrective actions,4,066,0.4529,False
+T08,7,Write final audit report describing improper payments and recommend corrective actions,5,032,0.4302,False
+T09,1,Develop life-cycle cost model for in‑house aircraft engine maintenance,1,050,0.4365,False
+T09,1,Develop life-cycle cost model for in‑house aircraft engine maintenance,2,014,0.3946,False
+T09,1,Develop life-cycle cost model for in‑house aircraft engine maintenance,3,059,0.3563,True
+T09,1,Develop life-cycle cost model for in‑house aircraft engine maintenance,4,006,0.3317,False
+T09,1,Develop life-cycle cost model for in‑house aircraft engine maintenance,5,057,0.3017,False
+T09,2,Collect and validate cost data for contractor‑performed engine maintenance,1,059,0.5862,True
+T09,2,Collect and validate cost data for contractor‑performed engine maintenance,2,019,0.4776,False
+T09,2,Collect and validate cost data for contractor‑performed engine maintenance,3,014,0.4726,False
+T09,2,Collect and validate cost data for contractor‑performed engine maintenance,4,058,0.4602,False
+T09,2,Collect and validate cost data for contractor‑performed engine maintenance,5,041,0.4514,False
+T09,3,Analyze readiness implications of in‑house versus contractor maintenance options,1,014,0.5118,False
+T09,3,Analyze readiness implications of in‑house versus contractor maintenance options,2,050,0.4934,False
+T09,3,Analyze readiness implications of in‑house versus contractor maintenance options,3,058,0.4916,False
+T09,3,Analyze readiness implications of in‑house versus contractor maintenance options,4,059,0.4357,True
+T09,3,Analyze readiness implications of in‑house versus contractor maintenance options,5,006,0.4269,False
+T09,4,Prepare and submit monthly update briefings to the decision board,1,042,0.47,False
+T09,4,Prepare and submit monthly update briefings to the decision board,2,033,0.4613,False
+T09,4,Prepare and submit monthly update briefings to the decision board,3,043,0.4554,False
+T09,4,Prepare and submit monthly update briefings to the decision board,4,040,0.4404,True
+T09,4,Prepare and submit monthly update briefings to the decision board,5,056,0.4316,False
+T09,5,Update cost estimates with new data and revised assumptions,1,059,0.5753,True
+T09,5,Update cost estimates with new data and revised assumptions,2,020,0.3643,False
+T09,5,Update cost estimates with new data and revised assumptions,3,060,0.3194,False
+T09,5,Update cost estimates with new data and revised assumptions,4,057,0.3132,False
+T09,5,Update cost estimates with new data and revised assumptions,5,019,0.3088,False
+T09,6,"Document methodology, assumptions, and findings for stakeholder review",1,034,0.4518,False
+T09,6,"Document methodology, assumptions, and findings for stakeholder review",2,020,0.4448,False
+T09,6,"Document methodology, assumptions, and findings for stakeholder review",3,031,0.4436,False
+T09,6,"Document methodology, assumptions, and findings for stakeholder review",4,019,0.4402,False
+T09,6,"Document methodology, assumptions, and findings for stakeholder review",5,041,0.4379,True
+T10,1,Review and update position descriptions to reflect current duties,1,072,0.6052,True
+T10,1,Review and update position descriptions to reflect current duties,2,044,0.4922,False
+T10,1,Review and update position descriptions to reflect current duties,3,061,0.4844,False
+T10,1,Review and update position descriptions to reflect current duties,4,043,0.4769,False
+T10,1,Review and update position descriptions to reflect current duties,5,006,0.4704,False
+T10,2,Analyze classification criteria and reclassify positions accordingly,1,072,0.5783,True
+T10,2,Analyze classification criteria and reclassify positions accordingly,2,042,0.3791,False
+T10,2,Analyze classification criteria and reclassify positions accordingly,3,060,0.3336,False
+T10,2,Analyze classification criteria and reclassify positions accordingly,4,041,0.3179,False
+T10,2,Analyze classification criteria and reclassify positions accordingly,5,019,0.3022,False
+T10,3,Prepare and process personnel action paperwork for reclassifications,1,072,0.522,True
+T10,3,Prepare and process personnel action paperwork for reclassifications,2,044,0.4971,False
+T10,3,Prepare and process personnel action paperwork for reclassifications,3,066,0.4756,False
+T10,3,Prepare and process personnel action paperwork for reclassifications,4,041,0.4753,False
+T10,3,Prepare and process personnel action paperwork for reclassifications,5,042,0.474,False
+T10,4,Consult with managers to explain new organizational structure and classification impacts,1,072,0.4532,True
+T10,4,Consult with managers to explain new organizational structure and classification impacts,2,057,0.4473,False
+T10,4,Consult with managers to explain new organizational structure and classification impacts,3,056,0.4463,False
+T10,4,Consult with managers to explain new organizational structure and classification impacts,4,060,0.446,False
+T10,4,Consult with managers to explain new organizational structure and classification impacts,5,061,0.444,False
+T10,5,Respond to employee inquiries regarding grade changes and career implications,1,072,0.4882,False
+T10,5,Respond to employee inquiries regarding grade changes and career implications,2,061,0.4383,False
+T10,5,Respond to employee inquiries regarding grade changes and career implications,3,066,0.4084,True
+T10,5,Respond to employee inquiries regarding grade changes and career implications,4,060,0.3769,False
+T10,5,Respond to employee inquiries regarding grade changes and career implications,5,042,0.3749,False
+T10,6,Coordinate with HR information systems to update personnel records,1,068,0.5337,True
+T10,6,Coordinate with HR information systems to update personnel records,2,072,0.5221,False
+T10,6,Coordinate with HR information systems to update personnel records,3,044,0.4611,False
+T10,6,Coordinate with HR information systems to update personnel records,4,019,0.4382,False
+T10,6,Coordinate with HR information systems to update personnel records,5,036,0.4171,False
+T11,1,Develop comprehensive curriculum and competency assessment framework for apprenticeship program,1,042,0.5808,True
+T11,1,Develop comprehensive curriculum and competency assessment framework for apprenticeship program,2,006,0.3848,False
+T11,1,Develop comprehensive curriculum and competency assessment framework for apprenticeship program,3,044,0.3674,False
+T11,1,Develop comprehensive curriculum and competency assessment framework for apprenticeship program,4,001,0.3635,False
+T11,1,Develop comprehensive curriculum and competency assessment framework for apprenticeship program,5,008,0.3577,False
+T11,2,Coordinate with human resources to recruit and onboard qualified apprentices,1,042,0.7002,False
+T11,2,Coordinate with human resources to recruit and onboard qualified apprentices,2,006,0.5732,False
+T11,2,Coordinate with human resources to recruit and onboard qualified apprentices,3,068,0.5381,True
+T11,2,Coordinate with human resources to recruit and onboard qualified apprentices,4,019,0.5001,False
+T11,2,Coordinate with human resources to recruit and onboard qualified apprentices,5,072,0.4935,False
+T11,3,Assign apprentices to experienced crew leaders and establish mentorship agreements,1,042,0.6941,False
+T11,3,Assign apprentices to experienced crew leaders and establish mentorship agreements,2,006,0.5975,True
+T11,3,Assign apprentices to experienced crew leaders and establish mentorship agreements,3,043,0.5022,False
+T11,3,Assign apprentices to experienced crew leaders and establish mentorship agreements,4,045,0.4683,False
+T11,3,Assign apprentices to experienced crew leaders and establish mentorship agreements,5,061,0.4555,False
+T11,4,Create and manage rotation schedule aligning apprentices with shipyard work sites,1,006,0.5153,False
+T11,4,Create and manage rotation schedule aligning apprentices with shipyard work sites,2,042,0.4951,False
+T11,4,Create and manage rotation schedule aligning apprentices with shipyard work sites,3,047,0.4374,False
+T11,4,Create and manage rotation schedule aligning apprentices with shipyard work sites,4,057,0.4371,True
+T11,4,Create and manage rotation schedule aligning apprentices with shipyard work sites,5,014,0.4186,False
+T11,5,Conduct regular competency evaluations and document progress for each apprentice,1,042,0.6256,True
+T11,5,Conduct regular competency evaluations and document progress for each apprentice,2,061,0.4913,True
+T11,5,Conduct regular competency evaluations and document progress for each apprentice,3,019,0.4497,False
+T11,5,Conduct regular competency evaluations and document progress for each apprentice,4,006,0.4416,False
+T11,5,Conduct regular competency evaluations and document progress for each apprentice,5,011,0.4302,False
+T11,6,Update training materials and schedule based on feedback and industry standards,1,042,0.5782,True
+T11,6,Update training materials and schedule based on feedback and industry standards,2,014,0.4655,False
+T11,6,Update training materials and schedule based on feedback and industry standards,3,001,0.4568,False
+T11,6,Update training materials and schedule based on feedback and industry standards,4,006,0.454,False
+T11,6,Update training materials and schedule based on feedback and industry standards,5,060,0.442,True
+T12,1,Audit personnel records in each unit for completeness and accuracy,1,019,0.6168,True
+T12,1,Audit personnel records in each unit for completeness and accuracy,2,041,0.5393,False
+T12,1,Audit personnel records in each unit for completeness and accuracy,3,020,0.5295,False
+T12,1,Audit personnel records in each unit for completeness and accuracy,4,044,0.5051,False
+T12,1,Audit personnel records in each unit for completeness and accuracy,5,066,0.485,False
+T12,2,Correct missing or inaccurate data in individual soldier files,1,044,0.348,True
+T12,2,Correct missing or inaccurate data in individual soldier files,2,018,0.3424,False
+T12,2,Correct missing or inaccurate data in individual soldier files,3,020,0.3225,False
+T12,2,Correct missing or inaccurate data in individual soldier files,4,068,0.3114,False
+T12,2,Correct missing or inaccurate data in individual soldier files,5,011,0.2986,False
+T12,3,Identify and document readiness gaps based on record deficiencies,1,041,0.4382,True
+T12,3,Identify and document readiness gaps based on record deficiencies,2,020,0.4323,False
+T12,3,Identify and document readiness gaps based on record deficiencies,3,034,0.4255,False
+T12,3,Identify and document readiness gaps based on record deficiencies,4,011,0.4165,False
+T12,3,Identify and document readiness gaps based on record deficiencies,5,040,0.4083,False
+T12,4,Advise commanders on identified readiness gaps and mitigation actions,1,044,0.6069,True
+T12,4,Advise commanders on identified readiness gaps and mitigation actions,2,047,0.5173,False
+T12,4,Advise commanders on identified readiness gaps and mitigation actions,3,043,0.5,False
+T12,4,Advise commanders on identified readiness gaps and mitigation actions,4,068,0.4992,False
+T12,4,Advise commanders on identified readiness gaps and mitigation actions,5,057,0.4337,False
+T12,5,Develop and implement procedures to keep personnel records current,1,041,0.5837,False
+T12,5,Develop and implement procedures to keep personnel records current,2,011,0.576,False
+T12,5,Develop and implement procedures to keep personnel records current,3,072,0.5444,False
+T12,5,Develop and implement procedures to keep personnel records current,4,044,0.5366,True
+T12,5,Develop and implement procedures to keep personnel records current,5,020,0.5233,False
+T12,6,Train unit staff on proper record maintenance and update protocols,1,014,0.529,False
+T12,6,Train unit staff on proper record maintenance and update protocols,2,006,0.5188,False
+T12,6,Train unit staff on proper record maintenance and update protocols,3,050,0.5083,False
+T12,6,Train unit staff on proper record maintenance and update protocols,4,011,0.507,False
+T12,6,Train unit staff on proper record maintenance and update protocols,5,042,0.4877,True
+T13,1,Develop and publish agency-wide cybersecurity policies and zero-trust IT requirements,1,052,0.6251,True
+T13,1,Develop and publish agency-wide cybersecurity policies and zero-trust IT requirements,2,051,0.486,True
+T13,1,Develop and publish agency-wide cybersecurity policies and zero-trust IT requirements,3,055,0.4731,False
+T13,1,Develop and publish agency-wide cybersecurity policies and zero-trust IT requirements,4,034,0.4658,False
+T13,1,Develop and publish agency-wide cybersecurity policies and zero-trust IT requirements,5,015,0.41,False
+T13,2,Design and deliver mandatory phishing awareness and data handling training for all employees,1,042,0.427,True
+T13,2,Design and deliver mandatory phishing awareness and data handling training for all employees,2,034,0.3672,False
+T13,2,Design and deliver mandatory phishing awareness and data handling training for all employees,3,061,0.3568,False
+T13,2,Design and deliver mandatory phishing awareness and data handling training for all employees,4,052,0.3448,False
+T13,2,Design and deliver mandatory phishing awareness and data handling training for all employees,5,018,0.3375,False
+T13,3,Conduct quarterly compliance inspections of each office to verify zero-trust implementation,1,034,0.5988,False
+T13,3,Conduct quarterly compliance inspections of each office to verify zero-trust implementation,2,014,0.5184,False
+T13,3,Conduct quarterly compliance inspections of each office to verify zero-trust implementation,3,019,0.5045,True
+T13,3,Conduct quarterly compliance inspections of each office to verify zero-trust implementation,4,041,0.4726,False
+T13,3,Conduct quarterly compliance inspections of each office to verify zero-trust implementation,5,058,0.4581,False
+T13,4,Coordinate with IT teams to configure network segmentation and multi-factor authentication,1,015,0.4439,True
+T13,4,Coordinate with IT teams to configure network segmentation and multi-factor authentication,2,051,0.4418,False
+T13,4,Coordinate with IT teams to configure network segmentation and multi-factor authentication,3,052,0.4036,False
+T13,4,Coordinate with IT teams to configure network segmentation and multi-factor authentication,4,036,0.3787,False
+T13,4,Coordinate with IT teams to configure network segmentation and multi-factor authentication,5,055,0.3733,True
+T13,5,Maintain documentation of compliance findings and remedial actions for senior leadership review,1,034,0.5733,False
+T13,5,Maintain documentation of compliance findings and remedial actions for senior leadership review,2,019,0.5381,True
+T13,5,Maintain documentation of compliance findings and remedial actions for senior leadership review,3,041,0.525,True
+T13,5,Maintain documentation of compliance findings and remedial actions for senior leadership review,4,061,0.4936,False
+T13,5,Maintain documentation of compliance findings and remedial actions for senior leadership review,5,066,0.4903,False
+T14,1,Receive and log user calls and service tickets in a centralized system,1,053,0.4248,True
+T14,1,Receive and log user calls and service tickets in a centralized system,2,050,0.3881,False
+T14,1,Receive and log user calls and service tickets in a centralized system,3,011,0.3511,False
+T14,1,Receive and log user calls and service tickets in a centralized system,4,051,0.3344,False
+T14,1,Receive and log user calls and service tickets in a centralized system,5,055,0.3325,False
+T14,2,Diagnose hardware and software issues and document troubleshooting steps,1,050,0.6139,False
+T14,2,Diagnose hardware and software issues and document troubleshooting steps,2,056,0.5971,True
+T14,2,Diagnose hardware and software issues and document troubleshooting steps,3,047,0.4603,False
+T14,2,Diagnose hardware and software issues and document troubleshooting steps,4,053,0.4589,False
+T14,2,Diagnose hardware and software issues and document troubleshooting steps,5,060,0.421,False
+T14,3,Perform account resets and manage user access permissions,1,020,0.4007,False
+T14,3,Perform account resets and manage user access permissions,2,034,0.3479,False
+T14,3,Perform account resets and manage user access permissions,3,066,0.3104,False
+T14,3,Perform account resets and manage user access permissions,4,045,0.3098,False
+T14,3,Perform account resets and manage user access permissions,5,055,0.2892,True
+T14,4,Maintain and monitor server performance and apply updates,1,056,0.4792,False
+T14,4,Maintain and monitor server performance and apply updates,2,050,0.4768,False
+T14,4,Maintain and monitor server performance and apply updates,3,040,0.4701,False
+T14,4,Maintain and monitor server performance and apply updates,4,055,0.4656,True
+T14,4,Maintain and monitor server performance and apply updates,5,041,0.4201,False
+T14,5,Schedule and coordinate technician assignments across multiple shifts,1,006,0.5375,False
+T14,5,Schedule and coordinate technician assignments across multiple shifts,2,042,0.5215,False
+T14,5,Schedule and coordinate technician assignments across multiple shifts,3,057,0.5019,True
+T14,5,Schedule and coordinate technician assignments across multiple shifts,4,072,0.4154,False
+T14,5,Schedule and coordinate technician assignments across multiple shifts,5,050,0.3914,False
+T14,6,Escalate unresolved incidents to appropriate support tiers,1,053,0.5155,True
+T14,6,Escalate unresolved incidents to appropriate support tiers,2,018,0.48,False
+T14,6,Escalate unresolved incidents to appropriate support tiers,3,066,0.4765,False
+T14,6,Escalate unresolved incidents to appropriate support tiers,4,056,0.4572,False
+T14,6,Escalate unresolved incidents to appropriate support tiers,5,034,0.417,False
+T15,1,Develop multi-year program plan and schedule for communications upgrade.,1,057,0.4851,True
+T15,1,Develop multi-year program plan and schedule for communications upgrade.,2,015,0.4725,False
+T15,1,Develop multi-year program plan and schedule for communications upgrade.,3,060,0.4682,False
+T15,1,Develop multi-year program plan and schedule for communications upgrade.,4,042,0.4419,False
+T15,1,Develop multi-year program plan and schedule for communications upgrade.,5,052,0.4362,False
+T15,2,Conduct market research and prepare procurement documents for routers and radio equipment.,1,069,0.5807,False
+T15,2,Conduct market research and prepare procurement documents for routers and radio equipment.,2,059,0.5059,True
+T15,2,Conduct market research and prepare procurement documents for routers and radio equipment.,3,015,0.4453,False
+T15,2,Conduct market research and prepare procurement documents for routers and radio equipment.,4,051,0.4268,False
+T15,2,Conduct market research and prepare procurement documents for routers and radio equipment.,5,047,0.4126,False
+T15,3,Coordinate acquisition process and manage contracts for network hardware.,1,069,0.5279,True
+T15,3,Coordinate acquisition process and manage contracts for network hardware.,2,050,0.4995,False
+T15,3,Coordinate acquisition process and manage contracts for network hardware.,3,015,0.4699,False
+T15,3,Coordinate acquisition process and manage contracts for network hardware.,4,058,0.4414,False
+T15,3,Coordinate acquisition process and manage contracts for network hardware.,5,051,0.4371,False
+T15,4,Install and integrate new routers and radio devices at field office sites.,1,050,0.4068,False
+T15,4,Install and integrate new routers and radio devices at field office sites.,2,015,0.3857,False
+T15,4,Install and integrate new routers and radio devices at field office sites.,3,021,0.3635,False
+T15,4,Install and integrate new routers and radio devices at field office sites.,4,047,0.3498,False
+T15,4,Install and integrate new routers and radio devices at field office sites.,5,053,0.3464,True
+T15,5,Configure network servers and communication protocols to support new equipment.,1,050,0.5121,False
+T15,5,Configure network servers and communication protocols to support new equipment.,2,055,0.5094,True
+T15,5,Configure network servers and communication protocols to support new equipment.,3,015,0.4918,False
+T15,5,Configure network servers and communication protocols to support new equipment.,4,051,0.4575,False
+T15,5,Configure network servers and communication protocols to support new equipment.,5,056,0.4412,False
+T15,6,Perform testing and validation to ensure continuity of field operations.,1,058,0.4091,False
+T15,6,Perform testing and validation to ensure continuity of field operations.,2,050,0.4089,False
+T15,6,Perform testing and validation to ensure continuity of field operations.,3,041,0.3904,False
+T15,6,Perform testing and validation to ensure continuity of field operations.,4,020,0.3903,False
+T15,6,Perform testing and validation to ensure continuity of field operations.,5,034,0.3645,False
+T15,7,Provide training and documentation for staff on upgraded communications system.,1,015,0.5444,False
+T15,7,Provide training and documentation for staff on upgraded communications system.,2,042,0.5319,True
+T15,7,Provide training and documentation for staff on upgraded communications system.,3,053,0.5272,False
+T15,7,Provide training and documentation for staff on upgraded communications system.,4,043,0.5174,False
+T15,7,Provide training and documentation for staff on upgraded communications system.,5,044,0.4957,False
+T16,1,Develop revised polygraph examination procedures aligned with national accreditation standards.,1,000,0.7214,False
+T16,1,Develop revised polygraph examination procedures aligned with national accreditation standards.,2,032,0.392,False
+T16,1,Develop revised polygraph examination procedures aligned with national accreditation standards.,3,011,0.3825,False
+T16,1,Develop revised polygraph examination procedures aligned with national accreditation standards.,4,019,0.3812,False
+T16,1,Develop revised polygraph examination procedures aligned with national accreditation standards.,5,010,0.3532,False
+T16,2,Update screening workflow to integrate new polygraph examination steps for applicants.,1,000,0.566,True
+T16,2,Update screening workflow to integrate new polygraph examination steps for applicants.,2,032,0.3569,False
+T16,2,Update screening workflow to integrate new polygraph examination steps for applicants.,3,011,0.3403,False
+T16,2,Update screening workflow to integrate new polygraph examination steps for applicants.,4,050,0.3388,False
+T16,2,Update screening workflow to integrate new polygraph examination steps for applicants.,5,019,0.3313,False
+T16,3,Conduct training sessions for examiners on the updated polygraph examination procedures.,1,000,0.6965,False
+T16,3,Conduct training sessions for examiners on the updated polygraph examination procedures.,2,042,0.4861,True
+T16,3,Conduct training sessions for examiners on the updated polygraph examination procedures.,3,032,0.4424,False
+T16,3,Conduct training sessions for examiners on the updated polygraph examination procedures.,4,010,0.4336,False
+T16,3,Conduct training sessions for examiners on the updated polygraph examination procedures.,5,011,0.4246,False
+T16,4,Maintain complete quality-control files for each polygraph examination performed.,1,000,0.7001,False
+T16,4,Maintain complete quality-control files for each polygraph examination performed.,2,011,0.4388,False
+T16,4,Maintain complete quality-control files for each polygraph examination performed.,3,041,0.4172,True
+T16,4,Maintain complete quality-control files for each polygraph examination performed.,4,032,0.4118,False
+T16,4,Maintain complete quality-control files for each polygraph examination performed.,5,019,0.4086,False
+T16,5,Coordinate periodic audits with accreditation officials to ensure procedural compliance.,1,019,0.6262,True
+T16,5,Coordinate periodic audits with accreditation officials to ensure procedural compliance.,2,034,0.5929,False
+T16,5,Coordinate periodic audits with accreditation officials to ensure procedural compliance.,3,041,0.5096,False
+T16,5,Coordinate periodic audits with accreditation officials to ensure procedural compliance.,4,020,0.5029,False
+T16,5,Coordinate periodic audits with accreditation officials to ensure procedural compliance.,5,032,0.4977,False
+T17,1,Audit flagged disability claim payments for irregularities and documentation errors,1,019,0.464,True
+T17,1,Audit flagged disability claim payments for irregularities and documentation errors,2,020,0.4422,False
+T17,1,Audit flagged disability claim payments for irregularities and documentation errors,3,018,0.4246,False
+T17,1,Audit flagged disability claim payments for irregularities and documentation errors,4,032,0.3943,False
+T17,1,Audit flagged disability claim payments for irregularities and documentation errors,5,031,0.3863,False
+T17,2,Conduct interviews with claimants to gather statements and supporting information,1,032,0.6427,True
+T17,2,Conduct interviews with claimants to gather statements and supporting information,2,019,0.5011,False
+T17,2,Conduct interviews with claimants to gather statements and supporting information,3,072,0.4862,False
+T17,2,Conduct interviews with claimants to gather statements and supporting information,4,031,0.4808,False
+T17,2,Conduct interviews with claimants to gather statements and supporting information,5,033,0.4507,False
+T17,3,Interview witnesses to obtain corroborating testimony and relevant details,1,032,0.6788,True
+T17,3,Interview witnesses to obtain corroborating testimony and relevant details,2,031,0.4867,False
+T17,3,Interview witnesses to obtain corroborating testimony and relevant details,3,019,0.4734,False
+T17,3,Interview witnesses to obtain corroborating testimony and relevant details,4,072,0.4335,False
+T17,3,Interview witnesses to obtain corroborating testimony and relevant details,5,018,0.4178,False
+T17,4,Develop criminal case files by analyzing evidence and identifying legal violations,1,031,0.6492,False
+T17,4,Develop criminal case files by analyzing evidence and identifying legal violations,2,032,0.593,True
+T17,4,Develop criminal case files by analyzing evidence and identifying legal violations,3,019,0.4404,False
+T17,4,Develop criminal case files by analyzing evidence and identifying legal violations,4,018,0.4216,False
+T17,4,Develop criminal case files by analyzing evidence and identifying legal violations,5,041,0.3904,False
+T17,5,Prepare referral documents and evidence packages for submission to prosecutors,1,031,0.5948,True
+T17,5,Prepare referral documents and evidence packages for submission to prosecutors,2,032,0.536,True
+T17,5,Prepare referral documents and evidence packages for submission to prosecutors,3,019,0.4732,False
+T17,5,Prepare referral documents and evidence packages for submission to prosecutors,4,020,0.4542,False
+T17,5,Prepare referral documents and evidence packages for submission to prosecutors,5,069,0.4478,False
+T17,6,Coordinate case handoff with federal prosecutorial offices and track submission status,1,032,0.4826,True
+T17,6,Coordinate case handoff with federal prosecutorial offices and track submission status,2,031,0.479,True
+T17,6,Coordinate case handoff with federal prosecutorial offices and track submission status,3,000,0.3967,False
+T17,6,Coordinate case handoff with federal prosecutorial offices and track submission status,4,019,0.3721,False
+T17,6,Coordinate case handoff with federal prosecutorial offices and track submission status,5,020,0.3673,False
+T18,1,Interpret new disclosure rule and develop guidance for staff and industry queries,1,016,0.5327,True
+T18,1,Interpret new disclosure rule and develop guidance for staff and industry queries,2,020,0.512,False
+T18,1,Interpret new disclosure rule and develop guidance for staff and industry queries,3,019,0.4661,False
+T18,1,Interpret new disclosure rule and develop guidance for staff and industry queries,4,034,0.4506,False
+T18,1,Interpret new disclosure rule and develop guidance for staff and industry queries,5,033,0.4287,False
+T18,2,Conduct compliance reviews of registered advisers to assess fee disclosure practices,1,016,0.5337,False
+T18,2,Conduct compliance reviews of registered advisers to assess fee disclosure practices,2,019,0.5149,True
+T18,2,Conduct compliance reviews of registered advisers to assess fee disclosure practices,3,020,0.5042,False
+T18,2,Conduct compliance reviews of registered advisers to assess fee disclosure practices,4,034,0.4995,False
+T18,2,Conduct compliance reviews of registered advisers to assess fee disclosure practices,5,066,0.4652,False
+T18,3,Design and implement sampling methodology for surveying adviser firms,1,033,0.5148,False
+T18,3,Design and implement sampling methodology for surveying adviser firms,2,020,0.4295,False
+T18,3,Design and implement sampling methodology for surveying adviser firms,3,019,0.4229,False
+T18,3,Design and implement sampling methodology for surveying adviser firms,4,057,0.4065,True
+T18,3,Design and implement sampling methodology for surveying adviser firms,5,072,0.3991,False
+T18,4,Collect and validate fee disclosure data from sampled advisers,1,019,0.4947,False
+T18,4,Collect and validate fee disclosure data from sampled advisers,2,016,0.4618,False
+T18,4,Collect and validate fee disclosure data from sampled advisers,3,020,0.4567,True
+T18,4,Collect and validate fee disclosure data from sampled advisers,4,059,0.4248,False
+T18,4,Collect and validate fee disclosure data from sampled advisers,5,031,0.4186,False
+T18,5,Analyze survey results to identify compliance trends and gaps,1,034,0.6361,False
+T18,5,Analyze survey results to identify compliance trends and gaps,2,033,0.4821,True
+T18,5,Analyze survey results to identify compliance trends and gaps,3,020,0.4695,False
+T18,5,Analyze survey results to identify compliance trends and gaps,4,058,0.4585,False
+T18,5,Analyze survey results to identify compliance trends and gaps,5,018,0.4571,False
+T18,6,Prepare and deliver comprehensive report of findings to the Commission,1,041,0.5688,True
+T18,6,Prepare and deliver comprehensive report of findings to the Commission,2,018,0.5302,False
+T18,6,Prepare and deliver comprehensive report of findings to the Commission,3,031,0.524,False
+T18,6,Prepare and deliver comprehensive report of findings to the Commission,4,033,0.5238,False
+T18,6,Prepare and deliver comprehensive report of findings to the Commission,5,019,0.5077,False
+T19,1,Conduct root cause investigations for each serious vehicle maintenance accident,1,018,0.6611,True
+T19,1,Conduct root cause investigations for each serious vehicle maintenance accident,2,050,0.4638,False
+T19,1,Conduct root cause investigations for each serious vehicle maintenance accident,3,014,0.4489,False
+T19,1,Conduct root cause investigations for each serious vehicle maintenance accident,4,032,0.434,False
+T19,1,Conduct root cause investigations for each serious vehicle maintenance accident,5,058,0.4105,False
+T19,2,Inspect depot facilities and operations for compliance with OSHA and agency safety regulations,1,018,0.6572,False
+T19,2,Inspect depot facilities and operations for compliance with OSHA and agency safety regulations,2,034,0.6441,True
+T19,2,Inspect depot facilities and operations for compliance with OSHA and agency safety regulations,3,058,0.6194,False
+T19,2,Inspect depot facilities and operations for compliance with OSHA and agency safety regulations,4,014,0.5878,False
+T19,2,Inspect depot facilities and operations for compliance with OSHA and agency safety regulations,5,044,0.5397,False
+T19,3,Develop and deliver hazard awareness retraining modules to maintenance personnel,1,018,0.5877,False
+T19,3,Develop and deliver hazard awareness retraining modules to maintenance personnel,2,006,0.5571,False
+T19,3,Develop and deliver hazard awareness retraining modules to maintenance personnel,3,014,0.5489,False
+T19,3,Develop and deliver hazard awareness retraining modules to maintenance personnel,4,042,0.5365,True
+T19,3,Develop and deliver hazard awareness retraining modules to maintenance personnel,5,050,0.5213,False
+T19,4,Compile and submit monthly reports of injury rates and safety metrics,1,018,0.6594,False
+T19,4,Compile and submit monthly reports of injury rates and safety metrics,2,041,0.523,False
+T19,4,Compile and submit monthly reports of injury rates and safety metrics,3,040,0.5072,True
+T19,4,Compile and submit monthly reports of injury rates and safety metrics,4,044,0.4945,False
+T19,4,Compile and submit monthly reports of injury rates and safety metrics,5,058,0.4475,False
+T19,5,Update safety standard operating procedures based on investigation findings,1,018,0.7013,False
+T19,5,Update safety standard operating procedures based on investigation findings,2,034,0.5975,True
+T19,5,Update safety standard operating procedures based on investigation findings,3,041,0.5193,False
+T19,5,Update safety standard operating procedures based on investigation findings,4,047,0.5178,False
+T19,5,Update safety standard operating procedures based on investigation findings,5,050,0.4892,False
+T19,6,Coordinate corrective action implementation with depot supervisors,1,045,0.4858,True
+T19,6,Coordinate corrective action implementation with depot supervisors,2,066,0.4502,False
+T19,6,Coordinate corrective action implementation with depot supervisors,3,014,0.4329,False
+T19,6,Coordinate corrective action implementation with depot supervisors,4,034,0.4287,False
+T19,6,Coordinate corrective action implementation with depot supervisors,5,057,0.4286,False
+T20,1,Develop and implement a social media outreach strategy targeting seasonal employment,1,072,0.3953,False
+T20,1,Develop and implement a social media outreach strategy targeting seasonal employment,2,042,0.3571,False
+T20,1,Develop and implement a social media outreach strategy targeting seasonal employment,3,068,0.3465,False
+T20,1,Develop and implement a social media outreach strategy targeting seasonal employment,4,021,0.3175,False
+T20,1,Develop and implement a social media outreach strategy targeting seasonal employment,5,057,0.3058,False
+T20,2,Create and schedule short video content highlighting job responsibilities and benefits,1,042,0.4768,False
+T20,2,Create and schedule short video content highlighting job responsibilities and benefits,2,057,0.4187,True
+T20,2,Create and schedule short video content highlighting job responsibilities and benefits,3,072,0.4026,False
+T20,2,Create and schedule short video content highlighting job responsibilities and benefits,4,040,0.4008,False
+T20,2,Create and schedule short video content highlighting job responsibilities and benefits,5,006,0.3984,False
+T20,3,Coordinate partnership agreements with universities and veterans organizations for recruitment events,1,004,0.4671,False
+T20,3,Coordinate partnership agreements with universities and veterans organizations for recruitment events,2,042,0.4388,False
+T20,3,Coordinate partnership agreements with universities and veterans organizations for recruitment events,3,021,0.4121,True
+T20,3,Coordinate partnership agreements with universities and veterans organizations for recruitment events,4,001,0.4102,False
+T20,3,Coordinate partnership agreements with universities and veterans organizations for recruitment events,5,069,0.4008,False
+T20,4,Conduct on‑campus outreach presentations and information sessions for prospective candidates,1,021,0.5127,True
+T20,4,Conduct on‑campus outreach presentations and information sessions for prospective candidates,2,042,0.4998,False
+T20,4,Conduct on‑campus outreach presentations and information sessions for prospective candidates,3,072,0.4547,False
+T20,4,Conduct on‑campus outreach presentations and information sessions for prospective candidates,4,033,0.4155,False
+T20,4,Conduct on‑campus outreach presentations and information sessions for prospective candidates,5,032,0.3959,False
+T20,5,Track and record the number of applications received from each outreach channel,1,060,0.4072,True
+T20,5,Track and record the number of applications received from each outreach channel,2,072,0.3784,False
+T20,5,Track and record the number of applications received from each outreach channel,3,021,0.3763,False
+T20,5,Track and record the number of applications received from each outreach channel,4,019,0.3725,False
+T20,5,Track and record the number of applications received from each outreach channel,5,033,0.3669,True
+T20,6,Analyze campaign performance data and prepare reports on recruitment effectiveness,1,072,0.5998,False
+T20,6,Analyze campaign performance data and prepare reports on recruitment effectiveness,2,068,0.4509,False
+T20,6,Analyze campaign performance data and prepare reports on recruitment effectiveness,3,042,0.4208,False
+T20,6,Analyze campaign performance data and prepare reports on recruitment effectiveness,4,044,0.4205,False
+T20,6,Analyze campaign performance data and prepare reports on recruitment effectiveness,5,060,0.4139,True

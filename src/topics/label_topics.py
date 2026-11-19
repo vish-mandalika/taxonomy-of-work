@@ -35,6 +35,13 @@ from src.topics.common import ROOT, load_units
 PROMPT_VERSION = "topic-labels-v1"
 N_CLOSEST, N_RANDOM = 8, 4
 HUMAN_COLS = ["human_verdict", "human_name", "human_description", "human_note"]
+# --apply writes names/descriptions with these characters replaced (the CSVs keep the originals)
+DB_TEXT_MAP = str.maketrans({"\u2010": "-", "\u2011": "-",    # hyphen, non-breaking hyphen
+                             "\u00a0": " ", "\u202f": " "})   # no-break space, narrow no-break space
+
+
+def db_text(s):
+    return s.translate(DB_TEXT_MAP) if isinstance(s, str) else s
 
 SYSTEM = """You label clusters of task statements extracted from U.S. federal job postings. Each cluster \
 becomes a leaf in a taxonomy of work activities, at roughly the detail of O*NET Detailed Work Activities.
@@ -195,6 +202,7 @@ def apply(args, cfg):
                          f"e.g. {', '.join(bad.topic_id.head(3))}. Review them or pass --allow-unreviewed.")
     pick = lambda h, l: np.where(df[h].str.strip() != "", df[h].str.strip(), df[l].str.strip())
     df["final_name"], df["final_description"] = pick("human_name", "llm_name"), pick("human_description", "llm_description")
+    df[["final_name", "final_description"]] = df[["final_name", "final_description"]].map(db_text)
     empty = df[df.final_name == ""]
     if len(empty):
         raise SystemExit(f"{len(empty)} topics have no name at all: {', '.join(empty.topic_id.head(5))}")
@@ -244,6 +252,7 @@ def load_parent_labels(cfg, args):
                          f"e.g. {', '.join(unconfirmed.short_id.head(3))}")
     p["final_name"] = np.where(p.human_name.str.strip() != "", p.human_name.str.strip(), p.proposed_name.str.strip())
     p["final_description"] = p.proposed_description.str.strip()
+    p[["final_name", "final_description"]] = p[["final_name", "final_description"]].map(db_text)
     return p
 
 

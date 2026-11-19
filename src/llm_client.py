@@ -20,6 +20,8 @@ class LLMClient:
         self.model = llm["model"]
         self.max_tokens = llm.get("max_tokens", 2000)
         self.temperature = llm.get("temperature", 0)
+        self.effort = llm.get("effort")          # anthropic: low | medium | high | xhigh | max
+        self.fallbacks = llm.get("fallbacks")    # anthropic: "default" = server-side refusal fallback
         self.sprint = cfg.get("sprint", "")
         self.cache_dir = Path(cfg["cache_dir"])
         self.cache_dir.mkdir(parents=True, exist_ok=True)
@@ -74,23 +76,27 @@ class LLMClient:
                 delay = min(delay * 2, 120)
 
     def _call_anthropic(self, system, user, tool_name, schema):
-        # Forcing a tool call makes the model return JSON that matches `schema`.
-        resp = self._client.messages.create(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            system=system,
-            tools=[{"name": tool_name,
-                    "description": "Record the extracted statements.",
-                    "input_schema": schema}],
-            tool_choice={"type": "tool", "name": tool_name},
-            messages=[{"role": "user", "content": user}],
-        )
+        # Structured outputs (output_config.format) return JSON matching `schema`. Current
+        # Opus/Sonnet models reject forced tool_choice, so no tool call is used.
+        output_config = {"format": {"type": "json_schema", "schema": _strict(schema)}}
+        if self.effort:
+            output_config["effort"] = self.effort
+        kwargs = dict(model=self.model, max_tokens=self.max_tokens, system=system,
+                      messages=[{"role": "user", "content": user}], output_config=output_config)
+        if self.fallbacks:  # on a policy refusal the API re-runs the request on a fallback model
+            resp = self._client.beta.messages.create(
+                betas=["server-side-fallback-2026-07-01"], fallbacks=self.fallbacks, **kwargs)
+        else:
+            resp = self._client.messages.create(**kwargs)
         if resp.stop_reason == "max_tokens":
             raise RuntimeError("Output truncated; raise llm.max_tokens")
-        block = next(b for b in resp.content if b.type == "tool_use")
+        if resp.stop_reason == "refusal":
+            cat = getattr(resp.stop_details, "category", None) if resp.stop_details else None
+            raise RuntimeError(f"Model declined the request (category: {cat})")
+        text = next(b.text for b in resp.content if b.type == "text")
         usage = {"input_tokens": resp.usage.input_tokens,
                  "output_tokens": resp.usage.output_tokens}
-        return block.input, usage
+        return json.loads(text), usage
 
     def _call_groq(self, system, user, tool_name, schema):
         # JSON mode is more reliable than forced tool calls on Groq's open models,
@@ -137,6 +143,19 @@ class LLMClient:
                             "input_tokens", "output_tokens"])
             w.writerow([datetime.now(timezone.utc).isoformat(), self.sprint, self.provider,
                         self.model, usage["input_tokens"], usage["output_tokens"]])
+
+
+def _strict(schema):
+    """Copy of a JSON schema with additionalProperties: false on every object, as structured
+    outputs require."""
+    if isinstance(schema, dict):
+        out = {k: _strict(v) for k, v in schema.items()}
+        if out.get("type") == "object":
+            out.setdefault("additionalProperties", False)
+        return out
+    if isinstance(schema, list):
+        return [_strict(v) for v in schema]
+    return schema
 
 
 def summarize(token_log="reports/token_log.csv"):

@@ -96,8 +96,8 @@ One row per topic per stored clustering run. Two kinds of run are stored:
 | `run_id` | Run name built from its parameters, e.g. `rules-v2_hdbscan_u10n15_mcs10_ms5`, `rules-v2_kmeans_raw_k50` |
 | `method` | `hdbscan` or `kmeans` |
 | `params` | JSON with everything needed to reproduce the run: statement filter, embedding model, UMAP settings, method settings, random state, secondary threshold |
-| `name` | **Placeholder:** top c-TF-IDF keywords (unigrams + bigrams), computed over the topic's unique texts. Real names come in Sprint 4. |
-| `description` | NULL until Sprint 4 |
+| `name` | Top c-TF-IDF keywords (placeholder) for Sprint 3 runs and non-persistent topics. For the persistent topics of `topics.labels.run`: a verb-first activity name (3–7 words) written by `src/topics/label_topics.py --apply`, the human-corrected name if given, else the LLM draft. Drafts, keywords and review verdicts are in `reports/sprint4_topic_labels.csv`. |
+| `description` | NULL except for the persistent topics of `topics.labels.run`: a one-sentence description of the activity, set the same way as `name`. |
 | `size` | Number of statements whose **primary** topic this is, counting every copy of a repeated text |
 | `centroid` | FLOAT[], unit-length mean of the members' embeddings (unique texts, original embedding space) |
 | `created_at` | UTC write time |

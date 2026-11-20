@@ -33,6 +33,7 @@ INITIATIVE_TASKS = DATA / "initiative_tasks.csv"
 INITIATIVE_ACTIVITIES = DATA / "initiative_activities.csv"
 TASK_SKILL_MAP = DATA / "task_skill_map.csv"
 TASK_SKILL_SAMPLE = DATA / "task_skill_map_sample.csv"   # python -m src.demo.sample_skill_map
+SECTION_B_MAP = DATA / "task_sectionb_map.csv"            # python -m src.section_b.map_skills
 EVAL_SUMMARY = ROOT / "reports/sprint5_eval_summary.csv"
 EVAL_BY_INIT = ROOT / "reports/sprint5_eval_by_initiative.csv"
 TOKEN_LOG = ROOT / "reports/token_log.csv"
@@ -200,6 +201,15 @@ def leaf_card(leaf):
         st.markdown(f"- {ex}" + (f"  \n  <span style='opacity:.65'>— {src}</span>" if src else ""),
                     unsafe_allow_html=True)
 
+    sb = load_section_b()
+    if sb is not None:
+        mine = sb[sb.task_id == leaf["id"]].sort_values("rank").head(5)
+        if len(mine):
+            st.markdown("**Section B skills for this task**")
+            st.markdown("  \n".join(f"{r.sb_name} <span style='opacity:.65'>· {r.sb_l2} · "
+                                     f"{r.semantic:.2f}</span>" for r in mine.itertuples()),
+                        unsafe_allow_html=True)
+
     o = leaf["onet"]
     with st.expander("How it compares with O*NET"):
         st.markdown(f"- Closest O*NET task: *{o['nearest_task']}* (cosine {o['nearest_sim']:.2f})\n"
@@ -216,6 +226,43 @@ def task_table(scores, top=8):
 
 SIM_COL = st.column_config.ProgressColumn("Similarity", min_value=0.0, max_value=1.0,
                                           format="%.2f")
+
+
+@st.cache_data
+def load_section_b():
+    if not SECTION_B_MAP.exists():
+        return None
+    return pd.read_csv(SECTION_B_MAP, dtype={"task_id": str})
+
+
+def section_b_view(task_ids, top=8):
+    """Section B's skill topics for a set of tasks (meaning similarity, centred per topic)."""
+    sb = load_section_b()
+    if sb is None:
+        return
+    hit = sb[sb.task_id.isin(task_ids)]
+    if hit.empty:
+        return
+    agg = (hit.groupby(["sb_name", "sb_l2"])
+           .agg(score=("semantic_centred", "sum"), tasks=("task_id", "nunique"),
+                similarity=("semantic", "max"), status=("sb_status", "first"))
+           .sort_values("score", ascending=False).head(top).reset_index())
+    st.markdown("**Skills from Section B's skill taxonomy**")
+    st.caption("Section B's 87 skill topics, matched to each task by meaning similarity. "
+               "Co-occurrence is added once Section B shares which postings each topic comes from.")
+    st.dataframe(agg.rename(columns={"sb_name": "Section B skill", "sb_l2": "Their group",
+                                     "tasks": "From tasks", "similarity": "Similarity",
+                                     "status": "Their status"})
+                 [["Section B skill", "Their group", "From tasks", "Similarity", "Their status"]],
+                 hide_index=True, width="stretch", column_config={"Similarity": SIM_COL})
+    info = leaves.set_index("id")
+    with st.expander("Why these Section B skills?"):
+        for name in agg.sb_name:
+            for r in hit[hit.sb_name == name].sort_values("semantic", ascending=False).head(1).itertuples():
+                st.markdown(f"**{name}** ← {r.task_id} {info.loc[r.task_id, 'name']} "
+                            f"<span style='opacity:.65'>(similarity {r.semantic:.2f})</span>  \n"
+                            f"<span style='opacity:.75'>{r.evidence}</span>",
+                            unsafe_allow_html=True)
 
 
 def skills_view(task_ids, top=8):
@@ -397,6 +444,7 @@ with tab_init:
             task_ids = list(table.Task)
 
         skills_view(task_ids)
+        section_b_view(task_ids)
 
         # Scores and the expected answer reveal the author key: only shown where it exists
         # locally (it isn't committed until labeling is done), so labelers never see them.

@@ -656,3 +656,27 @@ contact is still open.
   fall when it is re-scored on `gold.csv`, and compare it with the 0.53 ceiling.
 - **The labeling only counts if it is independent.** We considered having one person or the AI
   fill a second sheet and rejected it: it would make the agreement number meaningless.
+
+## 2026-11-20 — #18 Sprint 5: Section B skill taxonomy link (Abhi)
+
+**Tool:** Claude Code. No LLM API calls.
+
+**What was done:**
+- Received Section B's skill taxonomy (98 topics, 87 skills). It's saved in `data/section_b/`.
+- `src/section_b/export_for_section_b.py`: our hand-off package for them (tasks, statements,
+  posting → task, README).
+- `src/section_b/map_skills.py`:
+  - task → Section B skills by meaning similarity, centred per topic, with an evidence statement
+  - O*NET ↔ Section B crosswalk
+  - coverage report
+- Demo: Section B skills under each initiative ("Why these Section B skills?"), and on each task card.
+
+**Decision:** keep O*NET as the evaluated vocabulary, because the labels and Vish's O*NET prior
+depend on it. Add Section B alongside, rather than relabel.
+
+**Lessons:**
+- **Centring per topic matters.** Raw similarity put generic topics ("General Data Handling",
+  "Regulatory Compliance") first for most tasks. After centring, criminal investigations →
+  "Legal Practice & Litigation".
+- **Coverage gaps are a finding.** Their skills barely describe polygraph work or criminal
+  investigations (best match < 0.40): a federal vs private-sector corpus difference.

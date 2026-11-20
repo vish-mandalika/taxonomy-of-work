@@ -108,3 +108,28 @@ workbook can be shared without un-blinding labelers.
 Demo script: [`docs/sprint5_demo_script.md`](sprint5_demo_script.md). Backup screenshots are in
 `docs/demo_screens/`. Rebuild them after app changes by running the app and re-capturing
 (a Playwright script was used; any screenshot works).
+
+## 5. Section B link — `src/section_b/`
+Section B (skills team) sent their skill taxonomy on 2026-11-20:
+`data/section_b/hierarchy_k100_reviewed.csv`, with 98 topics. 87 are skills; the requirement and
+generic topics are left out. The file has no posting ids, so there is no co-occurrence signal yet.
+
+```bash
+python -m src.section_b.export_for_section_b         # our hand-off: exports/section_a_tasks/ (zip and send)
+HF_HUB_OFFLINE=1 python -m src.section_b.map_skills  # task -> Section B skills, crosswalk, coverage report
+```
+- **What we sent:** `exports/section_a_tasks.zip` contains the 46 tasks (a layout close to theirs), all
+  2,034 statements with their postings, posting → task counts, and a README.
+- **`demo/data/task_sectionb_map.csv`:** each task's top 8 Section B topics by meaning
+  similarity. Similarity is centred per topic, so broad topics don't top every list. Each row
+  has evidence: our closest statement. The demo shows these under each initiative and on each
+  task card.
+- **`reports/sprint5_sectionb_crosswalk.csv`:** each O*NET skill → its 3 closest Section B topics.
+- **`reports/sprint5_sectionb_coverage.md`:**
+  - Median best match is 0.53. 3 tasks are weakly covered: polygraph, criminal investigations
+    and treatment plans.
+  - Investigations and legal work, and clinical care, are the least covered groups. Their
+    corpus looks private-sector; ours is federal.
+
+O*NET stays the evaluated skill vocabulary for Sprint 5, because the gold labels and Vish's
+O*NET prior use it. Section B is a second, linked mapping.

@@ -88,7 +88,7 @@ A business **initiative** (e.g. "investigate benefits fraud") is mapped to the t
 skills those tasks require. Full steps: [docs/sprint5_runbook.md](docs/sprint5_runbook.md).
 
 - **Gold set:** 30 initiatives (10 dev, 20 test) in `data/initiatives/`, labeled independently by
-  Sid and Vish (task agreement F1 0.53, skill F1 0.37).
+  two independent labelers (task agreement F1 0.53, skill F1 0.37).
 - **Initiative → tasks** (`src/initiatives/map_tasks.py`): Claude Opus 5.5 splits the initiative into
   4–8 activities; each is matched to the 46 leaves and the LLM picks among the top 5. Test F1
   **0.67** (P 0.60, R 0.78) vs a whole-text baseline of 0.46, averaged over the two labelers; the

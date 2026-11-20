@@ -715,3 +715,13 @@ depend on it. Add Section B alongside, rather than relabel.
   still well above the baseline and above human agreement.
 - **Labeler style shows up in the scores.** Sid picks more tasks, and so does the pipeline, so
   it scores 0.82 against Sid but 0.52 against Vish. Report the average, plus each one.
+
+## 2026-11-20 — #20 Sprint 5: anonymous labeler names in outputs (Abhi)
+
+**What was done:** the two labelers appear as **Labeler A** and **Labeler B** in every output:
+- the sheets were renamed to `Labeler_A.xlsx` and `Labeler_B.xlsx`, and `LABELERS` updated
+- reports, the workbook, the demo, the notebook, the demo script, the runbook and the README
+
+This is standard practice in evaluation write-ups. Who labeled is recorded in the team's
+contribution notes, not in the results. The scores are unchanged: re-run with 0 LLM calls, the
+same numbers. Vish is still credited by name as the author of the task → skill affinity table.

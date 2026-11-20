@@ -3,7 +3,7 @@
 About 8 minutes live, plus questions. Presenter: Abhisek. Vish covers the skill-affinity part
 once his mapping table is in (Part 4).
 
-The numbers below are **final for Sprint 5**. Two people (Sid, Vish) labeled all 30
+The numbers below are **final for Sprint 5**. Two people (Labeler A, Labeler B) labeled all 30
 initiatives independently. We did not adjudicate, so every score is computed against each
 labeler separately and averaged. Source: `reports/evaluation.xlsx` → `S5_Task_Eval` and
 `S5_Eval_By_Gold`, or the notebook.
@@ -55,8 +55,8 @@ also needs no API.
    > "One goal crosses three kinds of work. Matching the whole sentence at once returns
    > polygraph exams and record-keeping (F1 0.17). Splitting it into activities finds all three,
    > exactly what one of our labelers chose (F1 0.70 averaged over both labelers)."
-4. Open **What the two labelers said**: Sid chose investigations + legal + audit, Vish chose
-   audit + accounting.
+4. Open **What the two labelers said**: Labeler A chose investigations + legal + audit,
+   Labeler B chose audit + accounting.
    > "Even two people only partly agree on this one. That's why we score against both."
 
 **T09 · Cost out a new aircraft maintenance program** (the biggest improvement)
@@ -120,9 +120,9 @@ Type into **…or write your own**: *"Modernize patient scheduling at VA hospita
 | Question | Answer |
 |---|---|
 | Where do the tasks come from? | 2,983 task statements extracted from 475 USAJobs postings (sampled from a 2,600-posting corpus), embedded and clustered (HDBSCAN, kept only topics stable across 10 seeds), then arranged in a Ward hierarchy. |
-| Isn't the gold set biased if you wrote it? | The initiatives were written before running the pipeline, and the author did **not** label. Two other people (Sid, Vish) labeled all 30 independently and blind. Their agreement is 0.53 task F1, and we report it next to our scores. The test split was never used for tuning. |
+| Isn't the gold set biased if you wrote it? | The initiatives were written before running the pipeline, and the author did **not** label. Two other people labeled all 30 independently and blind. Their agreement is 0.53 task F1, and we report it next to our scores. The test split was never used for tuning. |
 | Why not one agreed answer key? | We scored against each labeler separately, plus strict (both chose) and lenient (either chose) brackets: 0.56 and 0.76. That shows the range without one person settling the disputes. |
-| Why does it agree more with Sid (0.82) than Vish (0.52)? | Sid picks more tasks per initiative (3.3 vs 2.6). The pipeline also returns about 3.7 and leans to recall. The average is the fair headline. |
+| Why does it agree more with Labeler A (0.82) than Labeler B (0.52)? | Labeler A picks more tasks per initiative (3.3 vs 2.6). The pipeline also returns about 3.7 and leans to recall. The average is the fair headline. |
 | Why an LLM for matching? | Matching to one averaged point per task blurred related tasks. Letting the LLM choose among the top 5 candidates raised test F1 from 0.59 to 0.67. |
 | Which LLM? | Claude Opus 5.5 (course key), with the open Groq model as a comparison: 0.78 vs 0.70 test F1 on the draft key, same prompts and the same dev-only tuning. |
 | What about the skills team (Section B)? | Until their skill taxonomy is joined, skills use the O*NET Skills list; the pipeline swaps in theirs without code changes. |

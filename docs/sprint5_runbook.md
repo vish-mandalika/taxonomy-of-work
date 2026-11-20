@@ -12,7 +12,7 @@ contact is also now Abhi's.
 |---|---|
 | `initiatives.csv` | 30 initiatives: `D01–D10` dev (for tuning weights), `T01–T20` test. Columns: id, split, job_family, title, description |
 | `author_key.csv` | The author's expected task leaf ids and skills. **Don't show it to labelers before they finish** |
-| `label_assignment.csv` | Who labels what: **Sid and Vish each label all 30, blind**. Abhisek wrote the initiatives and the draft key, so he does not label (decided 2026-11-20) |
+| `label_assignment.csv` | Who labels what: **two labelers (`Labeler_A`, `Labeler_B`) each label all 30, blind**. Names are kept out of reports. Abhisek wrote the initiatives and the draft key, so he does not label |
 | `labeling/<name>.xlsx` | Blind labeling workbooks (Label / Tasks / Skills / Instructions sheets) |
 | `adjudicate.csv` | Written by the agreement step: labels both chose, and who chose each disputed one |
 | `adjudicate.xlsx` | *Optional, not used in Sprint 5 (we scored per labeler instead).* **The meeting sheet:** one row per initiative, lowest agreement first, with its text, the tasks (with names) both chose, each labeler's extras and notes. Fill `final_tasks`, `final_skills`, `decision_notes`. Never overwritten once a final cell is filled |
@@ -29,9 +29,9 @@ python -m src.initiatives.make_gold           # optional, after an adjudication 
 python -m src.initiatives.evaluate_mapping --skill-map <task_skill_map.csv> && python -m src.report.build_eval_xlsx
 ```
 
-**Labeler agreement (Sid vs Vish, 30 initiatives, 2026-11-20):** task F1 **0.53** (Jaccard 0.39),
-skill F1 **0.37**; dev 0.55 / 0.39, test 0.52 / 0.35. Sid picks more labels per initiative
-(3.3 tasks, 5.0 skills) than Vish (2.6, 3.5). T11 and T12 have no task in common. Random
+**Labeler agreement (A vs B, 30 initiatives, 2026-11-20):** task F1 **0.53** (Jaccard 0.39),
+skill F1 **0.37**; dev 0.55 / 0.39, test 0.52 / 0.35. Labeler A picks more labels per initiative
+(3.3 tasks, 5.0 skills) than Labeler B (2.6, 3.5). T11 and T12 have no task in common. Random
 choice among 46 tasks would agree at about 0.07, so 0.53 is well above chance but leaves real
 room for judgment; it is also a ceiling to keep in mind when reading the pipeline's F1.
 
@@ -48,7 +48,7 @@ jupyter notebook notebooks/sprint5_evaluation.ipynb
 3. **Choose:** thresholds and the matcher are chosen on the **10 dev initiatives only**
    (`reports/sprint5_task_params.json`). Test is scored once, afterwards.
 
-Results on the 20 test initiatives. Each method is scored against **Sid's and Vish's labels
+Results on the 20 test initiatives. Each method is scored against **each labeler's labels
 separately** (not adjudicated), then averaged; the matcher was re-chosen on dev against the same
 labels (`llm_pick`, dev F1 0.73):
 
@@ -58,10 +58,10 @@ labels (`llm_pick`, dev F1 0.73):
 | Decompose + centroid | 0.62 | 0.56 | 0.59 |
 | Decompose + statements | 0.53 | 0.53 | 0.53 |
 | **Decompose + llm_pick** (chosen on dev) | **0.60** | **0.78** | **0.67** |
-| *Human agreement (Sid vs Vish)* | | | *0.52* |
+| *Human agreement (A vs B)* | | | *0.52* |
 
-- **By gold set** (`reports/sprint5_eval_by_gold.csv`): llm_pick scores 0.82 against Sid and
-  0.52 against Vish. The strict bracket (tasks both chose) gives 0.56; the lenient bracket
+- **By gold set** (`reports/sprint5_eval_by_gold.csv`): llm_pick scores 0.82 against Labeler A and
+  0.52 against Labeler B. The strict bracket (tasks both chose) gives 0.56; the lenient bracket
   (tasks either chose) gives 0.76.
 - **Skills** (Vish's v0 table, untuned; `--skill-map` from branch `sprint5-affinity`): test F1
   0.28, against labeler agreement of 0.36.
@@ -87,7 +87,7 @@ streamlit run demo/app.py
   statement). Until `task_skill_map.csv` exists, skills come from
   `demo/data/task_skill_map_sample.csv` (`python -m src.demo.sample_skill_map`, meaning similarity
   only) under a "Sample data" banner; `evaluate_mapping` never reads the sample.
-  "What the two labelers said" shows Sid's and Vish's labels and the per-initiative score.
+  "What the two labelers said" shows both labelers' labels and the per-initiative score.
 - **How good is it?:** test F1 per method (chosen-on-dev method highlighted), P/R tiles, dev/test
   table and Sprint 5 LLM token use, with human agreement as a dashed line; scored per labeler.
 

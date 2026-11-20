@@ -18,7 +18,7 @@
     }
   },
   "tuned_on": "dev (10 initiatives)",
-  "gold": "labelers Sid & Vish, scored separately and averaged (not adjudicated)",
+  "gold": "labelers Labeler_A & Labeler_B, scored separately and averaged (not adjudicated)",
   "prompt_versions": [
     "initiative-decompose-v1",
     "task-pick-v1"

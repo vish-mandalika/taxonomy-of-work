@@ -217,7 +217,7 @@ def load_golds(level="tasks"):
                                 for r in g.itertuples()}}, str(GOLD)
     labels = c.load_label_sets()
     if len(labels) >= 2:
-        names = " & ".join(labels)
+        names = " & ".join(n.replace("_", " ") for n in labels)
         return ({n: {i: v[col] for i, v in d.items()} for n, d in labels.items()},
                 f"labelers {names}, scored separately and averaged (not adjudicated)")
     k = c.read_csv(c.AUTHOR_KEY)

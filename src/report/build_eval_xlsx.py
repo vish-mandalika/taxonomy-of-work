@@ -512,7 +512,7 @@ def main():
         {"sheet": "Extraction gold set", "key_numbers / notes": "data/gold/labels.csv (preliminary)"},
         {"sheet": "Initiative gold set (Sprint 5)", "key_numbers / notes":
             "data/initiatives/gold.csv" if S5_GOLD.exists() else
-            "Sid and Vish, each scored separately and averaged (not adjudicated); "
+            "two labelers (A, B), each scored separately and averaged (not adjudicated); "
             "human agreement shown as the ceiling" if len(_s5_labels()) >= 2 else
             "provisional: author key until the two-labeler pass is done"},
         *[{"sheet": f"Chosen run ({m})", "key_numbers / notes": r} for m, r in chosen.items() if r],

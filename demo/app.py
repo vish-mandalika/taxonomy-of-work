@@ -490,12 +490,12 @@ with tab_init:
                     r = df.loc[iid]
                     tasks = [t.strip().zfill(3) for t in r.tasks.replace(",", ";").split(";")
                              if t.strip()]
-                    st.markdown(f"**{name}:** " + ", ".join(
+                    st.markdown(f"**{name.replace('_', ' ')}:** " + ", ".join(
                         f"{t} {info.loc[t, 'name']}" if t in info.index else t for t in tasks)
                         + f"  \n<span style='opacity:.7'>Skills: "
                           f"{r.skills.replace(';', ', ')}</span>", unsafe_allow_html=True)
                     if r.notes:
-                        st.caption(f"{name}'s note: {r.notes}")
+                        st.caption(f"{name.replace('_', ' ')}'s note: {r.notes}")
                 if EVAL_BY_INIT.exists():
                     b = pd.read_csv(EVAL_BY_INIT)
                     b = b[(b.initiative_id == iid) & (b.level == "tasks")]
@@ -522,7 +522,7 @@ with tab_score:
                        "they become final once both labelers' answers are in.",
                        icon=":material/pending:")
         elif "labelers" in gold:
-            st.info("Scored against **each labeler separately** (Sid, Vish), then averaged. The "
+            st.info("Scored against **each labeler separately** (Labeler A, Labeler B), then averaged. The "
                     "dashed line is how well the two labelers agree with each other.",
                     icon=":material/group:")
         test = scores[scores.split == "test"]

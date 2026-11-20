@@ -11,7 +11,7 @@ LABEL_DIR = DIR / "labeling"                 # one xlsx per labeler, filled in b
 LEAVES = Path("reports/sprint4_onet_final_leaves.csv")   # the 46 leaves of the final taxonomy
 TOPIC_LABELS = Path("reports/sprint4_topic_labels.csv")
 
-LABELERS = ["Sid", "Vish"]   # 2026-11-20: Sid and Vish label all 30, blind; Abhisek wrote the initiatives so does not label
+LABELERS = ["Labeler_A", "Labeler_B"]   # two independent, blind labelers (names kept out of reports); the initiatives' author did not label
 
 # O*NET 31.0 Skills (2.A basic + 2.B cross-functional), the provisional skill vocabulary
 # until Section B's skill taxonomy is confirmed. Same element_ids as onet_skills.

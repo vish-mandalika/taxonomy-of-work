@@ -152,6 +152,12 @@ def _strict(schema):
         out = {k: _strict(v) for k, v in schema.items()}
         if out.get("type") == "object":
             out.setdefault("additionalProperties", False)
+        if out.get("type") == "array":
+            # Structured outputs accept only minItems 0/1 and no maxItems; the prompt states the
+            # range and callers trim, so drop the bounds rather than fail the request.
+            out.pop("maxItems", None)
+            if out.get("minItems", 0) > 1:
+                out.pop("minItems")
         return out
     if isinstance(schema, list):
         return [_strict(v) for v in schema]

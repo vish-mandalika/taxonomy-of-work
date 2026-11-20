@@ -3,6 +3,8 @@
   python -m src.report.build_eval_xlsx                 # agreement uses embeddings if available
   python -m src.report.build_eval_xlsx --sim fuzzy     # no sentence-transformers needed
   python -m src.report.build_eval_xlsx --out reports/evaluation.xlsx
+  python -m src.report.build_eval_xlsx --include-key   # Sprint 5: add sheets that reveal the expected
+                                                       # answers before labeling is adjudicated
 
 No API calls; re-run any time the numbers change. A sheet whose source doesn't exist yet
 is skipped and listed as "pending" on the Summary sheet.
@@ -23,7 +25,9 @@ REPORTS = Path("reports")
 GOLD_LABELS = Path("data/gold/labels.csv")
 SHEETS = ["Summary", "Gold_Labels", "Labeler_Agreement", "Extraction_Scores", "Extraction_Errors",
           "Clustering_Sweep", "Final_Runs", "Topic_Labels", "Hierarchy", "ONET_Eval",
-          "Hand_Review", "Token_Usage"]
+          "Hand_Review", "S5_Initiatives", "S5_Label_Agreement", "S5_Task_Eval",
+          "S5_Task_By_Initiative", "S5_Activities", "S5_Task_Errors", "S5_Skill_Eval",
+          "S5_Task_Skill_Map", "S5_LLM_Compare", "Token_Usage"]
 
 
 def read_csv(path, **kw):
@@ -277,14 +281,151 @@ def token_usage(cfg, args):
     return agg, [str(path)], note
 
 
+# ---------- Sprint 5: initiative -> tasks -> skills ----------
+
+S5_GOLD = Path("data/initiatives/gold.csv")
+
+
+def _s5_key_ok(args):
+    """Sheets that show expected answers stay out until gold.csv exists (labelers are blind)."""
+    return S5_GOLD.exists() or args.include_key
+
+
+def s5_initiatives(cfg, args):
+    path = Path("data/initiatives/initiatives.csv")
+    if not path.exists():
+        return None, [], ""
+    df = read_csv(path, dtype=str)
+    sources = [str(path)]
+    if S5_GOLD.exists():
+        g = read_csv(S5_GOLD, dtype=str)[["initiative_id", "tasks", "skills"]]
+        df = df.merge(g.rename(columns={"tasks": "gold_tasks", "skills": "gold_skills"}),
+                      on="initiative_id", how="left")
+        sources.append(str(S5_GOLD))
+    elif args.include_key:
+        k = read_csv("data/initiatives/author_key.csv", dtype=str)
+        df = df.merge(k, on="initiative_id", how="left")
+        sources.append("data/initiatives/author_key.csv")
+    n = df.split.value_counts()
+    note = (f"{len(df)} initiatives ({n.get('dev', 0)} dev, {n.get('test', 0)} test), "
+            f"{df.job_family.nunique()} job families; "
+            + ("gold labels adjudicated" if S5_GOLD.exists() else
+               "expected answers hidden until labeling is adjudicated" if not args.include_key
+               else "author key shown (provisional)"))
+    return df, sources, note
+
+
+def s5_label_agreement(cfg, args):
+    path = REPORTS / "sprint5_label_agreement.csv"
+    if not path.exists():
+        return None, [], ""
+    df = read_csv(path)
+    done = df[df.status == "done"] if "status" in df else df.iloc[0:0]
+    if done.empty:
+        return None, [str(path)], "pending: no initiative double-labeled yet"
+    note = (f"{len(done)}/{len(df)} double-labeled; mean task F1 {done.task_f1.mean():.2f}, "
+            f"task Jaccard {done.task_jaccard.mean():.2f}, skill F1 {done.skill_f1.mean():.2f}")
+    return df, [str(path)], note
+
+
+def _s5_summary():
+    path = REPORTS / "sprint5_eval_summary.csv"
+    return (read_csv(path), path) if path.exists() else (None, path)
+
+
+def s5_task_eval(cfg, args):
+    df, path = _s5_summary()
+    if df is None:
+        return None, [], ""
+    df = df[df.level == "tasks"]
+    best = df[(df.split == "test") & df.method.str.contains("chosen")]
+    base = df[(df.split == "test") & df.method.str.startswith("baseline")]
+    note = "test micro-F1: " + ", ".join(
+        f"{r.method} {r.micro_f1:.2f} (P {r.micro_precision:.2f}, R {r.micro_recall:.2f})"
+        for r in pd.concat([best, base]).itertuples()) + f". Gold: {df.gold.iloc[0]}"
+    params = REPORTS / "sprint5_task_params.json"
+    return df, [str(path), str(params)], note
+
+
+def s5_task_by_initiative(cfg, args):
+    path = REPORTS / "sprint5_eval_by_initiative.csv"
+    if not path.exists():
+        return None, [], ""
+    df = read_csv(path)
+    df = df[df.level == "tasks"]
+    return df, [str(path)], f"{df.initiative_id.nunique()} initiatives x {df.method.nunique()} methods"
+
+
+def s5_activities(cfg, args):
+    path = Path("demo/data/initiative_activities.csv")
+    if not path.exists():
+        return None, [], ""
+    df = read_csv(path, dtype={"task_id": str})
+    note = (f"{df.groupby('initiative_id').activity_no.max().sum()} LLM activities for "
+            f"{df.initiative_id.nunique()} initiatives, top-5 candidate leaves each")
+    if "picked" in df:
+        note += f"; {int(df.picked.sum())} picked"
+    return df, [str(path)], note
+
+
+def s5_task_errors(cfg, args):
+    path = REPORTS / "sprint5_eval_errors.csv"
+    if not path.exists():
+        return None, [], ""
+    if not _s5_key_ok(args):
+        return None, [str(path)], "hidden until labeling is adjudicated (reveals expected tasks); --include-key to add"
+    df = read_csv(path)
+    n = df[df.split == "test"].error.value_counts()
+    return df, [str(path)], (f"test: {n.get('false positive', 0)} false positives, "
+                             f"{n.get('false negative', 0)} false negatives (chosen matcher)")
+
+
+def s5_skill_eval(cfg, args):
+    df, path = _s5_summary()
+    if df is None or not (df.level == "skills").any():
+        return None, [], "pending: needs demo/data/task_skill_map.csv (affinity mapping table)"
+    df = df[df.level == "skills"]
+    t = df[df.split == "test"].iloc[0]
+    return df, [str(path)], (f"test micro-F1 {t.micro_f1:.2f} (P {t.micro_precision:.2f}, "
+                             f"R {t.micro_recall:.2f})")
+
+
+def s5_task_skill_map(cfg, args):
+    path = Path("demo/data/task_skill_map.csv")
+    if not path.exists():
+        return None, [], "pending: affinity mapping table not delivered yet"
+    df = read_csv(path, dtype={"task_id": str})
+    return df, [str(path)], f"{len(df)} task-skill pairs, {df.skill.nunique()} skills"
+
+
+def s5_llm_compare(cfg, args):
+    """Same pipeline and gold, two LLMs: the archived Groq run vs the current run."""
+    old, new = REPORTS / "sprint5_groq/sprint5_eval_summary.csv", REPORTS / "sprint5_eval_summary.csv"
+    if not (old.exists() and new.exists()):
+        return None, [], ""
+    llm = f"{cfg['llm']['provider']}:{cfg['llm']['model']}"
+    df = pd.concat([read_csv(old).assign(llm="groq:openai/gpt-oss-120b"), read_csv(new).assign(llm=llm)])
+    df = df[df.level == "tasks"]
+    t = df[(df.split == "test") & df.method.str.contains("llm_pick")].set_index("llm").micro_f1
+    note = "test micro-F1 (decompose + llm_pick): " + ", ".join(f"{k} {v:.2f}" for k, v in t.items())
+    return df[["llm"] + [c for c in df.columns if c != "llm"]], [str(old), str(new)], note
+
+
 BUILDERS = {"Gold_Labels": gold_labels, "Labeler_Agreement": labeler_agreement,
             "Extraction_Scores": extraction_scores, "Extraction_Errors": extraction_errors,
             "Clustering_Sweep": clustering_sweep, "Final_Runs": final_runs,
             "Topic_Labels": topic_labels, "Hierarchy": hierarchy, "ONET_Eval": onet_eval,
-            "Hand_Review": hand_review, "Token_Usage": token_usage}
+            "Hand_Review": hand_review, "S5_Initiatives": s5_initiatives,
+            "S5_Label_Agreement": s5_label_agreement, "S5_Task_Eval": s5_task_eval,
+            "S5_Task_By_Initiative": s5_task_by_initiative, "S5_Activities": s5_activities,
+            "S5_Task_Errors": s5_task_errors, "S5_Skill_Eval": s5_skill_eval,
+            "S5_Task_Skill_Map": s5_task_skill_map, "S5_LLM_Compare": s5_llm_compare,
+            "Token_Usage": token_usage}
 SPRINT = {"Gold_Labels": 2, "Labeler_Agreement": 2, "Extraction_Scores": 2, "Extraction_Errors": 2,
           "Clustering_Sweep": 3, "Final_Runs": 3, "Topic_Labels": 4, "Hierarchy": 4, "ONET_Eval": 4,
-          "Hand_Review": 4, "Token_Usage": "all"}
+          "Hand_Review": 4, "S5_Initiatives": 5, "S5_Label_Agreement": 5, "S5_Task_Eval": 5,
+          "S5_Task_By_Initiative": 5, "S5_Activities": 5, "S5_Task_Errors": 5, "S5_Skill_Eval": 5,
+          "S5_Task_Skill_Map": 5, "S5_LLM_Compare": 5, "Token_Usage": "all"}
 
 
 # ---------- formatting ----------
@@ -316,6 +457,8 @@ def main():
     ap.add_argument("--out", default="reports/evaluation.xlsx")
     ap.add_argument("--sim", choices=["embed", "fuzzy"], default="embed",
                     help="matching for labeler agreement (falls back to fuzzy if no sentence-transformers)")
+    ap.add_argument("--include-key", action="store_true",
+                    help="Sprint 5: include sheets that reveal expected answers before gold.csv exists")
     args = ap.parse_args()
     cfg = load_config(args.config)
 
@@ -336,6 +479,9 @@ def main():
     meta = pd.DataFrame([
         {"sheet": "Generated", "key_numbers / notes": datetime.now().strftime("%Y-%m-%d %H:%M")},
         {"sheet": "Extraction gold set", "key_numbers / notes": "data/gold/labels.csv (preliminary)"},
+        {"sheet": "Initiative gold set (Sprint 5)", "key_numbers / notes":
+            "data/initiatives/gold.csv" if S5_GOLD.exists() else
+            "provisional: author key until the two-labeler pass is adjudicated"},
         *[{"sheet": f"Chosen run ({m})", "key_numbers / notes": r} for m, r in chosen.items() if r],
         {"sheet": "Rebuild with", "key_numbers / notes": "python -m src.report.build_eval_xlsx"},
     ])

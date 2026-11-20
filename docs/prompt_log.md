@@ -522,3 +522,103 @@ topics that persist across runs and seeds, before labeling.
   lets the LLM see "VA" or "Army" in the example statements.
 - **A Claude API path exists** (`topics.labels.llm` override, structured outputs) but wasn't
   used: no valid API key.
+
+## 2026-11-17 — #13 Sprint 5: initiative gold set, labeling sheets, demo explorer (Abhi)
+
+**Tool:** Claude Code. **No LLM API calls** (the demo's search uses the local
+`all-MiniLM-L6-v2` embeddings that built the taxonomy).
+
+**Prompt (summary):** "Now we do the next sprint; we can do a demo too", with the team's
+Sprint 5 split pasted in. My part: 30 initiatives with expected tasks and skills, the demo app
+(taxonomy explorer first), the evaluation xlsx and the demo script.
+
+**What was done:**
+- **30 initiatives** (`data/initiatives/initiatives.csv`): 10 dev and 20 test, covering all 11
+  job families in the corpus. The descriptions are written as managers would phrase a goal and
+  avoid the leaf names, so matching is not string lookup. T20 (recruiting campaign) is a hard
+  case that is mostly outside the taxonomy.
+- **Author key** (`data/initiatives/author_key.csv`): expected leaf ids and O*NET skills per
+  initiative. Drafted with Claude and to be checked by Abhi; kept separate so labelers stay blind.
+- **Skill vocabulary:** the 35 O*NET Skills, provisional until Section B's skill table is
+  confirmed.
+- **Blind labeling** (`python -m src.initiatives.make_label_sheets`): each initiative goes to
+  two of the three labelers, round-robin over the pairs, 20 per person. One workbook per
+  labeler with the Label, Tasks (46 leaves), Skills and Instructions sheets.
+- **Agreement** (`python -m src.initiatives.agreement`): task-set F1/Jaccard and skill-set F1 per
+  initiative, plus `adjudicate.csv` with the agreed labels and the labels only one person chose.
+  Tested on simulated labels.
+- **Demo** (`streamlit run demo/app.py`, data from `python -m src.demo.export_taxonomy`): a
+  sunburst explorer with a job-family filter and task cards, free-text task search, and an
+  Initiatives tab. That tab uses a whole-initiative embedding baseline until Sid's
+  initiative→tasks output and Vish's task–skill table land in `demo/data/`.
+
+**Lessons:**
+- **The baseline is already strong for single-domain initiatives.** On D03 it finds 020/019/041,
+  but it misses cross-cutting tasks such as compliance (034), which is the case for splitting
+  initiatives into activities first.
+
+## 2026-11-17 — #14 Sprint 5: initiative → tasks step and evaluation notebook (Abhi, covering Sid)
+
+**Tool:** Claude Code. **LLM:** Groq `openai/gpt-oss-120b`, JSON mode, cached; 60 calls
+(30 decompositions + 30 picks), logged as sprint5 in `reports/token_log.csv`.
+
+**Prompt (summary):** "Do Sid's part also, because he doesn't have his laptop." Sid's part was the
+initiative → tasks step, the backup skill list and the evaluation notebook. The Section B
+contact is still open.
+
+**What was done:**
+- `src/initiatives/map_tasks.py`: the LLM breaks each initiative into 4–8 activities, which are
+  matched to the 46 leaves by three matchers (centroid, real statements, LLM pick among the top 5).
+  Thresholds and the matcher were chosen on dev only; `llm_pick` won (dev F1 0.75).
+- `src/initiatives/evaluate_mapping.py` + `notebooks/sprint5_evaluation.ipynb`: P/R/F1 on the 20
+  test initiatives, dev vs test, per-initiative scores, false positive/negative examples, one
+  worked example, token use. The skills section runs once Vish's `task_skill_map.csv` exists.
+- Test results (provisional gold = author key): baseline F1 0.56, LLM pick 0.70 (P 0.64, R 0.77).
+
+**Lessons:**
+- **The first test run was a reality check.** With centroid matching, the LLM split didn't beat
+  the baseline on test (0.55 vs 0.56) even though it did on dev (0.72 vs 0.66). Ten dev
+  initiatives overfit easily. The alternative matchers were then compared and chosen on dev
+  only, and all of them are reported on test. The test numbers were already known by then,
+  which is a mild leak, so all four are reported, not just the winner.
+- **Averaging a leaf to one centroid blurs it.** An LLM choosing among the top 5 candidates
+  mainly raised recall (0.53 → 0.77).
+
+## 2026-11-17 — #15 Sprint 5: evaluation workbook sheets, demo script (Abhi)
+
+**Tool:** Claude Code. No LLM API calls.
+
+**What was done:**
+- `src/report/build_eval_xlsx.py`: 8 Sprint 5 sheets (initiatives, label agreement, task scores,
+  per-initiative scores, LLM activities, errors, skill scores, task–skill map). Pending inputs
+  show as pending. Sheets that reveal expected answers are hidden until adjudication
+  (`--include-key` overrides).
+- `docs/sprint5_demo_script.md`: an 8-minute flow (taxonomy → T17 fraud, T04 detention health,
+  T20 as the honest limit → scores), a pre-demo checklist (`HF_HUB_OFFLINE=1`; pre-computed
+  initiatives, so no API calls live), likely questions, a rehearsal log. Backup screenshots in
+  `docs/demo_screens/`, captured with the app running offline.
+- Demo: the activities are shown as a readable list (activity → task · area › group).
+- Labeling re-assigned after Sid lost his laptop: Abhisek and Vish each label all 30.
+
+## 2026-11-18 — #16 Sprint 5: switch the LLM to Claude Opus 5.5 (Abhi)
+
+**Prompt (summary):** "Can we use the Claude API key from our professor instead of Groq?"
+
+**What was done:**
+- `config.yaml` → `llm`: `anthropic` / `claude-opus-5-5`, effort `medium`, server-side refusal
+  fallback on. Groq is kept as a commented option. The key is in `.env` (`ANTHROPIC_API_KEY`),
+  which is git-ignored.
+- `src/llm_client.py`: structured outputs accept only `minItems` 0/1 and no `maxItems`, so the
+  Claude path drops those bounds (the prompt states 4–8 and the caller trims to 8). The Groq path
+  is unchanged.
+- Re-ran `map_tasks --tune` (60 Claude calls, 112k input / 14.5k output tokens, about $0.74) and the
+  evaluation. The matcher was re-chosen on dev only; `llm_pick` won again (dev F1 0.80).
+- Test F1: Claude 0.78 (P 0.77, R 0.80) vs Groq 0.70 (P 0.64, R 0.77); baseline 0.56. The Groq
+  run is archived in `reports/sprint5_groq/`, and the comparison is in sheet `S5_LLM_Compare`.
+- Demo script: T09 replaces T04 as the "biggest improvement" example (T04 fell from 0.86 to
+  0.67 with Claude); T17 is still perfect.
+
+**Lessons:**
+- **The stronger model mostly raised precision** (0.64 → 0.77) with the same prompts. Claude
+  writes more specific activities, which the matcher maps more cleanly.
+- **Per-example claims in demo scripts go stale.** Re-check them after any model change.

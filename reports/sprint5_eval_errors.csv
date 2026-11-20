@@ -1,0 +1,19 @@
+initiative_id,split,error,task_id,task_name,activity,similarity,rank
+D01,dev,false positive,040,Prepare and submit monthly reports,Track and analyze patient readmission data to evaluate discharge planning effectiveness,0.4187,4
+D08,dev,false positive,041,Maintain and prepare reports and records,Maintain and reconcile hardware inventory records through periodic audits and status reports,0.517,2
+D09,dev,false positive,057,Plan and schedule work activities,Establish and publish a monthly reporting calendar with submission deadlines for divisions,0.5027,2
+T02,test,false positive,011,Document patient medical records and notes,"Document nutritional assessments, interventions, and diet plan changes in resident health records",0.5074,2
+T03,test,false positive,040,Prepare and submit monthly reports,Track surgical wait times and case volumes and report scheduling performance to leadership,0.423,3
+T06,test,false positive,041,Maintain and prepare reports and records,Conduct post-repair operational tests and document completed maintenance actions,0.5234,3
+T07,test,false positive,041,Maintain and prepare reports and records,Measure month-end close cycle times and compare performance before and after system implementation,0.3929,2
+T12,test,false positive,040,Prepare and submit monthly reports,Prepare readiness status reports summarizing record completeness for leadership review,0.5305,1
+T13,test,false positive,019,"Plan, conduct, and improve audit programs",Track staff completion of required security training and maintain training records,0.5421,2
+T13,test,false positive,041,Maintain and prepare reports and records,Document compliance findings and coordinate corrective action plans with responsible offices,0.5682,2
+T15,test,false positive,051,Develop and coordinate IT policies and requirements,Configure and maintain network servers supporting interoffice communications,0.3941,3
+T15,test,false positive,053,Provide technical support and customer service,Monitor network performance and troubleshoot connectivity issues following equipment installation,0.3682,5
+T15,test,false positive,057,Plan and schedule work activities,"Develop multi-year program plans, schedules, and budgets for communications infrastructure upgrades",0.5036,3
+T15,test,false positive,059,Analyze costs and prepare cost estimates,Prepare procurement specifications and acquire routers and radio communications equipment,0.4608,2
+T18,test,false positive,019,"Plan, conduct, and improve audit programs",Prepare reports and briefings summarizing compliance findings and recommendations for agency leadership,0.5737,3
+T19,test,false positive,041,Maintain and prepare reports and records,Track implementation of corrective actions and verify hazard abatement through follow-up inspections,0.6201,3
+T20,test,false positive,021,"Participate in meetings, conferences, and projects",Conduct recruitment presentations and career fair events at college campuses,0.465,3
+T20,test,false positive,060,Analyze and improve program operations,Track and analyze job application volumes by recruitment source channel,0.3662,4

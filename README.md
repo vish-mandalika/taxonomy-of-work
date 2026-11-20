@@ -29,14 +29,9 @@ for the skills side (Section B).
 
 ## Pipeline
 
-<<<<<<< Updated upstream
-Run in this order. The last three steps have a `--dry-run` option, which opens the database
-read-only and writes only reports. Run it first, then rerun without the flag to write.
-=======
-The seed-stability, fallback and hierarchy steps have a --dry-run option, which opens the database read-only and writes only reports. Run it first, then rerun without the flag to write.
+Run in this order. The seed-stability, fallback and hierarchy steps have a --dry-run option, which opens the database read-only and writes only reports. Run it first, then rerun without the flag to write.
 
 label_topics --apply writes the reviewed names from reports/sprint4_topic_labels.csv and reports/sprint4_parent_labels.csv to topics and topic_nodes, replacing Unicode hyphens and no-break spaces with plain characters. The CSVs are left as recorded. Re-running hierarchy resets the parent names to keywords, so run --apply again after it. Running label_topics without --apply re-drafts the names with the LLM, which is only needed to redo the naming. See docs/sprint4_runbook.md.
->>>>>>> Stashed changes
 
 ```
 python -m src.ingest.load_usajobs_codelist                                  # occupational series names
@@ -51,10 +46,7 @@ python -m src.topics.finalize                                               # Sp
 python -m src.topics.seed_stability --dry-run                               # refit under 10 UMAP seeds -> persistent topics
 python -m src.topics.fallback --dry-run                                     # assign noise / non-persistent statements to persistent topics
 python -m src.topics.hierarchy --dry-run                                    # leaves -> L2 -> L3 hierarchy
-<<<<<<< Updated upstream
-=======
 python -m src.topics.label_topics --apply                                   # reviewed leaf + parent names (rerun after hierarchy)
->>>>>>> Stashed changes
 ```
 
 Reports (read-only):
@@ -63,11 +55,8 @@ python -m src.topics.plots          # Sprint 3 figures
 python -m src.topics.onet_eval      # leaf topics vs O*NET GWAs
 python -m src.topics.mixed_topics   # mixed-topic listing
 python -m src.topics.review_pack    # cluster review pack + topic diversity table
-<<<<<<< Updated upstream
-=======
 python -m src.topics.onet_eval_final  # final 46 leaves vs O*NET GWAs
 python -m src.report.build_eval_xlsx  # evaluation workbook -> reports/evaluation.xlsx
->>>>>>> Stashed changes
 ```
 
 Gold set and evaluation:
@@ -83,15 +72,9 @@ python -m src.extract_llm --ids-file data/gold/dev_postings.csv --dry-run  # LLM
 - **Statements:** `kind = task`, `extractor = rules`, `prompt_version = rules-v2`.
 - **Topic run:** `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10`. These are the topics of
   reference seed 4, from the Sprint 3 HDBSCAN run refit under 10 UMAP seeds.
-<<<<<<< Updated upstream
-- **Hierarchy:** `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10_ward_L2-12_L3-5`. It uses Ward
-  linkage and has 46 leaves (43 persistent + 3 provisional), 12 L2 parents and 5 L3 parents.
-  Parent names are placeholders.
-=======
 - **Hierarchy:** `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10_ward_L2-12_L3-5`. It uses Ward linkage and has 46 leaves (43 persistent + 3 provisional), 12 L2 parents and 5 L3 parents. All 63 nodes are named: leaves by activity, L2 parents by shared activity, L3 parents by field.
 - **Leaf Quality:** of the 43 persistent leaves, 31 are clean, 5 mixed and 7 vague. The verdicts are only in `reports/sprint4_topic_labels.csv`, not in the database.
 - **Agency stoplist:** `topics.agency_stoplist.terms` in `config.yaml`. It’s applied to topic names and keywords only; clustering is unchanged.
->>>>>>> Stashed changes
 - **What to read:**
   - `hierarchy_leaf_membership` (view): **the final leaf membership**, one row per statement.
   - `topic_nodes` / `topic_hierarchy`: the hierarchy's nodes (leaves, L2, L3) and edges.
@@ -99,17 +82,34 @@ python -m src.extract_llm --ids-file data/gold/dev_postings.csv --dry-run  # LLM
 - The Sprint 3 runs `rules-v2_hdbscan_u10n30_mcs10_ms1` and `rules-v2_kmeans_u10n15_k80` are
   kept unchanged.
 
+## Sprint 5: initiative → tasks → skills
+
+A business **initiative** (e.g. "investigate benefits fraud") is mapped to the tasks it needs and the
+skills those tasks require. Full steps: [docs/sprint5_runbook.md](docs/sprint5_runbook.md).
+
+- **Gold set:** 30 initiatives (10 dev, 20 test) in `data/initiatives/`, labeled independently by
+  two independent labelers (task agreement F1 0.53, skill F1 0.37).
+- **Initiative → tasks** (`src/initiatives/map_tasks.py`): Claude Opus 5.5 splits the initiative into
+  4–8 activities; each is matched to the 46 leaves and the LLM picks among the top 5. Test F1
+  **0.67** (P 0.60, R 0.78) vs a whole-text baseline of 0.46, averaged over the two labelers; the
+  two labelers agree with each other at 0.52.
+- **Tasks → skills:** Vish's affinity table (`src/mapping/`, branch `sprint5-affinity`: semantic +
+  O*NET prior), scored on the 35 O*NET Skills. Section B's skill taxonomy is linked in
+  `src/section_b/` (task → Section B topics, O*NET crosswalk, coverage gaps).
+- **Demo:** `HF_HUB_OFFLINE=1 streamlit run demo/app.py` (taxonomy explorer, find tasks, initiatives
+  with skills and evidence, scores). Script: [docs/sprint5_demo_script.md](docs/sprint5_demo_script.md).
+- **Evaluation:** [notebooks/sprint5_evaluation.ipynb](notebooks/sprint5_evaluation.ipynb) and the
+  `S5_*` sheets of `reports/evaluation.xlsx`.
+
 ## Documentation
 
 - [docs/data_contract.md](docs/data_contract.md): every table and view, and what downstream
   stages may rely on.
 - [docs/labeling_guide.md](docs/labeling_guide.md): how gold labels are written.
 - [docs/handoff_sprint3.md](docs/handoff_sprint3.md): Sprint 3 handoff and known limitations.
-<<<<<<< Updated upstream
-=======
 - [docs/sprint4_runbook.md](docs/sprint4_runbook.md): naming, agency stoplist and evaluation workbook steps.
+- [docs/sprint5_runbook.md](docs/sprint5_runbook.md): Sprint 5 gold set, initiative → tasks, Section B link, demo.
 - [docs/prompt_log.md](docs/prompt_log.md): Claude Code and LLM prompts, by sprint and author.
->>>>>>> Stashed changes
 
 Sprint 4 reports:
 - [reports/sprint4_summary.md](reports/sprint4_summary.md): summary and known issues (in progress).
@@ -132,8 +132,5 @@ Sprint 4 reports:
   [reports/sprint4_onet_topics_hdbscan.csv](reports/sprint4_onet_topics_hdbscan.csv),
   [reports/sprint4_onet_topics_kmeans.csv](reports/sprint4_onet_topics_kmeans.csv).
 - **Mixed topics (K-means):** [reports/sprint4_mixed_topics_kmeans.csv](reports/sprint4_mixed_topics_kmeans.csv).
-<<<<<<< Updated upstream
-=======
 - **Naming:** reports/sprint4_topic_labels.csv, reports/sprint4_parent_labels.csv, reports/sprint4_hierarchy_review.md.
 - **O*NET evaluation of the final leaves:** reports/sprint4_onet_final.md, reports/sprint4_onet_final_summary.csv, reports/sprint4_onet_final_leaves.csv, reports/figures/onet_final_purity.png. The workbook is reports/evaluation.xlsx.
->>>>>>> Stashed changes

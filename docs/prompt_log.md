@@ -623,7 +623,110 @@ contact is still open.
   writes more specific activities, which the matcher maps more cleanly.
 - **Per-example claims in demo scripts go stale.** Re-check them after any model change.
 
-## 2026-11-20 — #17 Sprint 5: task–skill affinity table, steps 1–3 (Vish)
+## 2026-11-19/20 — #17 Sprint 5: demo extras, labeling, agreement, adjudication tooling (Abhi)
+
+**Tool:** Claude Code. No LLM API calls.
+
+**What was done:**
+- Demo (`demo/app.py`):
+  - **Skills view:** one bar per affinity signal, and a "Why this skill?" panel per skill (the
+    tasks it comes from, each signal value, the evidence).
+  - **"How good is it?" tab:** test F1 per method (the one chosen on dev highlighted), P/R tiles,
+    a dev/test table and LLM token use.
+  - **Quick-pick buttons** for T17/T09/T20, and the posting title + agency under each example
+    statement.
+  - Reads Vish's `task_skill_map.csv` (v0, branch `sprint5-affinity`): his `prior`/`cooc`
+    column names, or the signal percentiles parsed from his evidence text until he adds the
+    columns.
+- `src/demo/sample_skill_map.py`: a clearly labeled **sample** table (meaning similarity only;
+  co-occurrence and prior left empty, not faked) so the view could be built before Vish's table.
+  The app shows a "Sample data" banner; `evaluate_mapping` never reads it.
+- Labeling: **Sid and Vish** labeled all 30 initiatives, blind (Sid in Excel Online, no laptop
+  needed). Abhisek wrote the initiatives and saw the draft key, so he does not label.
+- `src/initiatives/agreement.py`: works for any number of labelers (pairwise scores plus
+  votes). Also writes the adjudication meeting sheet `data/initiatives/adjudicate.xlsx` (hardest
+  first, task names included), which is never overwritten once filled.
+- `src/initiatives/make_gold.py`: meeting sheet → `gold.csv`. It refuses while any row is
+  unfinished or has an unknown task or skill.
+- Agreement: task F1 0.53, skill F1 0.37 (Sid vs Vish).
+
+**Lessons:**
+- **Human agreement (0.53) is well below the pipeline's F1 against the draft key (0.78).**
+  The draft key was easier to match than independent human labels; expect the pipeline score to
+  fall when it is re-scored on `gold.csv`, and compare it with the 0.53 ceiling.
+- **The labeling only counts if it is independent.** We considered having one person or the AI
+  fill a second sheet and rejected it: it would make the agreement number meaningless.
+
+## 2026-11-20 — #18 Sprint 5: Section B skill taxonomy link (Abhi)
+
+**Tool:** Claude Code. No LLM API calls.
+
+**What was done:**
+- Received Section B's skill taxonomy (98 topics, 87 skills). It's saved in `data/section_b/`.
+- `src/section_b/export_for_section_b.py`: our hand-off package for them (tasks, statements,
+  posting → task, README).
+- `src/section_b/map_skills.py`:
+  - task → Section B skills by meaning similarity, centred per topic, with an evidence statement
+  - O*NET ↔ Section B crosswalk
+  - coverage report
+- Demo: Section B skills under each initiative ("Why these Section B skills?"), and on each task card.
+
+**Decision:** keep O*NET as the evaluated vocabulary, because the labels and Vish's O*NET prior
+depend on it. Add Section B alongside, rather than relabel.
+
+**Lessons:**
+- **Centring per topic matters.** Raw similarity put generic topics ("General Data Handling",
+  "Regulatory Compliance") first for most tasks. After centring, criminal investigations →
+  "Legal Practice & Litigation".
+- **Coverage gaps are a finding.** Their skills barely describe polygraph work or criminal
+  investigations (best match < 0.40): a federal vs private-sector corpus difference.
+
+## 2026-11-20 — #19 Sprint 5: final evaluation against the two labelers (Abhi)
+
+**Prompt (summary):** "Can we skip the adjudication meeting? Build it and complete Sprint 5."
+
+**What was done:**
+- **No adjudication.** Every method is scored against Sid's and Vish's labels separately, then
+  averaged. There are two brackets: strict (tasks both chose) and lenient (tasks either chose).
+  Human agreement, one labeler scored against the other, is reported as the ceiling.
+  - `map_tasks.load_golds()` / `mean_prf()`
+  - `evaluate_mapping` (new `reports/sprint5_eval_by_gold.csv`; errors are FP = no labeler chose,
+    FN = both chose)
+  - workbook sheet `S5_Eval_By_Gold`
+  - the demo's score tab, with a dashed human-agreement line and a "What the two labelers said"
+    panel
+  - the notebook, which now reads the saved results instead of re-running
+- **Re-tuned on dev against the labelers:** 0 LLM calls, all cached. `llm_pick` was chosen again
+  (dev F1 0.73).
+- **Test F1:** llm_pick **0.67** (P 0.60, R 0.78), baseline 0.46, human agreement 0.52. Against
+  Sid 0.82, against Vish 0.52; strict 0.56, lenient 0.76.
+- **Skills,** using Vish's v0 table from his branch (`--skill-map`): test F1 0.28 vs human
+  agreement 0.36.
+- **Archives:** the draft-key results are in `reports/sprint5_draftkey/`. The LLM comparison
+  (Groq 0.70 vs Claude 0.78) now uses the two draft-key runs, so both are on the same gold.
+- **Housekeeping:**
+  - README: resolved six leftover merge-conflict blocks (kept the newer side) and added a
+    Sprint 5 section.
+  - The demo script and runbook now use the final numbers.
+  - `author_key.csv` is committed now that labeling is done.
+
+**Lessons:**
+- **The draft key flattered the pipeline** (0.78). Against independent human labels it is 0.67,
+  still well above the baseline and above human agreement.
+- **Labeler style shows up in the scores.** Sid picks more tasks, and so does the pipeline, so
+  it scores 0.82 against Sid but 0.52 against Vish. Report the average, plus each one.
+
+## 2026-11-20 — #20 Sprint 5: anonymous labeler names in outputs (Abhi)
+
+**What was done:** the two labelers appear as **Labeler A** and **Labeler B** in every output:
+- the sheets were renamed to `Labeler_A.xlsx` and `Labeler_B.xlsx`, and `LABELERS` updated
+- reports, the workbook, the demo, the notebook, the demo script, the runbook and the README
+
+This is standard practice in evaluation write-ups. Who labeled is recorded in the team's
+contribution notes, not in the results. The scores are unchanged: re-run with 0 LLM calls, the
+same numbers. Vish is still credited by name as the author of the task → skill affinity table.
+
+## 2026-11-20 — #21 Sprint 5: task–skill affinity table, steps 1–3 (Vish)
 
 **Tool:** Claude Code. **LLM:** none. No LLM API calls, so no tokens. Embeddings come from the
 local MiniLM model (`topics.model`).
@@ -758,12 +861,12 @@ local MiniLM model (`topics.model`).
 **Next:** tune the weights and top-n on the dev initiatives once the gold set is adjudicated,
 and compare `global` with `per_leaf` there. Then build cooc.
 
-## 2026-11-20 — #18 Sprint 5: posting skill tags for cooc (step 4a), dropped by stop rule (Vish)
+## 2026-11-20 — #22 Sprint 5: posting skill tags for cooc (step 4a), dropped by stop rule (Vish)
 **Tool:** Claude Code. **Pipeline LLM calls:** none. **LLM as judge:** yes. Claude, in the Claude
 Code session, judged both hand-check samples blind; this was not an API call from the pipeline.
 **Tokens:** not logged (session usage, not `reports/token_log.csv`).
 
-**Standing rules:** the same as #17. Plan first, dry run before writing, new code only in
+**Standing rules:** the same as #21. Plan first, dry run before writing, new code only in
 `src/mapping/`, config changes only in `mapping:`, and stay blind to the gold labels.
 
 ### 4a: posting → skill tags (`src/mapping/posting_skills.py`)

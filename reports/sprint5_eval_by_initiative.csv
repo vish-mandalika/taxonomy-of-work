@@ -1,121 +1,211 @@
 method,level,initiative_id,split,precision,recall,f1,n_pred,n_gold
-baseline (top-4),tasks,D01,dev,1.0,1.0,1.0,4,4
-baseline (top-4),tasks,D02,dev,0.75,0.6,0.667,4,5
-baseline (top-4),tasks,D03,dev,0.75,0.75,0.75,4,4
-baseline (top-4),tasks,D04,dev,0.75,0.75,0.75,4,4
-baseline (top-4),tasks,D05,dev,1.0,1.0,1.0,4,4
-baseline (top-4),tasks,D06,dev,0.75,0.75,0.75,4,4
-baseline (top-4),tasks,D07,dev,0.5,0.4,0.444,4,5
-baseline (top-4),tasks,D08,dev,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,D09,dev,0.25,0.25,0.25,4,4
-baseline (top-4),tasks,D10,dev,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,T01,test,0.75,0.75,0.75,4,4
-baseline (top-4),tasks,T02,test,0.5,0.667,0.571,4,3
-baseline (top-4),tasks,T03,test,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,T04,test,0.25,0.25,0.25,4,4
-baseline (top-4),tasks,T05,test,0.5,0.4,0.444,4,5
-baseline (top-4),tasks,T06,test,0.75,1.0,0.857,4,3
-baseline (top-4),tasks,T07,test,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,T08,test,0.75,0.75,0.75,4,4
-baseline (top-4),tasks,T09,test,0.25,0.333,0.286,4,3
-baseline (top-4),tasks,T10,test,1.0,1.0,1.0,4,4
-baseline (top-4),tasks,T11,test,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,T12,test,0.25,0.5,0.333,4,2
-baseline (top-4),tasks,T13,test,0.75,0.75,0.75,4,4
-baseline (top-4),tasks,T14,test,0.75,0.75,0.75,4,4
-baseline (top-4),tasks,T15,test,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,T16,test,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,T17,test,0.5,0.667,0.571,4,3
-baseline (top-4),tasks,T18,test,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,T19,test,0.5,0.5,0.5,4,4
-baseline (top-4),tasks,T20,test,0.25,0.333,0.286,4,3
-decompose + centroid,tasks,D01,dev,0.75,0.75,0.75,4,4
-decompose + centroid,tasks,D02,dev,1.0,0.8,0.889,4,5
-decompose + centroid,tasks,D03,dev,1.0,0.75,0.857,3,4
-decompose + centroid,tasks,D04,dev,0.667,0.5,0.571,3,4
-decompose + centroid,tasks,D05,dev,1.0,0.25,0.4,1,4
-decompose + centroid,tasks,D06,dev,1.0,0.75,0.857,3,4
-decompose + centroid,tasks,D07,dev,0.5,0.6,0.545,6,5
-decompose + centroid,tasks,D08,dev,0.5,0.25,0.333,2,4
-decompose + centroid,tasks,D09,dev,0.667,0.5,0.571,3,4
-decompose + centroid,tasks,D10,dev,0.667,0.5,0.571,3,4
-decompose + centroid,tasks,T01,test,0.75,0.75,0.75,4,4
-decompose + centroid,tasks,T02,test,1.0,0.333,0.5,1,3
-decompose + centroid,tasks,T03,test,1.0,0.5,0.667,2,4
-decompose + centroid,tasks,T04,test,1.0,0.5,0.667,2,4
-decompose + centroid,tasks,T05,test,1.0,0.8,0.889,4,5
-decompose + centroid,tasks,T06,test,0.75,1.0,0.857,4,3
-decompose + centroid,tasks,T07,test,1.0,0.5,0.667,2,4
-decompose + centroid,tasks,T08,test,0.75,0.75,0.75,4,4
-decompose + centroid,tasks,T09,test,1.0,0.667,0.8,2,3
-decompose + centroid,tasks,T10,test,0.333,0.25,0.286,3,4
-decompose + centroid,tasks,T11,test,1.0,0.75,0.857,3,4
-decompose + centroid,tasks,T12,test,0.5,1.0,0.667,4,2
-decompose + centroid,tasks,T13,test,0.75,0.75,0.75,4,4
-decompose + centroid,tasks,T14,test,1.0,0.75,0.857,3,4
-decompose + centroid,tasks,T15,test,1.0,0.5,0.667,2,4
-decompose + centroid,tasks,T16,test,0.5,0.25,0.333,2,4
-decompose + centroid,tasks,T17,test,1.0,0.667,0.8,2,3
-decompose + centroid,tasks,T18,test,0.75,0.75,0.75,4,4
-decompose + centroid,tasks,T19,test,0.667,0.5,0.571,3,4
-decompose + centroid,tasks,T20,test,0.0,0.0,0.0,0,3
-decompose + statements,tasks,D01,dev,0.75,0.75,0.75,4,4
-decompose + statements,tasks,D02,dev,0.8,0.8,0.8,5,5
-decompose + statements,tasks,D03,dev,0.75,0.75,0.75,4,4
-decompose + statements,tasks,D04,dev,0.5,0.25,0.333,2,4
-decompose + statements,tasks,D05,dev,0.333,0.25,0.286,3,4
-decompose + statements,tasks,D06,dev,1.0,0.75,0.857,3,4
-decompose + statements,tasks,D07,dev,0.5,0.6,0.545,6,5
-decompose + statements,tasks,D08,dev,0.4,0.5,0.444,5,4
-decompose + statements,tasks,D09,dev,0.4,0.5,0.444,5,4
-decompose + statements,tasks,D10,dev,0.75,0.75,0.75,4,4
-decompose + statements,tasks,T01,test,1.0,0.75,0.857,3,4
-decompose + statements,tasks,T02,test,1.0,0.333,0.5,1,3
-decompose + statements,tasks,T03,test,0.667,0.5,0.571,3,4
-decompose + statements,tasks,T04,test,0.333,0.5,0.4,6,4
-decompose + statements,tasks,T05,test,1.0,0.6,0.75,3,5
-decompose + statements,tasks,T06,test,0.6,1.0,0.75,5,3
-decompose + statements,tasks,T07,test,0.667,0.5,0.571,3,4
-decompose + statements,tasks,T08,test,0.75,0.75,0.75,4,4
-decompose + statements,tasks,T09,test,0.667,0.667,0.667,3,3
-decompose + statements,tasks,T10,test,0.333,0.25,0.286,3,4
-decompose + statements,tasks,T11,test,1.0,0.5,0.667,2,4
-decompose + statements,tasks,T12,test,0.222,1.0,0.364,9,2
-decompose + statements,tasks,T13,test,0.8,1.0,0.889,5,4
-decompose + statements,tasks,T14,test,0.667,1.0,0.8,6,4
-decompose + statements,tasks,T15,test,0.5,0.5,0.5,4,4
-decompose + statements,tasks,T16,test,0.5,0.25,0.333,2,4
-decompose + statements,tasks,T17,test,0.75,1.0,0.857,4,3
-decompose + statements,tasks,T18,test,0.5,0.5,0.5,4,4
-decompose + statements,tasks,T19,test,0.5,0.5,0.5,4,4
-decompose + statements,tasks,T20,test,0.0,0.0,0.0,2,3
-decompose + llm_pick (chosen on dev),tasks,D01,dev,0.75,0.75,0.75,4,4
-decompose + llm_pick (chosen on dev),tasks,D02,dev,1.0,0.8,0.889,4,5
-decompose + llm_pick (chosen on dev),tasks,D03,dev,1.0,1.0,1.0,4,4
-decompose + llm_pick (chosen on dev),tasks,D04,dev,1.0,0.75,0.857,3,4
-decompose + llm_pick (chosen on dev),tasks,D05,dev,1.0,0.5,0.667,2,4
-decompose + llm_pick (chosen on dev),tasks,D06,dev,1.0,0.75,0.857,3,4
-decompose + llm_pick (chosen on dev),tasks,D07,dev,0.75,0.6,0.667,4,5
-decompose + llm_pick (chosen on dev),tasks,D08,dev,0.75,0.75,0.75,4,4
-decompose + llm_pick (chosen on dev),tasks,D09,dev,1.0,0.75,0.857,3,4
-decompose + llm_pick (chosen on dev),tasks,D10,dev,1.0,0.5,0.667,2,4
-decompose + llm_pick (chosen on dev),tasks,T01,test,1.0,0.75,0.857,3,4
-decompose + llm_pick (chosen on dev),tasks,T02,test,0.667,0.667,0.667,3,3
-decompose + llm_pick (chosen on dev),tasks,T03,test,0.667,0.5,0.571,3,4
-decompose + llm_pick (chosen on dev),tasks,T04,test,1.0,0.5,0.667,2,4
-decompose + llm_pick (chosen on dev),tasks,T05,test,1.0,0.8,0.889,4,5
-decompose + llm_pick (chosen on dev),tasks,T06,test,0.75,1.0,0.857,4,3
-decompose + llm_pick (chosen on dev),tasks,T07,test,0.8,1.0,0.889,5,4
-decompose + llm_pick (chosen on dev),tasks,T08,test,1.0,0.75,0.857,3,4
-decompose + llm_pick (chosen on dev),tasks,T09,test,1.0,1.0,1.0,3,3
-decompose + llm_pick (chosen on dev),tasks,T10,test,1.0,0.75,0.857,3,4
-decompose + llm_pick (chosen on dev),tasks,T11,test,0.8,1.0,0.889,5,4
-decompose + llm_pick (chosen on dev),tasks,T12,test,0.667,1.0,0.8,3,2
-decompose + llm_pick (chosen on dev),tasks,T13,test,0.667,1.0,0.8,6,4
-decompose + llm_pick (chosen on dev),tasks,T14,test,1.0,1.0,1.0,4,4
-decompose + llm_pick (chosen on dev),tasks,T15,test,0.286,0.5,0.364,7,4
-decompose + llm_pick (chosen on dev),tasks,T16,test,1.0,1.0,1.0,4,4
-decompose + llm_pick (chosen on dev),tasks,T17,test,1.0,1.0,1.0,3,3
-decompose + llm_pick (chosen on dev),tasks,T18,test,0.667,0.5,0.571,3,4
-decompose + llm_pick (chosen on dev),tasks,T19,test,0.8,1.0,0.889,5,4
-decompose + llm_pick (chosen on dev),tasks,T20,test,0.25,0.333,0.286,4,3
+baseline (top-3),tasks,D01,dev,0.667,0.667,0.667,3.0,3.0
+baseline (top-3),tasks,D02,dev,0.667,0.75,0.686,3.0,3.0
+baseline (top-3),tasks,D03,dev,0.833,0.875,0.829,3.0,3.0
+baseline (top-3),tasks,D04,dev,0.5,0.458,0.476,3.0,3.5
+baseline (top-3),tasks,D05,dev,0.667,0.75,0.7,3.0,2.5
+baseline (top-3),tasks,D06,dev,0.5,0.5,0.486,3.0,3.0
+baseline (top-3),tasks,D07,dev,0.667,0.583,0.619,3.0,3.5
+baseline (top-3),tasks,D08,dev,0.5,0.5,0.5,3.0,3.0
+baseline (top-3),tasks,D09,dev,0.5,0.667,0.567,3.0,2.5
+baseline (top-3),tasks,D10,dev,0.5,0.458,0.476,3.0,3.5
+baseline (top-3),tasks,T01,test,0.667,0.667,0.667,3.0,3.0
+baseline (top-3),tasks,T02,test,0.333,0.417,0.367,3.0,2.5
+baseline (top-3),tasks,T03,test,0.5,0.667,0.567,3.0,2.5
+baseline (top-3),tasks,T04,test,0.333,0.375,0.343,3.0,3.0
+baseline (top-3),tasks,T05,test,0.5,0.5,0.486,3.0,3.0
+baseline (top-3),tasks,T06,test,0.667,0.667,0.667,3.0,3.0
+baseline (top-3),tasks,T07,test,0.5,0.375,0.429,3.0,4.0
+baseline (top-3),tasks,T08,test,0.667,0.833,0.733,3.0,2.5
+baseline (top-3),tasks,T09,test,0.333,0.333,0.333,3.0,3.0
+baseline (top-3),tasks,T10,test,0.667,0.833,0.733,3.0,2.5
+baseline (top-3),tasks,T11,test,0.333,0.25,0.286,3.0,3.5
+baseline (top-3),tasks,T12,test,0.167,0.25,0.2,3.0,2.0
+baseline (top-3),tasks,T13,test,0.5,0.417,0.452,3.0,3.5
+baseline (top-3),tasks,T14,test,0.833,0.875,0.829,3.0,3.0
+baseline (top-3),tasks,T15,test,0.5,0.667,0.567,3.0,2.5
+baseline (top-3),tasks,T16,test,0.333,0.292,0.31,3.0,3.5
+baseline (top-3),tasks,T17,test,0.167,0.167,0.167,3.0,2.5
+baseline (top-3),tasks,T18,test,0.333,0.333,0.333,3.0,3.0
+baseline (top-3),tasks,T19,test,0.5,0.5,0.486,3.0,3.0
+baseline (top-3),tasks,T20,test,0.333,0.417,0.367,3.0,2.5
+decompose + centroid,tasks,D01,dev,0.5,0.667,0.571,4.0,3.0
+decompose + centroid,tasks,D02,dev,0.833,0.875,0.829,3.0,3.0
+decompose + centroid,tasks,D03,dev,0.833,0.875,0.829,3.0,3.0
+decompose + centroid,tasks,D04,dev,0.5,0.458,0.476,3.0,3.5
+decompose + centroid,tasks,D05,dev,1.0,0.417,0.583,1.0,2.5
+decompose + centroid,tasks,D06,dev,0.667,0.625,0.629,3.0,3.0
+decompose + centroid,tasks,D07,dev,0.7,1.0,0.819,5.0,3.5
+decompose + centroid,tasks,D08,dev,0.5,0.333,0.4,2.0,3.0
+decompose + centroid,tasks,D09,dev,0.667,0.833,0.733,3.0,2.5
+decompose + centroid,tasks,D10,dev,0.5,0.458,0.476,3.0,3.5
+decompose + centroid,tasks,T01,test,0.75,1.0,0.857,4.0,3.0
+decompose + centroid,tasks,T02,test,1.0,0.417,0.583,1.0,2.5
+decompose + centroid,tasks,T03,test,0.75,0.667,0.7,2.0,2.5
+decompose + centroid,tasks,T04,test,0.75,0.5,0.583,2.0,3.0
+decompose + centroid,tasks,T05,test,0.667,0.625,0.629,3.0,3.0
+decompose + centroid,tasks,T06,test,0.625,0.833,0.714,4.0,3.0
+decompose + centroid,tasks,T07,test,0.75,0.375,0.5,2.0,4.0
+decompose + centroid,tasks,T08,test,0.625,1.0,0.762,4.0,2.5
+decompose + centroid,tasks,T09,test,1.0,0.667,0.8,2.0,3.0
+decompose + centroid,tasks,T10,test,0.5,0.417,0.45,2.0,2.5
+decompose + centroid,tasks,T11,test,0.5,0.417,0.452,3.0,3.5
+decompose + centroid,tasks,T12,test,0.375,0.75,0.5,4.0,2.0
+decompose + centroid,tasks,T13,test,0.5,0.542,0.518,4.0,3.5
+decompose + centroid,tasks,T14,test,0.833,0.875,0.829,3.0,3.0
+decompose + centroid,tasks,T15,test,0.25,0.25,0.25,2.0,2.5
+decompose + centroid,tasks,T16,test,0.5,0.292,0.367,2.0,3.5
+decompose + centroid,tasks,T17,test,0.5,0.333,0.4,2.0,2.5
+decompose + centroid,tasks,T18,test,0.625,0.833,0.714,4.0,3.0
+decompose + centroid,tasks,T19,test,0.667,0.75,0.686,3.0,3.0
+decompose + centroid,tasks,T20,test,0.0,0.0,0.0,0.0,2.5
+decompose + llm_pick (chosen on dev),tasks,D01,dev,0.625,0.833,0.714,4.0,3.0
+decompose + llm_pick (chosen on dev),tasks,D02,dev,0.75,1.0,0.833,4.0,3.0
+decompose + llm_pick (chosen on dev),tasks,D03,dev,0.75,1.0,0.833,4.0,3.0
+decompose + llm_pick (chosen on dev),tasks,D04,dev,0.833,0.75,0.786,3.0,3.5
+decompose + llm_pick (chosen on dev),tasks,D05,dev,0.75,0.583,0.65,2.0,2.5
+decompose + llm_pick (chosen on dev),tasks,D06,dev,0.667,0.625,0.629,3.0,3.0
+decompose + llm_pick (chosen on dev),tasks,D07,dev,0.875,1.0,0.929,4.0,3.5
+decompose + llm_pick (chosen on dev),tasks,D08,dev,0.625,0.833,0.714,4.0,3.0
+decompose + llm_pick (chosen on dev),tasks,D09,dev,0.5,0.583,0.533,3.0,2.5
+decompose + llm_pick (chosen on dev),tasks,D10,dev,0.75,0.458,0.567,2.0,3.5
+decompose + llm_pick (chosen on dev),tasks,T01,test,1.0,1.0,1.0,3.0,3.0
+decompose + llm_pick (chosen on dev),tasks,T02,test,0.667,0.833,0.733,3.0,2.5
+decompose + llm_pick (chosen on dev),tasks,T03,test,0.5,0.583,0.533,3.0,2.5
+decompose + llm_pick (chosen on dev),tasks,T04,test,0.75,0.5,0.583,2.0,3.0
+decompose + llm_pick (chosen on dev),tasks,T05,test,0.625,0.75,0.667,4.0,3.0
+decompose + llm_pick (chosen on dev),tasks,T06,test,0.625,0.833,0.714,4.0,3.0
+decompose + llm_pick (chosen on dev),tasks,T07,test,0.6,0.75,0.667,5.0,4.0
+decompose + llm_pick (chosen on dev),tasks,T08,test,0.833,1.0,0.9,3.0,2.5
+decompose + llm_pick (chosen on dev),tasks,T09,test,0.833,0.833,0.833,3.0,3.0
+decompose + llm_pick (chosen on dev),tasks,T10,test,0.833,1.0,0.9,3.0,2.5
+decompose + llm_pick (chosen on dev),tasks,T11,test,0.5,0.667,0.569,5.0,3.5
+decompose + llm_pick (chosen on dev),tasks,T12,test,0.333,0.5,0.4,3.0,2.0
+decompose + llm_pick (chosen on dev),tasks,T13,test,0.5,0.833,0.622,6.0,3.5
+decompose + llm_pick (chosen on dev),tasks,T14,test,0.75,1.0,0.833,4.0,3.0
+decompose + llm_pick (chosen on dev),tasks,T15,test,0.286,0.833,0.422,7.0,2.5
+decompose + llm_pick (chosen on dev),tasks,T16,test,0.625,0.667,0.643,4.0,3.5
+decompose + llm_pick (chosen on dev),tasks,T17,test,0.667,0.75,0.7,3.0,2.5
+decompose + llm_pick (chosen on dev),tasks,T18,test,0.667,0.667,0.667,3.0,3.0
+decompose + llm_pick (chosen on dev),tasks,T19,test,0.6,1.0,0.73,5.0,3.0
+decompose + llm_pick (chosen on dev),tasks,T20,test,0.375,0.667,0.476,4.0,2.5
+decompose + mapping (top-7),skills,D01,dev,0.214,0.3,0.25,7.0,4.0
+decompose + mapping (top-7),skills,D02,dev,0.357,0.7,0.467,7.0,4.0
+decompose + mapping (top-7),skills,D03,dev,0.357,0.633,0.45,7.0,4.0
+decompose + mapping (top-7),skills,D04,dev,0.357,0.567,0.433,7.0,4.0
+decompose + mapping (top-7),skills,D05,dev,0.286,0.467,0.35,7.0,4.0
+decompose + mapping (top-7),skills,D06,dev,0.357,0.55,0.432,7.0,4.5
+decompose + mapping (top-7),skills,D07,dev,0.214,0.325,0.258,7.0,4.5
+decompose + mapping (top-7),skills,D08,dev,0.357,0.633,0.45,7.0,4.0
+decompose + mapping (top-7),skills,D09,dev,0.214,0.367,0.267,7.0,4.0
+decompose + mapping (top-7),skills,D10,dev,0.5,0.75,0.598,7.0,4.5
+decompose + mapping (top-7),skills,T01,test,0.571,0.875,0.689,7.0,4.5
+decompose + mapping (top-7),skills,T02,test,0.214,0.367,0.267,7.0,4.0
+decompose + mapping (top-7),skills,T03,test,0.143,0.2,0.167,7.0,4.0
+decompose + mapping (top-7),skills,T04,test,0.214,0.367,0.267,7.0,4.0
+decompose + mapping (top-7),skills,T05,test,0.357,0.5,0.417,7.0,5.0
+decompose + mapping (top-7),skills,T06,test,0.214,0.3,0.25,7.0,5.0
+decompose + mapping (top-7),skills,T07,test,0.214,0.3,0.25,7.0,4.5
+decompose + mapping (top-7),skills,T08,test,0.214,0.433,0.283,7.0,4.0
+decompose + mapping (top-7),skills,T09,test,0.357,0.55,0.432,7.0,4.5
+decompose + mapping (top-7),skills,T10,test,0.214,0.367,0.267,7.0,4.0
+decompose + mapping (top-7),skills,T11,test,0.429,0.6,0.5,7.0,5.0
+decompose + mapping (top-7),skills,T12,test,0.286,0.467,0.35,7.0,4.0
+decompose + mapping (top-7),skills,T13,test,0.143,0.2,0.167,7.0,4.0
+decompose + mapping (top-7),skills,T14,test,0.0,0.0,0.0,7.0,4.0
+decompose + mapping (top-7),skills,T15,test,0.143,0.267,0.183,7.0,4.0
+decompose + mapping (top-7),skills,T16,test,0.143,0.2,0.167,7.0,4.5
+decompose + mapping (top-7),skills,T17,test,0.214,0.3,0.25,7.0,4.0
+decompose + mapping (top-7),skills,T18,test,0.214,0.3,0.25,7.0,4.0
+decompose + mapping (top-7),skills,T19,test,0.214,0.367,0.267,7.0,4.0
+decompose + mapping (top-7),skills,T20,test,0.143,0.2,0.167,7.0,4.5
+decompose + statements,tasks,D01,dev,0.5,0.5,0.5,3.0,3.0
+decompose + statements,tasks,D02,dev,0.667,0.75,0.686,3.0,3.0
+decompose + statements,tasks,D03,dev,0.667,0.75,0.686,3.0,3.0
+decompose + statements,tasks,D04,dev,1.0,0.292,0.45,1.0,3.5
+decompose + statements,tasks,D05,dev,0.333,0.417,0.367,3.0,2.5
+decompose + statements,tasks,D06,dev,0.75,0.5,0.583,2.0,3.0
+decompose + statements,tasks,D07,dev,0.75,0.875,0.804,4.0,3.5
+decompose + statements,tasks,D08,dev,0.5,0.667,0.571,4.0,3.0
+decompose + statements,tasks,D09,dev,0.5,0.833,0.619,4.0,2.5
+decompose + statements,tasks,D10,dev,0.5,0.625,0.554,4.0,3.5
+decompose + statements,tasks,T01,test,1.0,1.0,1.0,3.0,3.0
+decompose + statements,tasks,T02,test,1.0,0.417,0.583,1.0,2.5
+decompose + statements,tasks,T03,test,0.5,0.667,0.567,3.0,2.5
+decompose + statements,tasks,T04,test,0.375,0.5,0.417,4.0,3.0
+decompose + statements,tasks,T05,test,0.667,0.625,0.629,3.0,3.0
+decompose + statements,tasks,T06,test,0.6,1.0,0.75,5.0,3.0
+decompose + statements,tasks,T07,test,0.5,0.375,0.429,3.0,4.0
+decompose + statements,tasks,T08,test,0.667,0.833,0.733,3.0,2.5
+decompose + statements,tasks,T09,test,0.667,0.667,0.667,3.0,3.0
+decompose + statements,tasks,T10,test,0.5,0.417,0.45,2.0,2.5
+decompose + statements,tasks,T11,test,0.5,0.125,0.2,1.0,3.5
+decompose + statements,tasks,T12,test,0.25,0.75,0.375,6.0,2.0
+decompose + statements,tasks,T13,test,0.5,0.542,0.518,4.0,3.5
+decompose + statements,tasks,T14,test,0.625,0.875,0.708,4.0,3.0
+decompose + statements,tasks,T15,test,0.167,0.25,0.2,3.0,2.5
+decompose + statements,tasks,T16,test,0.5,0.292,0.367,2.0,3.5
+decompose + statements,tasks,T17,test,0.5,0.583,0.533,3.0,2.5
+decompose + statements,tasks,T18,test,0.75,0.5,0.6,2.0,3.0
+decompose + statements,tasks,T19,test,0.5,0.375,0.417,2.0,3.0
+decompose + statements,tasks,T20,test,0.25,0.25,0.25,2.0,2.5
+human agreement (labeler vs labeler),skills,D01,dev,0.533,0.533,0.5,4.0,4.0
+human agreement (labeler vs labeler),skills,D02,dev,0.533,0.533,0.5,4.0,4.0
+human agreement (labeler vs labeler),skills,D03,dev,0.267,0.267,0.25,4.0,4.0
+human agreement (labeler vs labeler),skills,D04,dev,0.267,0.267,0.25,4.0,4.0
+human agreement (labeler vs labeler),skills,D05,dev,0.267,0.267,0.25,4.0,4.0
+human agreement (labeler vs labeler),skills,D06,dev,0.45,0.45,0.444,4.5,4.5
+human agreement (labeler vs labeler),skills,D07,dev,0.45,0.45,0.444,4.5,4.5
+human agreement (labeler vs labeler),skills,D08,dev,0.533,0.533,0.5,4.0,4.0
+human agreement (labeler vs labeler),skills,D09,dev,0.533,0.533,0.5,4.0,4.0
+human agreement (labeler vs labeler),skills,D10,dev,0.225,0.225,0.222,4.5,4.5
+human agreement (labeler vs labeler),skills,T01,test,0.45,0.45,0.444,4.5,4.5
+human agreement (labeler vs labeler),skills,T02,test,0.533,0.533,0.5,4.0,4.0
+human agreement (labeler vs labeler),skills,T03,test,0.267,0.267,0.25,4.0,4.0
+human agreement (labeler vs labeler),skills,T04,test,0.267,0.267,0.25,4.0,4.0
+human agreement (labeler vs labeler),skills,T05,test,0.6,0.6,0.6,5.0,5.0
+human agreement (labeler vs labeler),skills,T06,test,0.6,0.6,0.6,5.0,5.0
+human agreement (labeler vs labeler),skills,T07,test,0.225,0.225,0.222,4.5,4.5
+human agreement (labeler vs labeler),skills,T08,test,0.0,0.0,0.0,4.0,4.0
+human agreement (labeler vs labeler),skills,T09,test,0.45,0.45,0.444,4.5,4.5
+human agreement (labeler vs labeler),skills,T10,test,0.0,0.0,0.0,4.0,4.0
+human agreement (labeler vs labeler),skills,T11,test,0.6,0.6,0.6,5.0,5.0
+human agreement (labeler vs labeler),skills,T12,test,0.533,0.533,0.5,4.0,4.0
+human agreement (labeler vs labeler),skills,T13,test,0.267,0.267,0.25,4.0,4.0
+human agreement (labeler vs labeler),skills,T14,test,0.267,0.267,0.25,4.0,4.0
+human agreement (labeler vs labeler),skills,T15,test,0.533,0.533,0.5,4.0,4.0
+human agreement (labeler vs labeler),skills,T16,test,0.225,0.225,0.222,4.5,4.5
+human agreement (labeler vs labeler),skills,T17,test,0.0,0.0,0.0,4.0,4.0
+human agreement (labeler vs labeler),skills,T18,test,0.267,0.267,0.25,4.0,4.0
+human agreement (labeler vs labeler),skills,T19,test,0.8,0.8,0.75,4.0,4.0
+human agreement (labeler vs labeler),skills,T20,test,0.45,0.45,0.444,4.5,4.5
+human agreement (labeler vs labeler),tasks,D01,dev,0.667,0.667,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,D02,dev,0.75,0.75,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,D03,dev,0.75,0.75,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,D04,dev,0.583,0.583,0.571,3.5,3.5
+human agreement (labeler vs labeler),tasks,D05,dev,0.417,0.417,0.4,2.5,2.5
+human agreement (labeler vs labeler),tasks,D06,dev,0.375,0.375,0.333,3.0,3.0
+human agreement (labeler vs labeler),tasks,D07,dev,0.875,0.875,0.857,3.5,3.5
+human agreement (labeler vs labeler),tasks,D08,dev,0.667,0.667,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,D09,dev,0.417,0.417,0.4,2.5,2.5
+human agreement (labeler vs labeler),tasks,D10,dev,0.292,0.292,0.286,3.5,3.5
+human agreement (labeler vs labeler),tasks,T01,test,1.0,1.0,1.0,3.0,3.0
+human agreement (labeler vs labeler),tasks,T02,test,0.833,0.833,0.8,2.5,2.5
+human agreement (labeler vs labeler),tasks,T03,test,0.417,0.417,0.4,2.5,2.5
+human agreement (labeler vs labeler),tasks,T04,test,0.375,0.375,0.333,3.0,3.0
+human agreement (labeler vs labeler),tasks,T05,test,0.375,0.375,0.333,3.0,3.0
+human agreement (labeler vs labeler),tasks,T06,test,0.667,0.667,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,T07,test,0.5,0.5,0.5,4.0,4.0
+human agreement (labeler vs labeler),tasks,T08,test,0.833,0.833,0.8,2.5,2.5
+human agreement (labeler vs labeler),tasks,T09,test,0.667,0.667,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,T10,test,0.833,0.833,0.8,2.5,2.5
+human agreement (labeler vs labeler),tasks,T11,test,0.0,0.0,0.0,3.5,3.5
+human agreement (labeler vs labeler),tasks,T12,test,0.0,0.0,0.0,2.0,2.0
+human agreement (labeler vs labeler),tasks,T13,test,0.583,0.583,0.571,3.5,3.5
+human agreement (labeler vs labeler),tasks,T14,test,0.75,0.75,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,T15,test,0.417,0.417,0.4,2.5,2.5
+human agreement (labeler vs labeler),tasks,T16,test,0.292,0.292,0.286,3.5,3.5
+human agreement (labeler vs labeler),tasks,T17,test,0.417,0.417,0.4,2.5,2.5
+human agreement (labeler vs labeler),tasks,T18,test,0.667,0.667,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,T19,test,0.75,0.75,0.667,3.0,3.0
+human agreement (labeler vs labeler),tasks,T20,test,0.417,0.417,0.4,2.5,2.5

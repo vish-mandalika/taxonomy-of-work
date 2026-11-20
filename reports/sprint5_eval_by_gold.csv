@@ -1,0 +1,49 @@
+method,level,split,gold,initiatives,micro_precision,micro_recall,micro_f1,macro_f1
+baseline (top-3),tasks,dev,Labeler_A,10,0.7,0.618,0.656,0.657
+baseline (top-3),tasks,dev,Labeler_B,10,0.5,0.556,0.526,0.544
+baseline (top-3),tasks,dev,lenient (either chose),10,0.767,0.523,0.622,0.63
+baseline (top-3),tasks,dev,strict (both chose),10,0.433,0.765,0.553,0.547
+baseline (top-3),tasks,test,Labeler_A,20,0.533,0.485,0.508,0.508
+baseline (top-3),tasks,test,Labeler_B,20,0.383,0.46,0.418,0.424
+baseline (top-3),tasks,test,lenient (either chose),20,0.55,0.384,0.452,0.461
+baseline (top-3),tasks,test,strict (both chose),20,0.367,0.733,0.489,0.463
+decompose + centroid,tasks,dev,Labeler_A,10,0.767,0.676,0.719,0.693
+decompose + centroid,tasks,dev,Labeler_B,10,0.533,0.593,0.561,0.576
+decompose + centroid,tasks,dev,lenient (either chose),10,0.833,0.568,0.676,0.664
+decompose + centroid,tasks,dev,strict (both chose),10,0.467,0.824,0.596,0.608
+decompose + centroid,tasks,test,Labeler_A,20,0.755,0.606,0.672,0.638
+decompose + centroid,tasks,test,Labeler_B,20,0.491,0.52,0.505,0.491
+decompose + centroid,tasks,test,lenient (either chose),20,0.811,0.5,0.619,0.598
+decompose + centroid,tasks,test,strict (both chose),20,0.434,0.767,0.554,0.498
+decompose + llm_pick (chosen on dev),tasks,dev,Labeler_A,10,0.909,0.882,0.896,0.884
+decompose + llm_pick (chosen on dev),tasks,dev,Labeler_B,10,0.515,0.63,0.567,0.554
+decompose + llm_pick (chosen on dev),tasks,dev,lenient (either chose),10,0.909,0.682,0.779,0.774
+decompose + llm_pick (chosen on dev),tasks,dev,strict (both chose),10,0.515,1.0,0.68,0.666
+decompose + llm_pick (chosen on dev),tasks,test,Labeler_A,20,0.766,0.894,0.825,0.826
+decompose + llm_pick (chosen on dev),tasks,test,Labeler_B,20,0.429,0.66,0.52,0.533
+decompose + llm_pick (chosen on dev),tasks,test,lenient (either chose),20,0.805,0.721,0.761,0.766
+decompose + llm_pick (chosen on dev),tasks,test,strict (both chose),20,0.39,1.0,0.561,0.555
+decompose + mapping (top-7),skills,dev,Labeler_A,10,0.429,0.6,0.5,0.5
+decompose + mapping (top-7),skills,dev,Labeler_B,10,0.214,0.455,0.291,0.291
+decompose + mapping (top-7),skills,dev,lenient (either chose),10,0.5,0.522,0.511,0.506
+decompose + mapping (top-7),skills,dev,strict (both chose),10,0.143,0.625,0.233,0.233
+decompose + mapping (top-7),skills,test,Labeler_A,20,0.329,0.46,0.383,0.383
+decompose + mapping (top-7),skills,test,Labeler_B,20,0.136,0.268,0.18,0.175
+decompose + mapping (top-7),skills,test,lenient (either chose),20,0.364,0.364,0.364,0.363
+decompose + mapping (top-7),skills,test,strict (both chose),20,0.1,0.452,0.164,0.15
+decompose + statements,tasks,dev,Labeler_A,10,0.645,0.588,0.615,0.606
+decompose + statements,tasks,dev,Labeler_B,10,0.516,0.593,0.552,0.558
+decompose + statements,tasks,dev,lenient (either chose),10,0.677,0.477,0.56,0.55
+decompose + statements,tasks,dev,strict (both chose),10,0.484,0.882,0.625,0.616
+decompose + statements,tasks,test,Labeler_A,20,0.61,0.545,0.576,0.559
+decompose + statements,tasks,test,Labeler_B,20,0.441,0.52,0.477,0.48
+decompose + statements,tasks,test,lenient (either chose),20,0.695,0.477,0.566,0.562
+decompose + statements,tasks,test,strict (both chose),20,0.356,0.7,0.472,0.44
+human agreement (labeler vs labeler),skills,dev,Labeler_A,10,0.485,0.32,0.386,0.386
+human agreement (labeler vs labeler),skills,dev,Labeler_B,10,0.32,0.485,0.386,0.386
+human agreement (labeler vs labeler),skills,test,Labeler_A,20,0.437,0.31,0.363,0.354
+human agreement (labeler vs labeler),skills,test,Labeler_B,20,0.31,0.437,0.363,0.354
+human agreement (labeler vs labeler),tasks,dev,Labeler_A,10,0.63,0.5,0.557,0.551
+human agreement (labeler vs labeler),tasks,dev,Labeler_B,10,0.5,0.63,0.557,0.551
+human agreement (labeler vs labeler),tasks,test,Labeler_A,20,0.6,0.455,0.517,0.518
+human agreement (labeler vs labeler),tasks,test,Labeler_B,20,0.455,0.6,0.517,0.518

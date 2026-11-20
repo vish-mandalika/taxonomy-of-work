@@ -92,7 +92,7 @@ def main():
     args = ap.parse_args()
     cfg = load_config()
     mc = cfg["mapping"]["onet_match"]
-    model_name, min_sim = cfg["topics"]["model"], float(mc["min_sim"])
+    model_name, min_sim = cfg["topics"]["model"], float(cfg["mapping"]["min_sim"])
 
     con = duckdb.connect(cfg["db_path"], read_only=True) if args.dry_run else connect(cfg)
     hid, leaves = current_hierarchy(con)

@@ -210,6 +210,25 @@ def ensure_statement_onet_match_table(con):
         )""")
 
 
+def ensure_task_skill_signals_table(con):
+    """Per (leaf, O*NET skill) signals for the task-skill affinity (src/mapping/signals.py)."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS task_skill_signals (
+            leaf               VARCHAR NOT NULL,     -- 3-digit leaf id, e.g. '004'
+            hierarchy_id       VARCHAR NOT NULL,
+            skill              VARCHAR NOT NULL,     -- O*NET skill name, as in ONET_SKILLS
+            element_id         VARCHAR NOT NULL,     -- O*NET element id, e.g. '2.A.2.a'
+            semantic           DOUBLE NOT NULL,      -- cosine(leaf centroid, skill text)
+            prior              DOUBLE,               -- weighted mean centred IM; NULL below the evidence gate
+            prior_weight_rated DOUBLE NOT NULL,      -- match weight on occupations rated on this skill (gate)
+            prior_weight_total DOUBLE NOT NULL,      -- match weight on all matched occupations
+            cooc               DOUBLE,               -- co-occurrence signal (NULL until computed)
+            prior_evidence     VARCHAR,
+            created_at         TIMESTAMP,
+            PRIMARY KEY (leaf, element_id)
+        )""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (

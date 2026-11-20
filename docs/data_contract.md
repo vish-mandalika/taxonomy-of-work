@@ -284,8 +284,40 @@ The method is the same as `src/topics/onet_eval_final.py`:
 
 Task embeddings are cached in `data/cache/mapping/`, keyed by the model and the task texts.
 A write is refused unless the share of **all** embedded statements with cosine ≥ 0.5
-reproduces the eval's `recognised_share` (0.9621) to 4 decimals. Check report:
-`reports/sprint5_onet_match_check.md`.
+reproduces the eval's `recognised_share` (0.9621) to 4 decimals. The cosine cut-off is
+`mapping.min_sim`. Check report: `reports/sprint5_onet_match_check.md`.
+
+### task_skill_signals
+
+The raw signals for the task–skill affinity (`python -m src.mapping.signals`): one row per
+(leaf, O*NET skill), so 46 × 35 = 1,610 rows. PK `(leaf, element_id)`. Each write replaces
+the whole table. The skills are the 35 `ONET_SKILLS` (`src/initiatives/common.py`).
+
+| Column | Meaning |
+|---|---|
+| `leaf`, `hierarchy_id` | As above |
+| `skill`, `element_id` | O*NET skill name, exactly as in `ONET_SKILLS`, and its element ID (`2.A.2.a`) |
+| `semantic` | Cosine between the leaf centroid and the skill text. The centroid is the unit-length mean of all the leaf's `hierarchy_leaf_membership` statements, including core, fallback and provisional. The skill text is "Name: definition" from `Content Model Reference.xlsx`. Same MiniLM model |
+| `prior` | O*NET importance of the skill in the occupations the leaf's statements match (`statement_onet_match`). It is the mean of centred IM, weighted by each occupation's match weight. NULL when `prior_weight_rated` < `mapping.prior_min_weight` |
+| `prior_weight_rated` | The gate: the sum of match weights w = max(0, cosine − `mapping.min_sim`) over the leaf's statements matched to occupations **rated** on the skill |
+| `prior_weight_total` | The same sum over **all** the leaf's statements, including occupations without ratings |
+| `cooc` | Co-occurrence signal. NULL until that step is built |
+| `prior_evidence` | The top 2 rated occupations by match weight, with their share of the leaf's total weight. For a NULL prior, it gives the reason |
+| `created_at` | UTC write time |
+
+**Prior details:**
+- IM ratings come from `onet_skills` with `scale_id = 'IM'`, excluding `recommend_suppress = 'Y'`
+  and `not_relevant = 'Y'`. That filter currently removes 0 rows.
+- Each skill is centred on its mean IM across the 910 rated occupations, so 0 means average
+  importance and positive means more important than usual.
+- Every rated occupation has all 35 IM ratings, so `prior_weight_rated` is the same for all 35
+  skills of a leaf.
+
+**Current run:**
+- Leaf 000 has a NULL prior: its rated weight is 0.29.
+- The cut-off of 0.5 sits in the gap between 000 (0.29) and 015 (0.74), the two lowest leaves.
+
+Check report: `reports/sprint5_signals_check.md`.
 
 ## Notes for Section B (skills)
 

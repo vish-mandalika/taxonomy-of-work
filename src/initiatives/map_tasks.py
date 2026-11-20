@@ -19,8 +19,9 @@ Steps:
      049 ("Perform other duties as assigned") is never returned.
 
 Each matcher's threshold/margin is tuned on the 10 dev initiatives only, and the matcher with
-the best dev F1 is used (`--tune`). The gold labels are data/initiatives/gold.csv once
-adjudicated, else author_key.csv. Choices are stored in reports/sprint5_task_params.json; the
+the best dev F1 is used (`--tune`). Gold labels, in order of preference: data/initiatives/gold.csv
+(adjudicated); else each labeler's sheet separately (F1 averaged over labelers); else the draft
+author_key.csv. Choices are stored in reports/sprint5_task_params.json; the
 test initiatives are never used for tuning or for choosing the matcher.
 
 Writes demo/data/initiative_activities.csv (the chosen matcher: every activity with its top-5
@@ -205,14 +206,31 @@ def tasks_table(all_matches, params):
 
 # ---------- gold + tuning ----------
 
-def load_gold():
-    """{initiative_id: set(task_ids)} and the source name. Adjudicated gold wins."""
+def load_golds(level="tasks"):
+    """({gold_name: {initiative_id: set}}, description). Adjudicated gold.csv wins; else every
+    fully labeled sheet is its own gold (scores are averaged over them); else the draft key."""
+    col = {"tasks": 0, "skills": 1}[level]
     if GOLD.exists():
         g = c.read_csv(GOLD)
-        return {r.initiative_id: set(c.task_ids(r.tasks)) for r in g.itertuples()}, str(GOLD)
+        parse = c.task_ids if level == "tasks" else c.split_list
+        return {"adjudicated": {r.initiative_id: set(parse(getattr(r, level)))
+                                for r in g.itertuples()}}, str(GOLD)
+    labels = c.load_label_sets()
+    if len(labels) >= 2:
+        names = " & ".join(n.replace("_", " ") for n in labels)
+        return ({n: {i: v[col] for i, v in d.items()} for n, d in labels.items()},
+                f"labelers {names}, scored separately and averaged (not adjudicated)")
     k = c.read_csv(c.AUTHOR_KEY)
-    return ({r.initiative_id: set(c.task_ids(r.expected_tasks)) for r in k.itertuples()},
-            f"{c.AUTHOR_KEY} (provisional: not yet double-labeled)")
+    key = "expected_tasks" if level == "tasks" else "expected_skills"
+    parse = c.task_ids if level == "tasks" else c.split_list
+    return ({"draft key": {r.initiative_id: set(parse(getattr(r, key))) for r in k.itertuples()}},
+            f"{c.AUTHOR_KEY} (provisional: draft key)")
+
+
+def load_gold():
+    """Back-compat: the first gold set and the description."""
+    golds, source = load_golds()
+    return next(iter(golds.values())), source
 
 
 def micro_prf(pred, gold, ids):
@@ -224,16 +242,22 @@ def micro_prf(pred, gold, ids):
     return p, r, (2 * p * r / (p + r) if p + r else 0.0)
 
 
+def mean_prf(pred, golds, ids):
+    """micro P/R/F1 against each gold set, averaged over the gold sets."""
+    scores = [micro_prf(pred, g, ids) for g in golds.values()]
+    return tuple(float(np.mean([x[k] for x in scores])) for k in range(3))
+
+
 def as_sets(table):
     return {i: set(g.task_id) for i, g in table.groupby("initiative_id")}
 
 
-def tune(all_matches, gold, dev_ids):
+def tune(all_matches, golds, dev_ids):
     grid = []
     for th in np.arange(0.25, 0.601, 0.025):
         for margin in [None, 0.02, 0.04, 0.06]:
             params = {"threshold": round(float(th), 3), "second_margin": margin}
-            p, r, f = micro_prf(as_sets(tasks_table(all_matches, params)), gold, dev_ids)
+            p, r, f = mean_prf(as_sets(tasks_table(all_matches, params)), golds, dev_ids)
             grid.append({**params, "precision": p, "recall": r, "f1": f})
     grid = pd.DataFrame(grid)
     # best F1; ties -> fewer extra picks (no margin), then higher threshold (more precise)
@@ -274,16 +298,16 @@ def run(tune_params=False):
           f"({cfg['llm']['provider']} {cfg['llm']['model']})")
 
     if tune_params or not PARAMS.exists():
-        gold, source = load_gold()
+        golds, source = load_golds()
         dev_ids = list(inits[inits.split == "dev"].initiative_id)
         tuned, grids = {}, []
         for matcher, m in by_matcher.items():
             if matcher == "llm_pick":
                 params = {"threshold": None, "second_margin": None}
-                p, r, f = micro_prf(as_sets(tasks_table(m, params)), gold, dev_ids)
+                p, r, f = mean_prf(as_sets(tasks_table(m, params)), golds, dev_ids)
                 grid = pd.DataFrame([{**params, "precision": p, "recall": r, "f1": f}])
             else:
-                params, grid = tune(m, gold, dev_ids)
+                params, grid = tune(m, golds, dev_ids)
             grids.append(grid.assign(matcher=matcher))
             best = grid.sort_values("f1", ascending=False).iloc[0]
             tuned[matcher] = {**params, "dev_f1": round(float(best.f1), 4)}

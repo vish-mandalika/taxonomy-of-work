@@ -1,0 +1,106 @@
+onet_skill,rank,sb_topic,sb_name,sb_l2,similarity
+Reading Comprehension,1,98,Written Communication & Documentation,Communication & Professional Soft Skills,0.4228
+Reading Comprehension,2,48,Fast-Paced & Independent Work,Time & Priority Management,0.334
+Reading Comprehension,3,32,Explaining Complex Ideas to Diverse Audiences,Communication & Professional Soft Skills,0.333
+Active Listening,1,32,Explaining Complex Ideas to Diverse Audiences,Communication & Professional Soft Skills,0.3174
+Active Listening,2,2,Communication & Interpersonal Skills,Communication & Professional Soft Skills,0.3135
+Active Listening,3,48,Fast-Paced & Independent Work,Time & Priority Management,0.2847
+Writing,1,98,Written Communication & Documentation,Communication & Professional Soft Skills,0.5938
+Writing,2,32,Explaining Complex Ideas to Diverse Audiences,Communication & Professional Soft Skills,0.5135
+Writing,3,2,Communication & Interpersonal Skills,Communication & Professional Soft Skills,0.3746
+Speaking,1,32,Explaining Complex Ideas to Diverse Audiences,Communication & Professional Soft Skills,0.5034
+Speaking,2,2,Communication & Interpersonal Skills,Communication & Professional Soft Skills,0.4277
+Speaking,3,98,Written Communication & Documentation,Communication & Professional Soft Skills,0.4059
+Mathematics,1,74,Problem Solving & Troubleshooting,Problem Solving & Solution Design,0.3773
+Mathematics,2,23,Solution Design & Architecture,Problem Solving & Solution Design,0.2643
+Mathematics,3,86,Teaching & Instructional Design,"Education, Teaching & Training",0.2569
+Science,1,31,Research Methods & Subject Expertise,Cognitive & Self-Directed Soft Skills,0.3891
+Science,2,99,Environmental Science & Regulatory Compliance,"Safety, Health & Environmental Compliance",0.3669
+Science,3,74,Problem Solving & Troubleshooting,Problem Solving & Solution Design,0.3293
+Critical Thinking,1,63,Creative & Strategic Thinking,Cognitive & Self-Directed Soft Skills,0.4418
+Critical Thinking,2,74,Problem Solving & Troubleshooting,Problem Solving & Solution Design,0.4211
+Critical Thinking,3,8,"Initiative, Judgment & Decision-Making",Cognitive & Self-Directed Soft Skills,0.3632
+Active Learning,1,8,"Initiative, Judgment & Decision-Making",Cognitive & Self-Directed Soft Skills,0.3744
+Active Learning,2,57,Data Analysis & Actionable Insights,"Data, Analytics & AI",0.3654
+Active Learning,3,64,Multitasking & Workload Prioritization,Time & Priority Management,0.3106
+Learning Strategies,1,86,Teaching & Instructional Design,"Education, Teaching & Training",0.586
+Learning Strategies,2,87,Business Strategy & Development,"Sales, Marketing & Customer Relations",0.4225
+Learning Strategies,3,40,Employee Training & Development,"Education, Teaching & Training",0.3917
+Monitoring,1,93,Performance Management & Metrics,Business Operations & Performance,0.4917
+Monitoring,2,57,Data Analysis & Actionable Insights,"Data, Analytics & AI",0.4131
+Monitoring,3,8,"Initiative, Judgment & Decision-Making",Cognitive & Self-Directed Soft Skills,0.4035
+Social Perceptiveness,1,92,Self-Motivation & Learning Mindset,Cognitive & Self-Directed Soft Skills,0.3813
+Social Perceptiveness,2,2,Communication & Interpersonal Skills,Communication & Professional Soft Skills,0.3751
+Social Perceptiveness,3,32,Explaining Complex Ideas to Diverse Audiences,Communication & Professional Soft Skills,0.3669
+Coordination,1,109,Adaptability to Change & Ambiguity,Adaptability & Resilience,0.4611
+Coordination,2,8,"Initiative, Judgment & Decision-Making",Cognitive & Self-Directed Soft Skills,0.4364
+Coordination,3,48,Fast-Paced & Independent Work,Time & Priority Management,0.4202
+Persuasion,1,92,Self-Motivation & Learning Mindset,Cognitive & Self-Directed Soft Skills,0.386
+Persuasion,2,32,Explaining Complex Ideas to Diverse Audiences,Communication & Professional Soft Skills,0.3483
+Persuasion,3,8,"Initiative, Judgment & Decision-Making",Cognitive & Self-Directed Soft Skills,0.3415
+Negotiation,1,85,Contract Negotiation & Administration,"Legal, Finance & Regulatory Affairs",0.4894
+Negotiation,2,25,Relationship Building & Management,"Interpersonal, Teamwork & Leadership Skills",0.4354
+Negotiation,3,74,Problem Solving & Troubleshooting,Problem Solving & Solution Design,0.3733
+Instructing,1,86,Teaching & Instructional Design,"Education, Teaching & Training",0.4473
+Instructing,2,48,Fast-Paced & Independent Work,Time & Priority Management,0.4168
+Instructing,3,32,Explaining Complex Ideas to Diverse Audiences,Communication & Professional Soft Skills,0.4126
+Service Orientation,1,39,Customer & Client Service,"Sales, Marketing & Customer Relations",0.4226
+Service Orientation,2,81,Customer Experience Delivery,"Sales, Marketing & Customer Relations",0.3558
+Service Orientation,3,107,Community Outreach & Social Advocacy,Public Service & Community Engagement,0.3514
+Complex Problem Solving,1,74,Problem Solving & Troubleshooting,Problem Solving & Solution Design,0.6269
+Complex Problem Solving,2,55,Problem Identification & Resolution,Problem Solving & Solution Design,0.527
+Complex Problem Solving,3,32,Explaining Complex Ideas to Diverse Audiences,Communication & Professional Soft Skills,0.4927
+Operations Analysis,1,23,Solution Design & Architecture,Problem Solving & Solution Design,0.4568
+Operations Analysis,2,73,Manufacturing Operations & Production,"Industrial, Construction & Engineering Operations",0.4444
+Operations Analysis,3,55,Problem Identification & Resolution,Problem Solving & Solution Design,0.4369
+Technology Design,1,23,Solution Design & Architecture,Problem Solving & Solution Design,0.4461
+Technology Design,2,105,"Design (Software, Visual & General)",Design & User Experience,0.4242
+Technology Design,3,104,Vehicle & Material Handling Equipment Operation,Physical Work & Vehicle Operation,0.4101
+Equipment Selection,1,104,Vehicle & Material Handling Equipment Operation,Physical Work & Vehicle Operation,0.5881
+Equipment Selection,2,58,Laboratory Operations & Equipment,Laboratory & Chemical Sciences,0.5717
+Equipment Selection,3,62,Basic Computer & Office Equipment Use,Software Development & Computer Skills,0.5082
+Installation,1,58,Laboratory Operations & Equipment,Laboratory & Chemical Sciences,0.4094
+Installation,2,90,Electronics & Instrumentation Hardware,"Industrial, Construction & Engineering Operations",0.3695
+Installation,3,97,Electrical Power Systems & Equipment,"Industrial, Construction & Engineering Operations",0.368
+Programming,1,112,Programming & Scripting Languages,Software Development & Computer Skills,0.5694
+Programming,2,98,Written Communication & Documentation,Communication & Professional Soft Skills,0.4476
+Programming,3,51,Graphic Design & Creative Software,Design & User Experience,0.4104
+Operations Monitoring,1,58,Laboratory Operations & Equipment,Laboratory & Chemical Sciences,0.4862
+Operations Monitoring,2,62,Basic Computer & Office Equipment Use,Software Development & Computer Skills,0.4385
+Operations Monitoring,3,73,Manufacturing Operations & Production,"Industrial, Construction & Engineering Operations",0.4248
+Operation and Control,1,58,Laboratory Operations & Equipment,Laboratory & Chemical Sciences,0.5557
+Operation and Control,2,73,Manufacturing Operations & Production,"Industrial, Construction & Engineering Operations",0.5243
+Operation and Control,3,104,Vehicle & Material Handling Equipment Operation,Physical Work & Vehicle Operation,0.5178
+Equipment Maintenance,1,104,Vehicle & Material Handling Equipment Operation,Physical Work & Vehicle Operation,0.5316
+Equipment Maintenance,2,58,Laboratory Operations & Equipment,Laboratory & Chemical Sciences,0.4688
+Equipment Maintenance,3,62,Basic Computer & Office Equipment Use,Software Development & Computer Skills,0.4048
+Troubleshooting,1,74,Problem Solving & Troubleshooting,Problem Solving & Solution Design,0.5522
+Troubleshooting,2,55,Problem Identification & Resolution,Problem Solving & Solution Design,0.5262
+Troubleshooting,3,110,Working in Variable Weather & Temperatures,Adaptability & Resilience,0.2982
+Repairing,1,55,Problem Identification & Resolution,Problem Solving & Solution Design,0.4119
+Repairing,2,104,Vehicle & Material Handling Equipment Operation,Physical Work & Vehicle Operation,0.4035
+Repairing,3,74,Problem Solving & Troubleshooting,Problem Solving & Solution Design,0.4017
+Quality Control Analysis,1,93,Performance Management & Metrics,Business Operations & Performance,0.4326
+Quality Control Analysis,2,0,Regulatory Compliance & Standards,"Legal, Finance & Regulatory Affairs",0.4257
+Quality Control Analysis,3,29,Business Process & Procedure Management,Management & Business Administration,0.4044
+Judgment and Decision Making,1,8,"Initiative, Judgment & Decision-Making",Cognitive & Self-Directed Soft Skills,0.5631
+Judgment and Decision Making,2,57,Data Analysis & Actionable Insights,"Data, Analytics & AI",0.3117
+Judgment and Decision Making,3,50,Prioritization & Deadline Management,Time & Priority Management,0.306
+Systems Analysis,1,74,Problem Solving & Troubleshooting,Problem Solving & Solution Design,0.4521
+Systems Analysis,2,57,Data Analysis & Actionable Insights,"Data, Analytics & AI",0.4479
+Systems Analysis,3,44,Statistical & Econometric Analysis,"Data, Analytics & AI",0.4212
+Systems Evaluation,1,93,Performance Management & Metrics,Business Operations & Performance,0.5235
+Systems Evaluation,2,66,Management Systems & IT Administration,Management & Business Administration,0.3624
+Systems Evaluation,3,20,Operations Management & Excellence,Business Operations & Performance,0.3553
+Time Management,1,26,Organizational & Time Management Skills,Communication & Professional Soft Skills,0.6284
+Time Management,2,50,Prioritization & Deadline Management,Time & Priority Management,0.5475
+Time Management,3,48,Fast-Paced & Independent Work,Time & Priority Management,0.477
+Management of Financial Resources,1,37,"Accounting, Finance & Budgeting","Legal, Finance & Regulatory Affairs",0.46
+Management of Financial Resources,2,93,Performance Management & Metrics,Business Operations & Performance,0.3629
+Management of Financial Resources,3,115,Product Portfolio & Pricing,"Retail, Food Service & Supply Operations",0.3501
+Management of Material Resources,1,104,Vehicle & Material Handling Equipment Operation,Physical Work & Vehicle Operation,0.5712
+Management of Material Resources,2,17,Facilities & Property Management,"Industrial, Construction & Engineering Operations",0.5305
+Management of Material Resources,3,58,Laboratory Operations & Equipment,Laboratory & Chemical Sciences,0.4473
+Management of Personnel Resources,1,82,People & Team Supervision,Management & Business Administration,0.5675
+Management of Personnel Resources,2,30,Human Resources & Talent Acquisition,Management & Business Administration,0.5312
+Management of Personnel Resources,3,40,Employee Training & Development,"Education, Teaching & Training",0.5223

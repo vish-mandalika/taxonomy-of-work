@@ -12,9 +12,11 @@ contact is also now Abhi's.
 |---|---|
 | `initiatives.csv` | 30 initiatives: `D01–D10` dev (for tuning weights), `T01–T20` test. Columns: id, split, job_family, title, description |
 | `author_key.csv` | The author's expected task leaf ids and skills. **Don't show it to labelers before they finish** |
-| `label_assignment.csv` | Who labels what: Abhisek and Vish each label all 30 (Sid's share moved on 2026-11-17, no laptop) |
+| `label_assignment.csv` | Who labels what: **Sid and Vish each label all 30, blind**. Abhisek wrote the initiatives and the draft key, so he does not label (decided 2026-11-20) |
 | `labeling/<name>.xlsx` | Blind labeling workbooks (Label / Tasks / Skills / Instructions sheets) |
-| `adjudicate.csv` | Written by the agreement step: agreed labels + disputed ones, with `final_*` columns to settle together |
+| `adjudicate.csv` | Written by the agreement step: labels both chose, and who chose each disputed one |
+| `adjudicate.xlsx` | **The meeting sheet:** one row per initiative, lowest agreement first, with its text, the tasks (with names) both chose, each labeler's extras and notes. Fill `final_tasks`, `final_skills`, `decision_notes`. Never overwritten once a final cell is filled |
+| `gold.csv` | The final labels (`make_gold`). Replaces the author key in every score once it exists |
 
 Tasks are the 46 leaf ids of the final taxonomy (`reports/sprint4_onet_final_leaves.csv`).
 Skills are the 35 O*NET Skills for now. Swap them for Section B's skill ids once confirmed
@@ -22,8 +24,16 @@ Skills are the 35 O*NET Skills for now. Swap them for Section B's skill ids once
 
 ```bash
 python -m src.initiatives.make_label_sheets   # validates ids/skills, writes workbooks (don't re-run after labeling starts)
-python -m src.initiatives.agreement           # after labeling: reports/sprint5_label_agreement.csv + adjudicate.csv
+python -m src.initiatives.agreement           # after labeling: reports/sprint5_label_agreement.csv + adjudicate.csv/.xlsx
+python -m src.initiatives.make_gold           # after the meeting: adjudicate.xlsx -> gold.csv (refuses if any row is unfinished)
+python -m src.initiatives.evaluate_mapping && python -m src.report.build_eval_xlsx   # re-score on the final labels
 ```
+
+**Labeler agreement (Sid vs Vish, 30 initiatives, 2026-11-20):** task F1 **0.53** (Jaccard 0.39),
+skill F1 **0.37**; dev 0.55 / 0.39, test 0.52 / 0.35. Sid picks more labels per initiative
+(3.3 tasks, 5.0 skills) than Vish (2.6, 3.5). T11 and T12 have no task in common. Random
+choice among 46 tasks would agree at about 0.07, so 0.53 is well above chance but leaves real
+room for judgment; it is also a ceiling to keep in mind when reading the pipeline's F1.
 
 ## 2. Initiative → tasks — `src/initiatives/map_tasks.py`
 ```bash
@@ -64,8 +74,16 @@ streamlit run demo/app.py
 - **Explore the taxonomy:** a sunburst of 5 areas › 12 groups › 46 tasks, sized by task statements and filterable
   by job family. The task card shows the description, postings, agencies, job-family mix, examples and the closest O*NET match.
 - **Find tasks:** free text, ranked against task centroids with the same MiniLM model.
-- **Initiatives:** pick one of the 30 or type your own. Until the pipeline outputs exist it
-  shows a whole-initiative embedding baseline.
+  Example statements are cited with their posting title and agency.
+- **Initiatives:** Quick-pick buttons for the demo initiatives (T17, T09, T20), or any of the 30, or
+  your own text (whole-initiative baseline). Shows the AI's activities → tasks, then **Skills** with
+  one bar per affinity signal and a **Why this skill?** panel (tasks, signal values, evidence
+  statement). Until `task_skill_map.csv` exists, skills come from
+  `demo/data/task_skill_map_sample.csv` (`python -m src.demo.sample_skill_map`, meaning similarity
+  only) under a "Sample data" banner; `evaluate_mapping` never reads the sample.
+  The expected answer and per-initiative score appear only where `author_key.csv` exists locally.
+- **How good is it?:** test F1 per method (chosen-on-dev method highlighted), P/R tiles, dev/test
+  table and Sprint 5 LLM token use. Marked provisional until `gold.csv` exists.
 
 **Week-2 hand-off contract.** Drop these files in `demo/data/` and the app uses them
 automatically:

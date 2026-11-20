@@ -622,3 +622,37 @@ contact is still open.
 - **The stronger model mostly raised precision** (0.64 → 0.77) with the same prompts. Claude
   writes more specific activities, which the matcher maps more cleanly.
 - **Per-example claims in demo scripts go stale.** Re-check them after any model change.
+
+## 2026-11-19/20 — #17 Sprint 5: demo extras, labeling, agreement, adjudication tooling (Abhi)
+
+**Tool:** Claude Code. No LLM API calls.
+
+**What was done:**
+- Demo (`demo/app.py`):
+  - **Skills view:** one bar per affinity signal, and a "Why this skill?" panel per skill (the
+    tasks it comes from, each signal value, the evidence).
+  - **"How good is it?" tab:** test F1 per method (the one chosen on dev highlighted), P/R tiles,
+    a dev/test table and LLM token use.
+  - **Quick-pick buttons** for T17/T09/T20, and the posting title + agency under each example
+    statement.
+  - Reads Vish's `task_skill_map.csv` (v0, branch `sprint5-affinity`): his `prior`/`cooc`
+    column names, or the signal percentiles parsed from his evidence text until he adds the
+    columns.
+- `src/demo/sample_skill_map.py`: a clearly labeled **sample** table (meaning similarity only;
+  co-occurrence and prior left empty, not faked) so the view could be built before Vish's table.
+  The app shows a "Sample data" banner; `evaluate_mapping` never reads it.
+- Labeling: **Sid and Vish** labeled all 30 initiatives, blind (Sid in Excel Online, no laptop
+  needed). Abhisek wrote the initiatives and saw the draft key, so he does not label.
+- `src/initiatives/agreement.py`: works for any number of labelers (pairwise scores plus
+  votes). Also writes the adjudication meeting sheet `data/initiatives/adjudicate.xlsx` (hardest
+  first, task names included), which is never overwritten once filled.
+- `src/initiatives/make_gold.py`: meeting sheet → `gold.csv`. It refuses while any row is
+  unfinished or has an unknown task or skill.
+- Agreement: task F1 0.53, skill F1 0.37 (Sid vs Vish).
+
+**Lessons:**
+- **Human agreement (0.53) is well below the pipeline's F1 against the draft key (0.78).**
+  The draft key was easier to match than independent human labels; expect the pipeline score to
+  fall when it is re-scored on `gold.csv`, and compare it with the 0.53 ceiling.
+- **The labeling only counts if it is independent.** We considered having one person or the AI
+  fill a second sheet and rejected it: it would make the agreement number meaningless.

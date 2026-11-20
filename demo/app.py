@@ -5,13 +5,17 @@
 Tabs:
   1. Explore the taxonomy  - sunburst of the 46 task leaves (L3 > L2 > leaf), filter by job family
   2. Find tasks            - type any work description, get the closest task leaves
-  3. Initiatives           - an initiative -> its tasks (and skills once the mapping table exists)
+  3. Initiatives           - an initiative -> its activities, tasks and skills ("Why this skill?")
+  4. How good is it?       - test scores per method (reports/sprint5_eval_summary.csv), LLM use
 
 Data: demo/data/taxonomy.json (python -m src.demo.export_taxonomy) and data/initiatives/.
 Week 2 inputs, shown automatically once the files exist:
   demo/data/initiative_tasks.csv   initiative_id, task_id, score           (python -m src.initiatives.map_tasks)
   demo/data/initiative_activities.csv  the LLM's activities and their matched tasks
-  demo/data/task_skill_map.csv     task_id, skill, score, evidence         (Vish: affinity table)
+  demo/data/task_skill_map.csv     task_id, skill, score, evidence, semantic, cooccurrence,
+                                   onet_prior                              (Vish: affinity table)
+  Until it exists the skills view uses demo/data/task_skill_map_sample.csv, shown as sample data
+  (python -m src.demo.sample_skill_map: meaning similarity only).
 """
 import json
 from pathlib import Path
@@ -28,6 +32,18 @@ INIT_DIR = ROOT / "data/initiatives"
 INITIATIVE_TASKS = DATA / "initiative_tasks.csv"
 INITIATIVE_ACTIVITIES = DATA / "initiative_activities.csv"
 TASK_SKILL_MAP = DATA / "task_skill_map.csv"
+TASK_SKILL_SAMPLE = DATA / "task_skill_map_sample.csv"   # python -m src.demo.sample_skill_map
+EVAL_SUMMARY = ROOT / "reports/sprint5_eval_summary.csv"
+EVAL_BY_INIT = ROOT / "reports/sprint5_eval_by_initiative.csv"
+TOKEN_LOG = ROOT / "reports/token_log.csv"
+SIGNALS = {"semantic": "Meaning similarity", "cooccurrence": "Co-occurrence in postings",
+           "onet_prior": "O*NET prior"}
+# The affinity table's evidence text gives each signal's percentile, e.g.
+# "semantic 0.25 (centred +0.03, pct 0.67); prior +0.52 IM via ... (pct 0.88); cooc n/a"
+EVIDENCE_PCT = {"semantic": r"semantic [^;]*?pct ([0-9.]+)\)",
+                "onet_prior": r"prior [^;]*\(pct ([0-9.]+)\)",
+                "cooccurrence": r"cooc [^;]*?pct ([0-9.]+)\)"}
+DEMO_PICKS = {"T17": "Main example", "T09": "Biggest gain", "T20": "Honest limit"}
 
 # One hue per L3 area, fixed order (validated categorical palette, light surface).
 L3_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]
@@ -73,6 +89,30 @@ def rank_tasks(text, model_name, centroids):
 
 def optional_csv(path):
     return pd.read_csv(path, dtype={"task_id": str, "initiative_id": str}) if path.exists() else None
+
+
+@st.cache_data
+def load_sources():
+    """Statement text -> 'posting title, agency', to cite where each example comes from."""
+    s = pd.read_csv(DATA / "statements.csv.gz", usecols=["text", "posting_title", "agency"])
+    s = s.drop_duplicates("text")
+    return dict(zip(s.text, s.posting_title + ", " + s.agency))
+
+
+@st.cache_data
+def load_skill_map():
+    """The real affinity table if Vish's file exists, else the sample one. Returns (df, is_sample)."""
+    for path, sample in ((TASK_SKILL_MAP, False), (TASK_SKILL_SAMPLE, True)):
+        if path.exists():
+            m = pd.read_csv(path, dtype={"task_id": str})
+            m["task_id"] = m.task_id.str.zfill(3)
+            m = m.rename(columns={"prior": "onet_prior", "cooc": "cooccurrence"})  # Vish's names
+            ev = m.get("evidence", pd.Series("", index=m.index)).fillna("").astype(str)
+            for col, pattern in EVIDENCE_PCT.items():
+                if col not in m:   # fall back to the percentile written in the evidence text
+                    m[col] = pd.to_numeric(ev.str.extract(pattern)[0], errors="coerce")
+            return m, sample
+    return None, False
 
 
 d, L3, L2, leaves, centroids, COLORS = load_taxonomy()
@@ -154,8 +194,11 @@ def leaf_card(leaf):
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
     st.markdown("**Example statements from postings**")
+    sources = load_sources()
     for ex in leaf["examples"][:5]:
-        st.markdown(f"- {ex}")
+        src = sources.get(ex)
+        st.markdown(f"- {ex}" + (f"  \n  <span style='opacity:.65'>— {src}</span>" if src else ""),
+                    unsafe_allow_html=True)
 
     o = leaf["onet"]
     with st.expander("How it compares with O*NET"):
@@ -175,6 +218,85 @@ SIM_COL = st.column_config.ProgressColumn("Similarity", min_value=0.0, max_value
                                           format="%.2f")
 
 
+def skills_view(task_ids, top=8):
+    """Skills for a set of tasks: summed affinity, the three signals, and the evidence behind each."""
+    st.markdown("**Skills**")
+    m, sample = load_skill_map()
+    if m is None:
+        st.caption("Skills appear here once the task–skill mapping table "
+                   "(demo/data/task_skill_map.csv) is in place.")
+        return
+    if sample:
+        st.warning("**Sample data.** These skills come from a placeholder table (meaning "
+                   "similarity only). The real affinity scores from the mapping table "
+                   "(co-occurrence and O*NET prior included) replace it automatically.",
+                   icon=":material/science:")
+    hit = m[m.task_id.isin(task_ids)]
+    if hit.empty:
+        st.caption("No skills mapped to these tasks.")
+        return
+    agg = (hit.groupby("skill")
+           .agg(score=("score", "sum"), tasks=("task_id", "nunique"),
+                **{c: (c, "mean") for c in SIGNALS})
+           .sort_values("score", ascending=False).head(top))
+    shown = [c for c in SIGNALS if agg[c].notna().any()]
+    table = agg.reset_index()[["skill", "score", "tasks"] + shown].rename(
+        columns={"skill": "Skill", "score": "Affinity", "tasks": "From tasks", **SIGNALS})
+    cfg = {"Affinity": st.column_config.NumberColumn(format="%.2f",
+                                                     help="Summed over this initiative's tasks"),
+           **{SIGNALS[c]: st.column_config.ProgressColumn(SIGNALS[c], min_value=0.0,
+                                                          max_value=1.0, format="%.2f")
+              for c in shown}}
+    st.dataframe(table, hide_index=True, width="stretch", column_config=cfg)
+    missing = [SIGNALS[c] for c in SIGNALS if c not in shown]
+    if missing:
+        st.caption("Not in this table yet: " + ", ".join(missing) + ".")
+
+    info = leaves.set_index("id")
+    st.markdown("**Why this skill?**")
+    for skill in agg.index:
+        with st.expander(skill):
+            for r in hit[hit.skill == skill].sort_values("score", ascending=False).itertuples():
+                sig = " · ".join(f"{SIGNALS[c][0].lower() + SIGNALS[c][1:]} {getattr(r, c):.2f}"
+                                 for c in SIGNALS if pd.notna(getattr(r, c)))
+                st.markdown(f"**{r.task_id} {info.loc[r.task_id, 'name']}**"
+                            + (f" <span style='opacity:.65'>({sig})</span>" if sig else ""),
+                            unsafe_allow_html=True)
+                if isinstance(r.evidence, str) and r.evidence:
+                    st.markdown(f"> {r.evidence}")
+
+
+def load_scores():
+    if not EVAL_SUMMARY.exists():
+        return None
+    s = pd.read_csv(EVAL_SUMMARY)
+    return s[s.level == "tasks"]
+
+
+def score_chart(test):
+    """Test F1 per method; the method chosen on dev is highlighted, the rest muted."""
+    t = test.sort_values("micro_f1")
+    chosen = t.method.str.contains("chosen on dev")
+    names = t.method.str.replace(" (chosen on dev)", "", regex=False) \
+        .str.replace("decompose + ", "Split into activities, ", regex=False) \
+        .str.replace("llm_pick", "AI picks the task", regex=False) \
+        .str.replace("centroid", "nearest task centre", regex=False) \
+        .str.replace("statements", "nearest statements", regex=False) \
+        .str.replace(r"baseline \(top-(\d)\)", r"Whole text, top \1 (baseline)", regex=True)
+    fig = go.Figure(go.Bar(
+        x=t.micro_f1, y=names, orientation="h", width=0.55,
+        marker=dict(color=np.where(chosen, L3_COLORS[0], "#a3a39e"), cornerradius=4),
+        text=[f"{v:.2f}" for v in t.micro_f1], textposition="outside", cliponaxis=False,
+        customdata=np.c_[t.micro_precision, t.micro_recall],
+        hovertemplate="<b>%{y}</b><br>F1 %{x:.2f} · precision %{customdata[0]:.2f}"
+                      " · recall %{customdata[1]:.2f}<extra></extra>"))
+    fig.update_layout(height=60 + 52 * len(t), margin=dict(t=8, l=8, r=40, b=8),
+                      xaxis=dict(range=[0, 1], title="F1 on the 20 test initiatives",
+                                 gridcolor="rgba(128,128,128,.2)"),
+                      yaxis_title=None, showlegend=False)
+    return fig
+
+
 # ---------- page ----------
 
 st.title("Taxonomy of Work")
@@ -182,7 +304,8 @@ st.caption(f"A task taxonomy learned from federal (USAJobs) job postings: "
            f"{d['totals']['statements']:,} task statements from {d['totals']['postings']:,} "
            f"postings, grouped into {len(leaves)} tasks, {len(L2)} groups and {len(L3)} areas.")
 
-tab_explore, tab_search, tab_init = st.tabs(["Explore the taxonomy", "Find tasks", "Initiatives"])
+tab_explore, tab_search, tab_init, tab_score = st.tabs(
+    ["Explore the taxonomy", "Find tasks", "Initiatives", "How good is it?"])
 
 with tab_explore:
     family = st.selectbox("Job family", ["All job families"] + d["job_families"])
@@ -218,7 +341,15 @@ with tab_init:
     st.markdown("An **initiative** is a business goal. The system breaks it into the tasks "
                 "it needs and the skills those tasks require.")
     labels = (inits.initiative_id + "  " + inits.title).tolist()
-    choice = st.selectbox("Initiative", labels, index=None, placeholder="Choose an initiative…")
+    by_id = dict(zip(inits.initiative_id, labels))
+    picks = [i for i in DEMO_PICKS if i in by_id]
+    if picks:
+        st.caption("Quick picks")
+        for col, i in zip(st.columns(len(picks)), picks):
+            if col.button(f"{i} · {DEMO_PICKS[i]}", help=by_id[i], width="stretch"):
+                st.session_state["initiative"] = by_id[i]
+    choice = st.selectbox("Initiative", labels, index=None, placeholder="Choose an initiative…",
+                          key="initiative")
     custom = st.text_area("…or write your own", placeholder="Describe a business goal")
     if choice:
         row = inits.iloc[labels.index(choice)]
@@ -231,7 +362,6 @@ with tab_init:
 
     if text:
         pipeline = optional_csv(INITIATIVE_TASKS)
-        task_skill = optional_csv(TASK_SKILL_MAP)
         if pipeline is not None and iid in set(pipeline.initiative_id):
             got = pipeline[pipeline.initiative_id == iid].sort_values("score", ascending=False)
             info = leaves.set_index("id")
@@ -266,21 +396,68 @@ with tab_init:
                          column_config={"Similarity": SIM_COL})
             task_ids = list(table.Task)
 
-        st.markdown("**Skills**")
-        if task_skill is None:
-            st.caption("Skills appear here once the task–skill mapping table "
-                       "(demo/data/task_skill_map.csv) is in place.")
-        else:
-            sk = (task_skill[task_skill.task_id.isin(task_ids)]
-                  .groupby("skill").score.sum().sort_values(ascending=False).head(8))
-            st.dataframe(sk.rename("Affinity").reset_index(), hide_index=True, width="stretch")
+        skills_view(task_ids)
 
+        # Scores and the expected answer reveal the author key: only shown where it exists
+        # locally (it isn't committed until labeling is done), so labelers never see them.
         if iid and author_key is not None:
             k = author_key.set_index("initiative_id").loc[iid]
-            with st.expander("Expected answer (gold set draft)"):
+            with st.expander("Expected answer (gold set draft) and score"):
                 exp = k.expected_tasks.split(";")
                 st.markdown("**Tasks:** " + ", ".join(
                     f"{t} {leaves.set_index('id').loc[t, 'name']}" for t in exp))
                 st.markdown("**Skills:** " + k.expected_skills.replace(";", ", "))
                 if k.author_note:
                     st.caption(k.author_note)
+                if EVAL_BY_INIT.exists():
+                    b = pd.read_csv(EVAL_BY_INIT)
+                    b = b[(b.initiative_id == iid) & (b.level == "tasks")]
+                    pipe = b[b.method.str.contains("chosen on dev")]
+                    base = b[b.method.str.startswith("baseline")]
+                    if len(pipe) and len(base):
+                        p, q = pipe.iloc[0], base.iloc[0]
+                        x, y, z = st.columns(3)
+                        x.metric("F1 (pipeline)", f"{p.f1:.2f}",
+                                 f"{p.f1 - q.f1:+.2f} vs baseline")
+                        y.metric("Precision", f"{p.precision:.2f}")
+                        z.metric("Recall", f"{p.recall:.2f}")
+
+with tab_score:
+    scores = load_scores()
+    if scores is None:
+        st.caption("Run python -m src.initiatives.evaluate_mapping to fill this tab.")
+    else:
+        gold = scores.gold.iloc[0]
+        if "provisional" in gold:
+            st.warning("**Provisional scores.** The gold labels are still the author's draft; "
+                       "they become final once both labelers' answers are adjudicated.",
+                       icon=":material/pending:")
+        test = scores[scores.split == "test"]
+        best = test[test.method.str.contains("chosen on dev")].iloc[0]
+        base = test[test.method.str.startswith("baseline")].iloc[0]
+        a, b, c = st.columns(3)
+        a.metric("Test F1 (our pipeline)", f"{best.micro_f1:.2f}",
+                 f"{best.micro_f1 - base.micro_f1:+.2f} vs baseline")
+        b.metric("Precision", f"{best.micro_precision:.2f}")
+        c.metric("Recall", f"{best.micro_recall:.2f}")
+        st.markdown("**Initiative → tasks, 20 held-out test initiatives**")
+        st.plotly_chart(score_chart(test), width="stretch", config={"displayModeBar": False})
+        st.caption("Every method was tuned on the 10 dev initiatives only; the highlighted one "
+                   "was chosen on dev before the test set was scored.")
+        with st.expander("Table view: dev and test"):
+            st.dataframe(scores[["method", "split", "initiatives", "micro_precision",
+                                 "micro_recall", "micro_f1", "macro_f1"]]
+                         .sort_values(["split", "micro_f1"], ascending=[False, False]),
+                         hide_index=True, width="stretch")
+        if TOKEN_LOG.exists():
+            tl = pd.read_csv(TOKEN_LOG)
+            tl = tl[tl.sprint == "sprint5"]
+            if len(tl):
+                st.markdown("**LLM use (Sprint 5, every call cached on disk)**")
+                st.dataframe(tl.groupby("model").agg(
+                    Calls=("model", "size"), **{"Input tokens": ("input_tokens", "sum"),
+                                                "Output tokens": ("output_tokens", "sum")})
+                    .reset_index().rename(columns={"model": "Model"}),
+                    hide_index=True, width="stretch",
+                    column_config={c: st.column_config.NumberColumn(format="localized")
+                                   for c in ("Input tokens", "Output tokens")})

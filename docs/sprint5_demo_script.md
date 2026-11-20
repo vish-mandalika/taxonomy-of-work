@@ -13,7 +13,7 @@ The numbers below are from the **provisional** gold set (author key). Update the
 - [ ] `cd taxonomy-of-work && source .venv/bin/activate`
 - [ ] `HF_HUB_OFFLINE=1 streamlit run demo/app.py`. Offline mode stops the embedding model from calling the internet.
 - [ ] Warm it up: on **Find tasks**, type anything once, so the model is loaded before the audience watches.
-- [ ] Open the three initiatives below once each (T17, T09, T20).
+- [ ] Click the three **Quick picks** once each (T17, T09, T20).
 - [ ] Browser zoom 125%, light theme, close other tabs.
 - [ ] Backup: screenshots of each step in `docs/demo_screens/`, in case the laptop fails.
 
@@ -45,7 +45,7 @@ also needs no API.
 ## Part 3 — Initiative → tasks (3 min) · tab **Initiatives**
 
 **T17 · Investigate benefits fraud** (the main example)
-1. Select it. Read the initiative out loud (blue box).
+1. Click **T17 · Main example** under Quick picks. Read the initiative out loud (blue box).
 2. Point at the **activities table**:
    > "The AI (Claude) first breaks the goal into 8 concrete activities, written like job-posting duties.
    > Then each activity is matched to our taxonomy, with its path: area › group › task."
@@ -63,16 +63,20 @@ also needs no API.
   > forces matches, mostly to HR position classification. Next sprint: a 'no good match'
   > option, so it says *not in our taxonomy* instead of guessing."
 
-## Part 4 — Tasks → skills (1.5 min) · *once Vish's mapping table is in*
+## Part 4 — Tasks → skills (1.5 min) · same page, scroll to **Skills** · Vish presents
 
-> Placeholder until `demo/data/task_skill_map.csv` exists. Then the **Skills** table appears
-> under each initiative.
+Until Vish's `demo/data/task_skill_map.csv` lands, this section shows a **sample** table
+(yellow "Sample data" banner; meaning similarity only, from `python -m src.demo.sample_skill_map`).
+His table replaces it automatically, and the co-occurrence and O*NET prior bars appear.
+**Don't present the sample numbers as results.**
 
 - Show T17's top skills. Explain the three signals for one skill:
   **meaning similarity**, **co-occurrence** in the same postings, and the **O*NET prior**.
+- Open one skill under **Why this skill?**: the tasks it comes from, each signal's value,
+  and a real posting statement (with posting title and agency) as evidence.
 - > "Every skill comes with its evidence. You can see *why* it was suggested."
 
-## Part 5 — How good is it? (1 min) · `reports/evaluation.xlsx` or the notebook chart
+## Part 5 — How good is it? (1 min) · tab **How good is it?** (backup: `reports/evaluation.xlsx`)
 
 - **Gold set:** 30 initiatives written for our federal job families. 10 were used for tuning, 20 held out for testing,
   and each one is labeled by two people.

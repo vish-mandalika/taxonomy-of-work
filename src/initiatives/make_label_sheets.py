@@ -8,7 +8,6 @@ initiative gets two independent labels for agreement. Labelers see the initiativ
 Writes data/initiatives/label_assignment.csv and data/initiatives/labeling/<name>.xlsx.
 Re-running overwrites the workbooks, so don't re-run after people start filling them in.
 """
-import itertools
 import sys
 
 import pandas as pd
@@ -17,16 +16,10 @@ from openpyxl.utils import get_column_letter
 
 from src.initiatives import common as c
 
-PAIRS = list(itertools.combinations(c.LABELERS, 2))   # (A,V) (A,S) (V,S)
-
-
 def assign(ids):
-    """Round-robin over the three pairs so dev and test are spread across all of them."""
-    rows = []
-    for i, iid in enumerate(ids):
-        for name in PAIRS[i % len(PAIRS)]:
-            rows.append({"initiative_id": iid, "labeler": name})
-    return pd.DataFrame(rows)
+    """Every labeler labels every initiative (since 2026-11-17; was 20 each in round-robin pairs)."""
+    return pd.DataFrame([{"initiative_id": iid, "labeler": name}
+                         for iid in ids for name in c.LABELERS])
 
 
 def task_sheet(leaves, topics):

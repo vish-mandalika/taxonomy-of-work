@@ -1,0 +1,80 @@
+﻿row_id,correct,note,reason
+r001,y,correct,Asks to analyze problems and recognize solutions.
+r002,n,mentions topic but doesn't ask for the skill,Safety program compliance; no testing or inspecting of quality.
+r003,n,mentions topic but doesn't ask for the skill,Accounting policy and reporting standards; not deciding how money is spent.
+r004,n,instruction text,Lead-in heading with no content.
+r005,n,other,Acquisition planning; nothing about training or learning methods.
+r006,n,mentions topic but doesn't ask for the skill,Mentions a design office; asks for safety point of contact role.
+r007,n,other,Physical requirements (vision/hearing/dexterity); nothing about choosing tools.
+r008,y,correct,Explicitly asks for negotiating contracts and resolving performance issues.
+r009,n,mentions topic but doesn't ask for the skill,Financial statement analysis; not deciding or accounting for spending.
+r010,y,correct,Asks for requirements analysis skill.
+r011,n,instruction text,Application instruction about documenting experience length.
+r012,y,correct,Asks for completing installations on high voltage systems.
+r013,n,instruction text,Eligibility instruction about OPM qualification requirements.
+r014,n,other,Overseeing engineering programs and resources; no tools or equipment.
+r015,n,other,Cost or price analysis; not designing from requirements.
+r016,y,correct,Therapists select appropriate equipment for patients.
+r017,n,other,Representing the organization on compliance; no systems analysis.
+r018,n,instruction text,Lead-in heading with no content.
+r019,n,skill too generic,Investigative information analysis; generic problem-solving match.
+r020,n,instruction text,Section heading for KSAs.
+r021,y,correct,Asks for communicating orally to explain legal issues.
+r022,n,mentions topic but doesn't ask for the skill,Job element heading; no installation asked.
+r023,n,other,Knowledge of clinical guidelines; not training or learning methods.
+r024,n,other,Language eligibility condition; not reading work documents.
+r025,n,mentions topic but doesn't ask for the skill,Occupational series name only.
+r026,n,instruction text,Eligibility rules for reassignment and promotion.
+r027,y,correct,Referrals to other services for patients' needs: helping people.
+r028,n,other,Personal traits; nothing about directing or developing staff.
+r029,y,correct,Repairing street lighting fixtures.
+r030,y,correct,Asks for supervising work crews and assigning tasks.
+r031,y,correct,Budget execution and resolving financial issues.
+r032,n,other,Work schedule condition.
+r033,n,mentions topic but doesn't ask for the skill,Degree requirement; not teaching others.
+r034,n,instruction text,Describes the evaluation method.
+r035,y,correct,Validating internal control processes evaluates process quality.
+r036,y,correct,"Asks to manage resources, evaluate employees and assign work."
+r037,n,mentions topic but doesn't ask for the skill,Knowledge of material properties; not obtaining or allocating materials.
+r038,n,skill too generic,Legal research and recommendations; no explicit weighing of costs and benefits.
+r039,n,mentions topic but doesn't ask for the skill,Ensuring compliance with standards; not testing or inspecting.
+r040,n,mentions topic but doesn't ask for the skill,Policy analysis of law changes; not how a system works.
+r041,y,correct,Monitor workload and review employees' work for accuracy.
+r042,n,other,Law degree and bar membership requirement.
+r043,n,instruction text,Reasonable accommodation process statement.
+r044,n,instruction text,Points to the online assessment dimensions.
+r045,n,instruction text,Volunteer experience boilerplate.
+r046,n,instruction text,Lead-in heading with no content.
+r047,n,instruction text,Volunteer experience boilerplate.
+r048,n,mentions topic but doesn't ask for the skill,Physical demands of supervising installs; no gauges or indicators.
+r049,n,other,Work environment statement.
+r050,y,correct,Leading systems engineering and threat analysis work.
+r051,n,other,Contracting certification; nothing about tools.
+r052,n,instruction text,Specialized experience eligibility statement with no content.
+r053,n,mentions topic but doesn't ask for the skill,Knowledge of program goals and processes; no systems analysis.
+r054,n,skill too generic,Generic legal or policy analysis.
+r055,n,mentions topic but doesn't ask for the skill,Oversight of a systems lifecycle; not designing from requirements.
+r056,n,mentions topic but doesn't ask for the skill,Job element heading; no installation asked.
+r057,n,instruction text,Describes the job element rating method.
+r058,n,mentions topic but doesn't ask for the skill,Occupational series name only.
+r059,n,mentions topic but doesn't ask for the skill,Accident investigation and safety checks; closer to evaluation than analysis.
+r060,n,other,"Describes instructing students, not managing personnel."
+r061,y,correct,Asks for supervising accounting and financial staff.
+r062,n,mentions topic but doesn't ask for the skill,Using and maintaining hand tools; not choosing them.
+r063,y,correct,Reviewing contractor performance evaluates service quality.
+r064,n,instruction text,Describes the screen-out questionnaire.
+r065,n,instruction text,Generic specialized experience statement with no content.
+r066,n,instruction text,Rule for crediting part-time work.
+r067,n,instruction text,Where experience may have been gained.
+r068,n,mentions topic but doesn't ask for the skill,Interviewing staff for information; not directing people.
+r069,n,instruction text,Eligibility rule for applying to lower grades.
+r070,n,other,Years of legal experience requirement.
+r071,y,correct,Applying engineering analysis to complex defense systems.
+r072,y,correct,Leadership including resource management for a branch.
+r073,n,instruction text,Resume instruction heading.
+r074,n,other,Education requirement for engineering.
+r075,n,mentions topic but doesn't ask for the skill,Using and maintaining hand tools; not choosing them.
+r076,n,instruction text,Questionnaire answer option.
+r077,n,other,Supervision level phrase; no teaching.
+r078,n,instruction text,Section heading for KSAs.
+r079,n,instruction text,Pre-employment examination notice.

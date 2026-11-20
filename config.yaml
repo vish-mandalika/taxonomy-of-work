@@ -171,6 +171,42 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
   weights_label: untuned-v0 # first part of task_skill_map.weights_version
   semantic_center: per_skill  # per_skill: semantic minus the skill's mean over the 46 leaves before combining | none
   normalize: global         # global: percentile rank of each signal over all its non-NULL rows (all leaves) | per_leaf: min-max within each leaf (ablation)
+  cooc:                     # python -m src.mapping.posting_skills: posting-group -> skill tags from qualifications
+                            # FROZEN 2026-11-20 for the hand check of reports/sprint5_posting_skills_sample.csv: no filter changes until it is done
+    boilerplate_min_postings: 10   # normalised sentence in >= this many posting groups -> dropped as boilerplate
+    min_words: 3            # fragments under this many words are dropped before the boilerplate count
+    instruction_patterns:   # regex, case-insensitive, on normalised sentences after the boilerplate step
+      - ':\s*$'             # lead-ins / headings ending in a colon
+      - '\byou must\b'
+      - '\byour resume\b'
+      - '\bquestions about\b'
+      - '\bwill be evaluated\b'
+      - '\bapplicants\b'
+      - '\bclick\b'
+      - '\bsubmit(ted|ting)?\b'   # not "submittals"
+      - '\bbe clear and specific\b'
+    instruction_keep_patterns: ['specialized experience']   # matching sentences are kept even if an instruction pattern matches
+    max_skills_per_sentence: 1   # a sentence counts only for its top-k skills (null = all skills)
+    taus: [0.35, 0.40, 0.45, 0.50]  # reported; tag = max sentence cosine to the skill text >= tau (none chosen yet)
+    sample_tau: 0.40
+    sample_n: 20            # posting groups in the hand-check sample
+    sample_max_tagged: 3    # tagged skills kept per sampled group (random, seed)
+    sample_untagged: 2      # plus the highest-cosine untagged skills
+    seed: 42
+    check_report: reports/sprint5_posting_skills_check.md
+    sample_report: reports/sprint5_posting_skills_sample.csv
+  judge:                    # python -m src.mapping.posting_skills_judge: blind judging of the posting_skills sample
+    shuffle_seed: 42        # judging copy row order; row ids assigned after the shuffle
+    human_n: 20             # rows for the human check, half tagged / half untagged
+    human_seed: 7
+    cosine_edges: [0.30, 0.35, 0.40, 0.45, 0.50]   # bands for precision / near-miss by cosine
+    judging_copy: reports/sprint5_posting_skills_judging.csv        # row_id, skill, definition, best_sentence
+    judging_key: reports/sprint5_posting_skills_judging_key.csv     # row_id -> posting_id, skill (not shown to the judge)
+    judged: reports/sprint5_posting_skills_judged.csv               # row_id, correct, note, reason (the judge's answers)
+    human_ids: reports/sprint5_posting_skills_human20_ids.csv
+    human_labels: reports/sprint5_posting_skills_human20_labels.csv # row_id, human, claude, note, reason
+    merged: reports/sprint5_posting_skills_judged_merged.csv
+    summary: reports/sprint5_posting_skills_judged_summary.md
   affinity:                 # python -m src.mapping.affinity: task-skill affinity table
     map_csv: demo/data/task_skill_map.csv           # hand-off file read by demo/app.py and src.initiatives.evaluate_mapping
     check_report: reports/sprint5_affinity_check.md

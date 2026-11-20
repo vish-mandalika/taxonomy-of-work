@@ -251,6 +251,118 @@ Same columns as `persistent_membership`. Each statement appears at most once per
 every `topic_id` is a level-1 node. Current run: 1,561 core + 356 fallback + 117 provisional
 = 2,034 statements.
 
+## Sprint 5 mapping tables (`src/mapping/`)
+
+Conventions for every table in this group:
+- Leaves are identified by **`leaf`**, the 3-digit leaf ID as a string (`'004'`), the same
+  as `reports/sprint4_onet_final_leaves.csv` and `demo/data/taxonomy.json`. They are not
+  identified by the full `topic_id`.
+- Every row carries **`hierarchy_id`**, the `topic_nodes` hierarchy its leaves belong to (one
+  constant value). Readers should assert it matches the current `topic_nodes` hierarchy.
+
+### statement_onet_match
+
+The nearest O*NET task statement (top 1, cosine) for every statement in
+`hierarchy_leaf_membership` (`python -m src.mapping.onet_match`). Each write replaces the
+whole table.
+
+| Column | Meaning |
+|---|---|
+| `statement_id` | PK, FK → `statements.statement_id` |
+| `leaf` | The statement's leaf in `hierarchy_leaf_membership` (`'004'`) |
+| `hierarchy_id` | Constant: the current `topic_nodes` hierarchy |
+| `onet_task_id` | BIGINT, FK → `onet_tasks.task_id` |
+| `onet_soc_code` | The matched task's occupation, FK → `onet_occupations.onet_soc_code` |
+| `cosine` | Cosine between the statement and the task embeddings, both unit length |
+| `model` | Embedding model (`topics.model`, MiniLM) |
+| `created_at` | UTC write time |
+
+The method is the same as `src/topics/onet_eval_final.py`:
+- the same model, with O*NET tasks embedded in batches of 128 and normalized;
+- the same task set. DB `onet_tasks` is checked against the eval's Excel set, and they are
+  currently identical: 18,838 tasks.
+
+Task embeddings are cached in `data/cache/mapping/`, keyed by the model and the task texts.
+A write is refused unless the share of **all** embedded statements with cosine ≥ 0.5
+reproduces the eval's `recognised_share` (0.9621) to 4 decimals. The cosine cut-off is
+`mapping.min_sim`. Check report: `reports/sprint5_onet_match_check.md`.
+
+### task_skill_signals
+
+The raw signals for the task–skill affinity (`python -m src.mapping.signals`): one row per
+(leaf, O*NET skill), so 46 × 35 = 1,610 rows. PK `(leaf, element_id)`. Each write replaces
+the whole table. The skills are the 35 `ONET_SKILLS` (`src/initiatives/common.py`).
+
+| Column | Meaning |
+|---|---|
+| `leaf`, `hierarchy_id` | As above |
+| `skill`, `element_id` | O*NET skill name, exactly as in `ONET_SKILLS`, and its element ID (`2.A.2.a`) |
+| `semantic` | Cosine between the leaf centroid and the skill text. The centroid is the unit-length mean of all the leaf's `hierarchy_leaf_membership` statements, including core, fallback and provisional. The skill text is "Name: definition" from `Content Model Reference.xlsx`. Same MiniLM model |
+| `prior` | O*NET importance of the skill in the occupations the leaf's statements match (`statement_onet_match`). It is the mean of centred IM, weighted by each occupation's match weight. NULL when `prior_weight_rated` < `mapping.prior_min_weight` |
+| `prior_weight_rated` | The gate: the sum of match weights w = max(0, cosine − `mapping.min_sim`) over the leaf's statements matched to occupations **rated** on the skill |
+| `prior_weight_total` | The same sum over **all** the leaf's statements, including occupations without ratings |
+| `cooc` | Co-occurrence signal. **NULL for Sprint 5**: dropped by the pre-registered stop rule, because posting-skill tags were judged only 39% / 24% precise against the ≥ 60% required (`reports/sprint5_cooc_decision.md`) |
+| `prior_evidence` | The top 2 rated occupations by match weight, with their share of the leaf's total weight. For a NULL prior, it gives the reason |
+| `created_at` | UTC write time |
+
+**Prior details:**
+- IM ratings come from `onet_skills` with `scale_id = 'IM'`, excluding `recommend_suppress = 'Y'`
+  and `not_relevant = 'Y'`. That filter currently removes 0 rows.
+- Each skill is centred on its mean IM across the 910 rated occupations, so 0 means average
+  importance and positive means more important than usual.
+- Every rated occupation has all 35 IM ratings, so `prior_weight_rated` is the same for all 35
+  skills of a leaf.
+
+**Current run:**
+- Leaf 000 has a NULL prior: its rated weight is 0.29.
+- The cut-off of 0.5 sits in the gap between 000 (0.29) and 015 (0.74), the two lowest leaves.
+
+Check report: `reports/sprint5_signals_check.md`.
+
+### task_skill_map
+
+The task–skill affinity table (`python -m src.mapping.affinity`): one row per (task, O*NET
+skill), so 46 × 35 = 1,610 rows. PK `(task_id, skill)`. Each write replaces the whole table.
+
+It is also written as the hand-off file **`demo/data/task_skill_map.csv`**, which
+`demo/app.py`, `src/initiatives/evaluate_mapping.py` and `src/report/build_eval_xlsx.py` read.
+The CSV has exactly the columns `task_id, skill, score, evidence`, UTF-8 encoded. The DB table
+adds `hierarchy_id`, `weights_version` and `created_at`.
+
+| Column | Meaning |
+|---|---|
+| `task_id` | **The same 3-digit leaf ID as `leaf`** in `statement_onet_match` and `task_skill_signals` (`'004'`). It is named `task_id` here to match the CSV that the Sprint 5 consumers read |
+| `skill` | O*NET skill name, exactly as in `ONET_SKILLS` |
+| `score` | Affinity in [0, 1], rounded to 4 decimals (see below) |
+| `evidence` | Text: raw and centred semantic with its percentile (`pct`, under `normalize: global`) or per-leaf `norm`; the prior in centred-IM units, with the leaf's top 2 rated occupations by match weight (title, SOC, contributing statements); cooc; and any weight renormalisation |
+| `hierarchy_id` | DB only: the current `topic_nodes` hierarchy |
+| `weights_version` | DB only: `<mapping.weights_label>\|semantic=…,prior=…,cooc=…\|center=…\|normalize=…`, currently `tuned-v1\|semantic=0.5,prior=0.5,cooc=0\|center=per_skill\|normalize=global` (it replaces `untuned-v0`, which had the same weights; see below) |
+| `created_at` | DB only: UTC write time |
+
+**How the score is built:**
+1. Semantic is centred per skill (minus that skill's mean over the 46 leaves;
+   `mapping.semantic_center`).
+2. Each signal is normalised to [0, 1] (`mapping.normalize`):
+   - **`global`** (written): the percentile rank of the signal across all its non-NULL rows,
+     over all 46 leaves × 35 skills (ties averaged);
+   - `per_leaf` (ablation only): min-max within each leaf across its 35 skills.
+3. score = Σ weight × normalised signal over the signals that are present, with the weights
+   renormalised over them (`mapping.weights`: semantic 0.5, prior 0.5, cooc 0). The weights
+   are **tuned-v1**, from `python -m src.mapping.tune` on the 10 dev initiatives. Tuning chose
+   the same 0.5 / 0.5 at top-7 as untuned-v0, tied with 0.6 / 0.4; see `reports/sprint5_tuning.md`.
+   Leaf 000 has no prior, so it is scored on semantic alone, and its evidence says so.
+4. Under `global`, scores are comparable **across** tasks: a task with weak evidence keeps
+   low scores (leaf 000's best skill is 0.35). Under `per_leaf`, every task's best skill
+   scores near 1, however weak its evidence.
+
+**Asserted before every write:**
+- exactly 46 × 35 rows, with unique `(task_id, skill)`;
+- every `task_id` is 3 characters and a current leaf ID;
+- every `skill` is in `ONET_SKILLS`;
+- every score is finite.
+
+The CSV is read back after writing. Check report: `reports/sprint5_affinity_check.md`.
+
 ## Notes for Section B (skills)
 
 `qualifications` holds USAJobs `requirementsQualifications` with HTML stripped and

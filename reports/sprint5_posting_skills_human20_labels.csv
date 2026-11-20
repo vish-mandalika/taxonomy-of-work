@@ -1,0 +1,21 @@
+﻿row_id,human,claude,note,reason
+r004,n,n,instruction text,Lead-in heading with no content.
+r015,n,n,other,Cost or price analysis; not designing from requirements.
+r020,n,n,instruction text,Section heading for KSAs.
+r022,n,n,mentions topic but doesn't ask for the skill,Job element heading; no installation asked.
+r023,n,n,other,Knowledge of clinical guidelines; not training or learning methods.
+r025,n,n,mentions topic but doesn't ask for the skill,Occupational series name only.
+r032,n,n,other,Work schedule condition.
+r037,n,n,mentions topic but doesn't ask for the skill,Knowledge of material properties; not obtaining or allocating materials.
+r039,y,n,mentions topic but doesn't ask for the skill,Ensuring compliance with standards; not testing or inspecting.
+r040,n,n,mentions topic but doesn't ask for the skill,Policy analysis of law changes; not how a system works.
+r047,y,n,instruction text,Volunteer experience boilerplate.
+r051,n,n,other,Contracting certification; nothing about tools.
+r055,n,n,mentions topic but doesn't ask for the skill,Oversight of a systems lifecycle; not designing from requirements.
+r058,n,n,mentions topic but doesn't ask for the skill,Occupational series name only.
+r059,n,n,mentions topic but doesn't ask for the skill,Accident investigation and safety checks; closer to evaluation than analysis.
+r067,n,n,instruction text,Where experience may have been gained.
+r070,n,n,other,Years of legal experience requirement.
+r071,y,y,correct,Applying engineering analysis to complex defense systems.
+r072,y,y,correct,Leadership including resource management for a branch.
+r076,n,n,instruction text,Questionnaire answer option.

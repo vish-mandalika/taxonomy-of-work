@@ -195,6 +195,56 @@ def ensure_hierarchy_tables(con):
         SELECT statement_id, topic_id, run_id, strength, 'provisional', 'hdbscan_soft' FROM prov_members""")
 
 
+def ensure_statement_onet_match_table(con):
+    """Top-1 O*NET task per leaf statement (src/mapping/onet_match.py)."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS statement_onet_match (
+            statement_id  VARCHAR PRIMARY KEY,
+            leaf          VARCHAR NOT NULL,     -- 3-digit leaf id, e.g. '004'
+            hierarchy_id  VARCHAR NOT NULL,     -- the topic_nodes hierarchy the leaf belongs to
+            onet_task_id  BIGINT NOT NULL,      -- onet_tasks.task_id
+            onet_soc_code VARCHAR NOT NULL,
+            cosine        DOUBLE NOT NULL,
+            model         VARCHAR NOT NULL,
+            created_at    TIMESTAMP
+        )""")
+
+
+def ensure_task_skill_signals_table(con):
+    """Per (leaf, O*NET skill) signals for the task-skill affinity (src/mapping/signals.py)."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS task_skill_signals (
+            leaf               VARCHAR NOT NULL,     -- 3-digit leaf id, e.g. '004'
+            hierarchy_id       VARCHAR NOT NULL,
+            skill              VARCHAR NOT NULL,     -- O*NET skill name, as in ONET_SKILLS
+            element_id         VARCHAR NOT NULL,     -- O*NET element id, e.g. '2.A.2.a'
+            semantic           DOUBLE NOT NULL,      -- cosine(leaf centroid, skill text)
+            prior              DOUBLE,               -- weighted mean centred IM; NULL below the evidence gate
+            prior_weight_rated DOUBLE NOT NULL,      -- match weight on occupations rated on this skill (gate)
+            prior_weight_total DOUBLE NOT NULL,      -- match weight on all matched occupations
+            cooc               DOUBLE,               -- co-occurrence signal (NULL until computed)
+            prior_evidence     VARCHAR,
+            created_at         TIMESTAMP,
+            PRIMARY KEY (leaf, element_id)
+        )""")
+
+
+def ensure_task_skill_map_table(con):
+    """Task-skill affinity (src/mapping/affinity.py); same columns as demo/data/task_skill_map.csv
+    plus hierarchy_id, weights_version and created_at."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS task_skill_map (
+            task_id         VARCHAR NOT NULL,   -- 3-digit leaf id, same value as `leaf` elsewhere
+            skill           VARCHAR NOT NULL,   -- O*NET skill name, as in ONET_SKILLS
+            score           DOUBLE NOT NULL,    -- weighted sum of per-leaf min-max signals, in [0, 1]
+            evidence        VARCHAR NOT NULL,
+            hierarchy_id    VARCHAR NOT NULL,
+            weights_version VARCHAR NOT NULL,
+            created_at      TIMESTAMP,
+            PRIMARY KEY (task_id, skill)
+        )""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (

@@ -725,3 +725,316 @@ depend on it. Add Section B alongside, rather than relabel.
 This is standard practice in evaluation write-ups. Who labeled is recorded in the team's
 contribution notes, not in the results. The scores are unchanged: re-run with 0 LLM calls, the
 same numbers. Vish is still credited by name as the author of the task → skill affinity table.
+
+## 2026-11-20 — #21 Sprint 5: task–skill affinity table, steps 1–3 (Vish)
+
+**Tool:** Claude Code. **LLM:** none. No LLM API calls, so no tokens. Embeddings come from the
+local MiniLM model (`topics.model`).
+
+**Standing rules for the session (summary):**
+- Stay blind to the initiative gold labels and the pipeline's predictions.
+- Don't modify Abhi's modules; new code goes in `src/mapping/`, plus a `mapping:` block in config.
+- Every DB write gets a `--dry-run`.
+- Use the existing MiniLM model and embeddings, with no LLM calls.
+- Plan first, and wait for an OK before writing each step.
+
+### Step 1: statement → nearest O*NET task (`src/mapping/onet_match.py`)
+**Prompt (verbatim):**
+> _[paste step 1 prompt]_
+
+**Follow-up (verbatim):**
+> _[paste the reply: `leaf` naming, `hierarchy_id` column, 4-decimal guard]_
+
+**What was done:**
+- Table `statement_onet_match`: the top-1 O*NET task by cosine for each of the 2,034 statements
+  in `hierarchy_leaf_membership`, with the 3-digit `leaf`, a constant `hierarchy_id`, the task
+  ID, its SOC code and the cosine.
+- Same method as `onet_eval_final`. DB `onet_tasks` and the eval's Excel set were identical
+  (18,838 tasks). The task embeddings are cached in `data/cache/mapping/`.
+- A guard refuses to write unless the share of **all** 2,983 embedded statements with
+  cosine ≥ 0.5 reproduces the eval's `recognised_share` (0.9621). It did, to 4 decimals.
+
+**Lessons:**
+- **Check what a reference number was computed over.** The eval's "recognised" figure covers
+  all embedded statements, not just leaf statements. Its "core-only" variant is core +
+  provisional.
+- **A cosine of 0.5 is a loose cut.** 97% of leaf statements clear it. Single top-1
+  occupations are scattered: leaf 044 matches 43 occupations across 56 statements, and leaf
+  000's 15 statements match 15 different occupations.
+
+### Step 2: per (leaf, skill) signals (`src/mapping/signals.py`)
+**Prompt (verbatim):**
+> _[paste step 2 prompt, including the prior change]_
+
+**Follow-up (verbatim):**
+> _[paste the reply: single `mapping.min_sim`, `prior_min_weight` 0.5, gate on rated weight]_
+
+**What was done:**
+- Table `task_skill_signals` (46 × 35).
+- **semantic** = cosine between the leaf centroid (all members) and "Name: definition" from
+  the Content Model Reference.
+- **prior** = the O*NET importance (IM, centred per skill) of the matched occupations, weighted
+  by match weight w = max(0, cosine − 0.5).
+  - It's NULL when the rated weight is below `prior_min_weight` = 0.5. That cut sits in the gap
+    between leaf 000 (0.29) and leaf 015 (0.74).
+  - Only leaf 000 is NULL; its top matches were Medical Records Specialists and Tutors.
+  - Gating on rated instead of total weight moved no leaf across the cut-off.
+- **cooc** is NULL for now.
+
+**Results:**
+- Semantic and prior barely agree: Spearman 0.11 pooled, with a per-leaf median of 0.06, and
+  17 of 45 leaves negative.
+- They agree on concrete leaves (050 electrical, 042 training) but diverge on abstract ones.
+  For 011 (medical records), semantic misses Writing, while prior reflects the nurses' skill
+  profile.
+
+**Lessons:**
+- **The exclusion filters were no-ops.** All IM rows have `recommend_suppress = 'N'`, and O*NET
+  only fills `not_relevant` for LV. Report "removed 0 rows" rather than assume the filter did
+  something.
+- **A total-weight gate measures amount, not quality.** Mean w per statement is reported
+  alongside, because total weight grows with leaf size.
+
+### Step 3: affinity table (`src/mapping/affinity.py`)
+**Prompt (verbatim):**
+> _[paste step 3 prompt, including the semantic-centring change]_
+
+**Follow-up (verbatim):**
+> _[paste the reply: `task_id` in the CSV and DB, `hierarchy_id` in the DB, contract note]_
+
+**What was done:**
+- Semantic is centred per skill (minus its mean over the 46 leaves).
+- Each signal is min-max normalised within each leaf.
+- score = 0.5 × semantic + 0.5 × prior. The weights are **untuned**, and cooc has weight 0.
+- Outputs: `demo/data/task_skill_map.csv` (`task_id, skill, score, evidence`) and table
+  `task_skill_map` (plus `hierarchy_id`, `weights_version`, `created_at`).
+- Asserts before writing: 1,610 rows, unique keys, valid task IDs and skills, finite scores.
+  The CSV is read back the way the consumers read it.
+
+**Results:**
+- Centring removes the hub skills from raw semantic. The number of leaves with each skill in
+  their top 5:
+  - Monitoring: 22 → 8;
+  - Operations Analysis: 19 → 9;
+  - Management of Material Resources: 12 → 3;
+  - Equipment Selection: 12 → 7.
+- Writing, Speaking, Active Listening and Reading Comprehension move into leaves where they fit,
+  such as 011 (documentation).
+
+**Lessons:**
+- **Centring also lifts skills that are low everywhere.** Programming enters the centred top 5
+  for 020 (accounting) and 042 (training) on differences of about 0.05. Below the first one or
+  two skills, centred semantic differences are within noise.
+- **Per-leaf min-max hides weak evidence.** Every task's best skill scores near 1.0. Leaf 000
+  (polygraph) scores Active Listening at 1.0 from a raw semantic of 0.11 and no O*NET prior.
+  Scores rank skills **within** a task, but `demo/app.py` and `evaluate_mapping` **sum** them
+  across tasks, so weak tasks count as much as strong ones.
+
+**Follow-up (verbatim):**
+> _[paste the normalisation change: `mapping.normalize: global | per_leaf`]_
+
+**What was done:**
+- Added `mapping.normalize`. `global` is the percentile rank of each signal across all its
+  non-NULL rows (all 46 leaves), after per-skill centring. `per_leaf` is the old min-max, kept
+  for the ablation.
+- Both are computed in every run, and the check report shows them side by side. The CSV and
+  table are written with `global`. `weights_version` now ends in `|normalize=global`.
+- Weights, renormalisation and the evidence format are unchanged, except that the evidence
+  shows `pct` instead of the per-leaf `norm`.
+
+**Results:**
+- Each leaf's max score: min 0.354, median 0.934, max 0.996 under `global`; min 0.770,
+  median 0.938, max 1.000 under `per_leaf`.
+- Leaf 000's best skill (Active Listening) drops from 1.000 to 0.354. The next lowest are
+  018 (0.675) and 040 (0.694).
+- Within-leaf top 5s barely change. The hub counts move by 2 leaves at most.
+- Programming is still 5th for 020 under both. For 042 it is out of the top 5 under both
+  (18th global, 12th per_leaf).
+
+**Lessons:**
+- **Global ranks mainly fix leaf 000.** The median leaf max hardly moves (0.934 vs 0.938).
+  A generic leaf such as 049 ("Perform other duties as assigned") still has a best skill at
+  0.83, so weak but non-NULL evidence is only partly down-weighted.
+- **Normalisation doesn't fix Programming in 020.** That comes from the centred semantic
+  signal, not from the scaling.
+
+**Next:** tune the weights and top-n on the dev initiatives once the gold set is adjudicated,
+and compare `global` with `per_leaf` there. Then build cooc.
+
+## 2026-11-20 — #22 Sprint 5: posting skill tags for cooc (step 4a), dropped by stop rule (Vish)
+**Tool:** Claude Code. **Pipeline LLM calls:** none. **LLM as judge:** yes. Claude, in the Claude
+Code session, judged both hand-check samples blind; this was not an API call from the pipeline.
+**Tokens:** not logged (session usage, not `reports/token_log.csv`).
+
+**Standing rules:** the same as #21. Plan first, dry run before writing, new code only in
+`src/mapping/`, config changes only in `mapping:`, and stay blind to the gold labels.
+
+### 4a: posting → skill tags (`src/mapping/posting_skills.py`)
+**Prompt (verbatim):**
+> _[paste step 4a prompt]_
+
+**Follow-ups (verbatim):**
+> _[paste plan OK + sample cap of 3 tagged per group]_
+> _[paste instruction filter + max_skills_per_sentence: 1]_
+> _[paste keep pattern + `submit` fix + clause split + long-dropped list]_
+> _[paste splitter fix + freeze]_
+
+**What was done:**
+- **Input:** the qualifications text of the 451 postings in the leaf hierarchy, giving 451 posting
+  groups (none are duplicates).
+- **Units:**
+  - split into sentences, including a split at a missing space (".This");
+  - then into clauses at ";";
+  - short units dropped (`min_words`);
+  - boilerplate dropped (units in 10 or more groups);
+  - instruction text dropped by pattern, with `specialized experience` as a keep pattern.
+- **Matching:** MiniLM embeddings against the 35 O*NET skill texts. Each unit counts only for its
+  best skill, and a group is tagged when that cosine is ≥ tau.
+- **Reporting and freeze:** the report covers tau 0.35 / 0.40 / 0.45 / 0.50, with before/after
+  tables. The settings were frozen with a hash (`a4ec88b9d70f`) before the hand check.
+
+### Judging round 1 (`src/mapping/posting_skills_judge.py`)
+**Prompt (verbatim):**
+> _[paste the blind-judging prompt]_
+
+**Follow-ups (verbatim):**
+> _[paste the 20 human labels]_
+> _[paste merge request]_
+> _[paste cosine bands + move scripts into src/mapping/]_
+
+**What was done:**
+- **Blind copy:** row id, skill, O*NET definition and sentence only, shuffled (seed 42). The row
+  ids were assigned after the shuffle so their order can't leak the tagging.
+- **LLM judge:** the LLM answered y/n for each row, with a note category and a reason of at most
+  15 words.
+- **Human check:** 20 rows (10 tagged, 10 untagged, seed 7), labelled before the LLM's answers
+  were shown.
+
+**Results:**
+- Precision **16/41 = 39%** (26–54%).
+- Human vs LLM: **18/20, kappa 0.62**.
+- The main error is "mentions topic but doesn't ask for the skill" (14 of the 25 wrong tags).
+
+### Fix round + round 2
+**Prompt (verbatim):**
+> _[paste the fix-round prompt with the stop rule]_
+
+**What was done:**
+- **General rules added:**
+  - headings (units ending in ":") always dropped, even when a keep pattern matches;
+  - series names dropped;
+  - `min_words` raised from 3 to 6;
+  - nine eligibility and condition-of-employment patterns added.
+- **Refrozen:** new settings hash `1d7ee7122f0c`.
+- **Fresh sample** (seed 43), judged blind by the LLM with the same procedure. There was no human
+  re-check; the judge had been validated in round 1.
+
+**Results:**
+- Precision **8/33 = 24%** (13–41%). The median is 2 tags per group.
+- The stop rule (precision ≥ 60% and median tags ≥ 2) **fails on precision → drop cooc**.
+
+### Decision
+**Prompt (verbatim):**
+> _[paste the decision prompt]_
+
+`task_skill_signals.cooc` stays NULL and `mapping.weights.cooc` stays 0. Step 4b is not built.
+Details are in `reports/sprint5_cooc_decision.md`.
+
+**Lessons:**
+- **Pre-register the stop rule and freeze the settings before judging.** Without the freeze,
+  every round invites one more filter tweak.
+- **A blind LLM judge, checked against a human on a stratified subset, is a cheap precision
+  check.** But it judges the sentence, not the posting, and it knew the round-1 results by
+  round 2.
+- **Filtering fixes the noise, not the core problem.** Instruction-text errors fell (6 → 3), but
+  the main error didn't change: qualifications describe O*NET Knowledge, credentials and
+  experience more than Skills.
+- **Embedding similarity confuses topic with requirement.** A sentence about tools sits near
+  Equipment Selection without asking anyone to choose tools.
+
+**Next:** none for cooc in Sprint 5. If it's revisited, try tagging O*NET Knowledge domains or a
+larger posting set, using the same frozen-settings, blind-judging procedure.
+
+## 2026-11-20 — #23 Sprint 5: tuning the task–skill weights on dev, test scored once (Vish)
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls, no judging. **Tokens:** none.
+
+**Standing rules:** the same as #21, with the blind-to-predictions rule lifted (no answer key
+will be agreed). Plan first. Reuse Abhi's evaluation from `src/initiatives/` without modifying
+it. Tune on the 10 dev initiatives only, and score the test set once.
+
+**Prompt (verbatim):**
+> _[paste the step 5 tuning prompt]_
+
+**Follow-ups (verbatim):**
+> _[paste the answers: merge the demo branch, ablation protocol, v0 reproduction rule, oracle-task diagnostic]_
+> _[paste "Update weights_version in docs/data_contract.md"]_
+> _[paste "add the prompt log entry"]_
+
+**What was done:**
+- **Merged** `origin/sprint5-initiatives-demo` into `sprint5-affinity` (`d911501`). This brings
+  Abhi's per-labeler evaluation: `map_tasks.load_golds` / `mean_prf` and `evaluate_mapping`.
+  The only conflict was `prompt_log.md`; both sides were kept and these entries renumbered
+  #21 and #22.
+- **New `src/mapping/tune.py`:**
+  - Each setting's table is built in memory by `affinity.score_table`. Skills are predicted
+    with Abhi's `skill_predictions` from the tasks of the matcher chosen on dev (`llm_pick`).
+    Scoring uses `mean_prf`: micro F1 against each labeler, averaged.
+  - **Dev grid:** semantic weight 0.0–1.0 (prior = 1 − semantic, cooc 0) × top-n 2–10. Ties
+    go to the semantic weight closest to 0.5, then the smaller n.
+  - **Ablations (dev):**
+    - semantic only, prior only and the tuned combination;
+    - normalize `per_leaf`, and semantic_center `none`, each re-tuned on its own grid, plus
+      its F1 at the chosen cell.
+  - **Oracle-task diagnostic:** each labeler's own task labels go into `skill_predictions`
+    and are scored against the same labeler's skills. Nothing was tuned on it.
+  - **Commands:**
+    - `--apply` writes the weights and `weights_label: tuned-v1` to config, then regenerates
+      `task_skill_map`.
+    - `--test` scores the test set once and records `reports/sprint5_tuning_test.json`; a
+      second run is refused.
+- **v0 check:** the current table reproduces Abhi's dev 0.395 at top-7, so his test 0.282 is
+  cited and v0 was not scored again.
+- **Data contract:** `weights_version` is now `tuned-v1|…`.
+
+**Results:**
+- **Chosen: semantic 0.5 / prior 0.5, top-7, dev F1 0.396.** This is the same as untuned-v0.
+  Semantic 0.6 tied it; the best region is a broad plateau (semantic 0.4–0.7, n 7–8).
+- **Ablations (dev):**
+
+  | variant | dev F1 |
+  |---|---|
+  | semantic only | 0.349 |
+  | prior only | 0.359 |
+  | combination | 0.396 |
+  | normalize per_leaf (own best cell) | 0.399 |
+  | semantic_center none (own best cell) | 0.390 |
+
+  At the chosen cell, per_leaf scores 0.379 and semantic_center none scores 0.337.
+- **Test, scored once:**
+  - average **0.282** (P 0.232, R 0.364);
+  - Labeler A 0.383, Labeler B 0.180;
+  - strict 0.164, lenient 0.364.
+
+  That is the same as v0 (0.282) and below human agreement (0.363).
+- **Dev–test gap:** 0.396 → 0.282 (−0.114). Human agreement drops only 0.386 → 0.363 between
+  the two sets.
+- **Oracle tasks:** dev 0.404 (vs 0.396), test 0.314 (vs 0.282). The task step costs only
+  about 0.01–0.03 F1.
+- **Mean gold skills per initiative:** Labeler A 5.0, Labeler B 3.3–3.5, against n = 7.
+
+**Lessons:**
+- **Ten dev initiatives can't separate nearby settings.** The grid is a plateau, ties are
+  common, and the per_leaf "win" (0.399 vs 0.396) is noise. A tie rule fixed in advance keeps
+  the choice honest.
+- **Combining the two signals helps (+0.04 over either alone); fine-tuning their ratio
+  doesn't.**
+- **The error lives in the task → skill table and in labeler disagreement, not in the task
+  step.** The oracle tasks barely help. Lenient F1 (0.364) is about the same as human
+  agreement.
+- **A single n for both labelers favours the one who labels more skills.** n = 7 is above both
+  labelers' means, which caps precision against Labeler B at about 0.5.
+
+**Next:** none planned for Sprint 5. Options for later:
+- an n per initiative (e.g. a score threshold instead of top-n);
+- a calibrated per-task confidence;
+- more dev initiatives before re-tuning.

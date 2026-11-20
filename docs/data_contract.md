@@ -336,7 +336,7 @@ adds `hierarchy_id`, `weights_version` and `created_at`.
 | `score` | Affinity in [0, 1], rounded to 4 decimals (see below) |
 | `evidence` | Text: raw and centred semantic with its percentile (`pct`, under `normalize: global`) or per-leaf `norm`; the prior in centred-IM units, with the leaf's top 2 rated occupations by match weight (title, SOC, contributing statements); cooc; and any weight renormalisation |
 | `hierarchy_id` | DB only: the current `topic_nodes` hierarchy |
-| `weights_version` | DB only: `<mapping.weights_label>\|semantic=…,prior=…,cooc=…\|center=…\|normalize=…`, e.g. `untuned-v0\|semantic=0.5,prior=0.5,cooc=0\|center=per_skill\|normalize=global` |
+| `weights_version` | DB only: `<mapping.weights_label>\|semantic=…,prior=…,cooc=…\|center=…\|normalize=…`, currently `tuned-v1\|semantic=0.5,prior=0.5,cooc=0\|center=per_skill\|normalize=global` (it replaces `untuned-v0`, which had the same weights; see below) |
 | `created_at` | DB only: UTC write time |
 
 **How the score is built:**
@@ -347,8 +347,10 @@ adds `hierarchy_id`, `weights_version` and `created_at`.
      over all 46 leaves × 35 skills (ties averaged);
    - `per_leaf` (ablation only): min-max within each leaf across its 35 skills.
 3. score = Σ weight × normalised signal over the signals that are present, with the weights
-   renormalised over them (`mapping.weights`, currently **untuned**: semantic 0.5, prior 0.5,
-   cooc 0). Leaf 000 has no prior, so it is scored on semantic alone, and its evidence says so.
+   renormalised over them (`mapping.weights`: semantic 0.5, prior 0.5, cooc 0). The weights
+   are **tuned-v1**, from `python -m src.mapping.tune` on the 10 dev initiatives. Tuning chose
+   the same 0.5 / 0.5 at top-7 as untuned-v0, tied with 0.6 / 0.4; see `reports/sprint5_tuning.md`.
+   Leaf 000 has no prior, so it is scored on semantic alone, and its evidence says so.
 4. Under `global`, scores are comparable **across** tasks: a task with weak evidence keeps
    low scores (leaf 000's best skill is 0.35). Under `per_leaf`, every task's best skill
    scores near 1, however weak its evidence.

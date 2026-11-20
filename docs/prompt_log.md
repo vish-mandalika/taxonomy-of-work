@@ -954,3 +954,87 @@ Details are in `reports/sprint5_cooc_decision.md`.
 
 **Next:** none for cooc in Sprint 5. If it's revisited, try tagging O*NET Knowledge domains or a
 larger posting set, using the same frozen-settings, blind-judging procedure.
+
+## 2026-11-20 — #23 Sprint 5: tuning the task–skill weights on dev, test scored once (Vish)
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls, no judging. **Tokens:** none.
+
+**Standing rules:** the same as #21, with the blind-to-predictions rule lifted (no answer key
+will be agreed). Plan first. Reuse Abhi's evaluation from `src/initiatives/` without modifying
+it. Tune on the 10 dev initiatives only, and score the test set once.
+
+**Prompt (verbatim):**
+> _[paste the step 5 tuning prompt]_
+
+**Follow-ups (verbatim):**
+> _[paste the answers: merge the demo branch, ablation protocol, v0 reproduction rule, oracle-task diagnostic]_
+> _[paste "Update weights_version in docs/data_contract.md"]_
+> _[paste "add the prompt log entry"]_
+
+**What was done:**
+- **Merged** `origin/sprint5-initiatives-demo` into `sprint5-affinity` (`d911501`). This brings
+  Abhi's per-labeler evaluation: `map_tasks.load_golds` / `mean_prf` and `evaluate_mapping`.
+  The only conflict was `prompt_log.md`; both sides were kept and these entries renumbered
+  #21 and #22.
+- **New `src/mapping/tune.py`:**
+  - Each setting's table is built in memory by `affinity.score_table`. Skills are predicted
+    with Abhi's `skill_predictions` from the tasks of the matcher chosen on dev (`llm_pick`).
+    Scoring uses `mean_prf`: micro F1 against each labeler, averaged.
+  - **Dev grid:** semantic weight 0.0–1.0 (prior = 1 − semantic, cooc 0) × top-n 2–10. Ties
+    go to the semantic weight closest to 0.5, then the smaller n.
+  - **Ablations (dev):**
+    - semantic only, prior only and the tuned combination;
+    - normalize `per_leaf`, and semantic_center `none`, each re-tuned on its own grid, plus
+      its F1 at the chosen cell.
+  - **Oracle-task diagnostic:** each labeler's own task labels go into `skill_predictions`
+    and are scored against the same labeler's skills. Nothing was tuned on it.
+  - **Commands:**
+    - `--apply` writes the weights and `weights_label: tuned-v1` to config, then regenerates
+      `task_skill_map`.
+    - `--test` scores the test set once and records `reports/sprint5_tuning_test.json`; a
+      second run is refused.
+- **v0 check:** the current table reproduces Abhi's dev 0.395 at top-7, so his test 0.282 is
+  cited and v0 was not scored again.
+- **Data contract:** `weights_version` is now `tuned-v1|…`.
+
+**Results:**
+- **Chosen: semantic 0.5 / prior 0.5, top-7, dev F1 0.396.** This is the same as untuned-v0.
+  Semantic 0.6 tied it; the best region is a broad plateau (semantic 0.4–0.7, n 7–8).
+- **Ablations (dev):**
+
+  | variant | dev F1 |
+  |---|---|
+  | semantic only | 0.349 |
+  | prior only | 0.359 |
+  | combination | 0.396 |
+  | normalize per_leaf (own best cell) | 0.399 |
+  | semantic_center none (own best cell) | 0.390 |
+
+  At the chosen cell, per_leaf scores 0.379 and semantic_center none scores 0.337.
+- **Test, scored once:**
+  - average **0.282** (P 0.232, R 0.364);
+  - Labeler A 0.383, Labeler B 0.180;
+  - strict 0.164, lenient 0.364.
+
+  That is the same as v0 (0.282) and below human agreement (0.363).
+- **Dev–test gap:** 0.396 → 0.282 (−0.114). Human agreement drops only 0.386 → 0.363 between
+  the two sets.
+- **Oracle tasks:** dev 0.404 (vs 0.396), test 0.314 (vs 0.282). The task step costs only
+  about 0.01–0.03 F1.
+- **Mean gold skills per initiative:** Labeler A 5.0, Labeler B 3.3–3.5, against n = 7.
+
+**Lessons:**
+- **Ten dev initiatives can't separate nearby settings.** The grid is a plateau, ties are
+  common, and the per_leaf "win" (0.399 vs 0.396) is noise. A tie rule fixed in advance keeps
+  the choice honest.
+- **Combining the two signals helps (+0.04 over either alone); fine-tuning their ratio
+  doesn't.**
+- **The error lives in the task → skill table and in labeler disagreement, not in the task
+  step.** The oracle tasks barely help. Lenient F1 (0.364) is about the same as human
+  agreement.
+- **A single n for both labelers favours the one who labels more skills.** n = 7 is above both
+  labelers' means, which caps precision against Labeler B at about 0.5.
+
+**Next:** none planned for Sprint 5. Options for later:
+- an n per initiative (e.g. a score threshold instead of top-n);
+- a calibrated per-task confidence;
+- more dev initiatives before re-tuning.

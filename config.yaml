@@ -167,8 +167,8 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
   signals:                  # python -m src.mapping.signals: per (leaf, skill) semantic + O*NET prior
     content_model: data/onet/Content Model Reference.xlsx   # skill definitions for the semantic signal
     check_report: reports/sprint5_signals_check.md
-  weights: {semantic: 0.5, prior: 0.5, cooc: 0.0}   # UNTUNED, provisional: combination of per-leaf min-max signals
-  weights_label: untuned-v0 # first part of task_skill_map.weights_version
+  weights: {semantic: 0.5, prior: 0.5, cooc: 0.0}   # tuned-v1: tuned on the 10 dev initiatives (python -m src.mapping.tune); untuned-v0 was 0.5 / 0.5
+  weights_label: tuned-v1 # first part of task_skill_map.weights_version
   semantic_center: per_skill  # per_skill: semantic minus the skill's mean over the 46 leaves before combining | none
   normalize: global         # global: percentile rank of each signal over all its non-NULL rows (all leaves) | per_leaf: min-max within each leaf (ablation)
   cooc:                     # python -m src.mapping.posting_skills: posting-group -> skill tags from qualifications
@@ -225,6 +225,14 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
     merged: reports/sprint5_posting_skills_r2_judged_merged.csv
     summary: reports/sprint5_posting_skills_r2_judged_summary.md
     stop_rule: {tau: 0.40, min_precision: 0.60, min_median_tags: 2}   # both met -> step 4b; otherwise drop cooc
+  tune:                     # python -m src.mapping.tune [--apply] [--test]: weights + top-n tuned on the dev initiatives
+    semantic_weights: {start: 0.0, stop: 1.0, step: 0.1}   # prior = 1 - semantic, cooc = 0
+    n_range: [2, 10]        # top-n skills per initiative (as src.initiatives.evaluate_mapping)
+    tie_semantic: 0.5       # ties -> semantic weight closest to this, then smaller n
+    label: tuned-v1         # weights_label written by --apply
+    report: reports/sprint5_tuning.md
+    dev_results: reports/sprint5_tuning_dev.json
+    test_results: reports/sprint5_tuning_test.json   # written once by --test; its existence blocks a second test run
   affinity:                 # python -m src.mapping.affinity: task-skill affinity table
     map_csv: demo/data/task_skill_map.csv           # hand-off file read by demo/app.py and src.initiatives.evaluate_mapping
     check_report: reports/sprint5_affinity_check.md

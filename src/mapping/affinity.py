@@ -58,6 +58,20 @@ def minmax(s):
     return (s - lo) / (hi - lo) if hi > lo else s * 0 + 0.5
 
 
+def centre_semantic(sig, center):
+    """semantic minus that skill's mean over the leaves (per_skill), or raw semantic (none)."""
+    return sig.semantic - (sig.groupby("element_id").semantic.transform("mean") if center == "per_skill" else 0.0)
+
+
+def score_table(sig, weights, normalize, center):
+    """task_id, skill, score (rounded to 4 decimals, as written to the CSV) for one setting; used by
+    src.mapping.tune. sig = task_skill_signals rows."""
+    s = sig.copy()
+    s["semantic_c"] = centre_semantic(s, center)
+    _, score = combine(s, weights, normalize)
+    return pd.DataFrame({"task_id": s.leaf, "skill": s.skill, "score": score.round(4)})
+
+
 def combine(sig, weights, normalize):
     """Normalised signals (columns semantic/prior/cooc) and the weighted score, renormalised over
     the signals present in each row."""
@@ -115,8 +129,7 @@ def main():
     evid_occ = top_occupations(con, float(mp["min_sim"]))
 
     # ---- centre, normalise, combine
-    sig["semantic_c"] = sig.semantic - (sig.groupby("element_id").semantic.transform("mean")
-                                        if center == "per_skill" else 0.0)
+    sig["semantic_c"] = centre_semantic(sig, center)
     for nm in NORMALIZE:                 # both for the report; the configured one is written
         norm, sig[f"score_{nm}"] = combine(sig, weights, nm)
         if nm == normalize:

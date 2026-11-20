@@ -1,6 +1,6 @@
 # Sprint 5: task-skill affinity (check)
 
-- Hierarchy `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10_ward_L2-12_L3-5`. `weights_version`: `untuned-v0|semantic=0.5,prior=0.5,cooc=0|center=per_skill|normalize=global` (**untuned, provisional**).
+- Hierarchy `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10_ward_L2-12_L3-5`. `weights_version`: `tuned-v1|semantic=0.5,prior=0.5,cooc=0|center=per_skill|normalize=global` (**untuned, provisional**).
 - Semantic is centred per skill (minus its mean over the leaves) before normalising.
 - `global`: each signal is percentile-ranked across all its non-NULL rows (all leaves x 35 skills, ties averaged). `per_leaf`: min-max within each leaf across its 35 skills. Weights, renormalisation and evidence are otherwise the same.
 - **Written (CSV + DB): `normalize: global`.** The other column is the ablation, computed in the same run.

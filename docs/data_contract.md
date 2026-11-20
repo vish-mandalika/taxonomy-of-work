@@ -251,6 +251,42 @@ Same columns as `persistent_membership`. Each statement appears at most once per
 every `topic_id` is a level-1 node. Current run: 1,561 core + 356 fallback + 117 provisional
 = 2,034 statements.
 
+## Sprint 5 mapping tables (`src/mapping/`)
+
+Conventions for every table in this group:
+- Leaves are identified by **`leaf`**, the 3-digit leaf ID as a string (`'004'`), the same
+  as `reports/sprint4_onet_final_leaves.csv` and `demo/data/taxonomy.json`. They are not
+  identified by the full `topic_id`.
+- Every row carries **`hierarchy_id`**, the `topic_nodes` hierarchy its leaves belong to (one
+  constant value). Readers should assert it matches the current `topic_nodes` hierarchy.
+
+### statement_onet_match
+
+The nearest O*NET task statement (top 1, cosine) for every statement in
+`hierarchy_leaf_membership` (`python -m src.mapping.onet_match`). Each write replaces the
+whole table.
+
+| Column | Meaning |
+|---|---|
+| `statement_id` | PK, FK → `statements.statement_id` |
+| `leaf` | The statement's leaf in `hierarchy_leaf_membership` (`'004'`) |
+| `hierarchy_id` | Constant: the current `topic_nodes` hierarchy |
+| `onet_task_id` | BIGINT, FK → `onet_tasks.task_id` |
+| `onet_soc_code` | The matched task's occupation, FK → `onet_occupations.onet_soc_code` |
+| `cosine` | Cosine between the statement and the task embeddings, both unit length |
+| `model` | Embedding model (`topics.model`, MiniLM) |
+| `created_at` | UTC write time |
+
+The method is the same as `src/topics/onet_eval_final.py`:
+- the same model, with O*NET tasks embedded in batches of 128 and normalized;
+- the same task set. DB `onet_tasks` is checked against the eval's Excel set, and they are
+  currently identical: 18,838 tasks.
+
+Task embeddings are cached in `data/cache/mapping/`, keyed by the model and the task texts.
+A write is refused unless the share of **all** embedded statements with cosine ≥ 0.5
+reproduces the eval's `recognised_share` (0.9621) to 4 decimals. Check report:
+`reports/sprint5_onet_match_check.md`.
+
 ## Notes for Section B (skills)
 
 `qualifications` holds USAJobs `requirementsQualifications` with HTML stripped and

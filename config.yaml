@@ -156,3 +156,10 @@ gold:
 eval:
   fuzzy_threshold: 0.60     # for --sim fuzzy
   embed_threshold: 0.60     # for --sim embed
+
+mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner: Vish
+  onet_match:               # python -m src.mapping.onet_match: statement -> nearest O*NET task
+    min_sim: 0.5            # cosine counted as "recognised" (same as src.topics.onet_eval_final)
+    cache_dir: data/cache/mapping                   # O*NET task embeddings (keyed by model + task texts)
+    eval_summary: reports/sprint4_onet_final_summary.csv   # recognised_share the 2,983-statement figure must reproduce
+    check_report: reports/sprint5_onet_match_check.md

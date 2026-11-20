@@ -195,6 +195,21 @@ def ensure_hierarchy_tables(con):
         SELECT statement_id, topic_id, run_id, strength, 'provisional', 'hdbscan_soft' FROM prov_members""")
 
 
+def ensure_statement_onet_match_table(con):
+    """Top-1 O*NET task per leaf statement (src/mapping/onet_match.py)."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS statement_onet_match (
+            statement_id  VARCHAR PRIMARY KEY,
+            leaf          VARCHAR NOT NULL,     -- 3-digit leaf id, e.g. '004'
+            hierarchy_id  VARCHAR NOT NULL,     -- the topic_nodes hierarchy the leaf belongs to
+            onet_task_id  BIGINT NOT NULL,      -- onet_tasks.task_id
+            onet_soc_code VARCHAR NOT NULL,
+            cosine        DOUBLE NOT NULL,
+            model         VARCHAR NOT NULL,
+            created_at    TIMESTAMP
+        )""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (

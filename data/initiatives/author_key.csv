@@ -1,0 +1,31 @@
+initiative_id,expected_tasks,expected_skills,author_note
+D01,004;013;011;008,Service Orientation;Coordination;Monitoring;Writing;Instructing,Discharge planning = 013 treatment plans + 004 coordinate care; chart notes = 011; teaching patients = 008.
+D02,050;006;057;014;018,Installation;Repairing;Equipment Maintenance;Coordination;Management of Material Resources,018 is safety on energized lines (accident prevention); borderline.
+D03,020;019;034;041,Mathematics;Critical Thinking;Monitoring;Writing;Management of Financial Resources,Internal controls documentation fits 019 audit programs; reporting rules = 034 compliance.
+D04,061;045;066;042,Management of Personnel Resources;Writing;Instructing;Judgment and Decision Making;Speaking,
+D05,055;052;051;056,Systems Analysis;Troubleshooting;Installation;Systems Evaluation;Critical Thinking,
+D06,032;036;031;041,Critical Thinking;Active Listening;Coordination;Writing;Judgment and Decision Making,031 for working with prosecutors on charges.
+D07,058;059;069;037;034,Mathematics;Operations Analysis;Management of Financial Resources;Coordination;Quality Control Analysis,
+D08,069;059;060;014,Negotiation;Management of Material Resources;Mathematics;Critical Thinking;Systems Evaluation,
+D09,040;041;021;057,Writing;Time Management;Coordination;Reading Comprehension;Speaking,
+D10,031;066;068;041,Reading Comprehension;Writing;Judgment and Decision Making;Negotiation;Active Listening,
+T01,010;013;011;004,Service Orientation;Instructing;Monitoring;Science;Writing,
+T02,001;013;008,Coordination;Service Orientation;Monitoring;Science,
+T03,003;004;008;057,Science;Monitoring;Coordination;Judgment and Decision Making;Time Management,
+T04,002;034;041;036,Monitoring;Coordination;Writing;Judgment and Decision Making;Reading Comprehension,
+T05,050;006;014;018;057,Repairing;Troubleshooting;Coordination;Management of Material Resources;Judgment and Decision Making,
+T06,047;057;014,Equipment Maintenance;Repairing;Troubleshooting;Quality Control Analysis;Coordination,
+T07,020;051;042;060,Systems Analysis;Management of Financial Resources;Instructing;Critical Thinking,
+T08,019;020;034;041,Critical Thinking;Reading Comprehension;Mathematics;Writing;Monitoring,
+T09,059;060;040,Mathematics;Management of Financial Resources;Operations Analysis;Critical Thinking;Writing,
+T10,072;068;066;043,Reading Comprehension;Judgment and Decision Making;Writing;Management of Personnel Resources;Speaking,
+T11,042;006;057;068,Instructing;Learning Strategies;Coordination;Management of Personnel Resources,
+T12,044;041,Reading Comprehension;Coordination;Writing;Monitoring,Military personnel records = 044; record keeping = 041.
+T13,052;051;042;034,Instructing;Systems Evaluation;Writing;Monitoring;Critical Thinking,
+T14,053;056;055;057,Troubleshooting;Service Orientation;Active Listening;Time Management,
+T15,015;037;069;055,Technology Design;Equipment Selection;Installation;Coordination,
+T16,000;042;034;041,Active Listening;Social Perceptiveness;Judgment and Decision Making;Writing;Instructing,
+T17,032;019;031,Critical Thinking;Active Listening;Reading Comprehension;Writing;Judgment and Decision Making,
+T18,016;034;033;031,Reading Comprehension;Critical Thinking;Writing;Judgment and Decision Making,
+T19,018;034;042;040,Monitoring;Instructing;Critical Thinking;Writing;Persuasion,
+T20,068;036;037,Persuasion;Writing;Speaking;Social Perceptiveness,Hard case: marketing / outreach work has no topic in our taxonomy. Only the HR and partnership parts map; a good system should return few tasks here.

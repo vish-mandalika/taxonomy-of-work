@@ -680,3 +680,38 @@ depend on it. Add Section B alongside, rather than relabel.
   "Legal Practice & Litigation".
 - **Coverage gaps are a finding.** Their skills barely describe polygraph work or criminal
   investigations (best match < 0.40): a federal vs private-sector corpus difference.
+
+## 2026-11-20 — #19 Sprint 5: final evaluation against the two labelers (Abhi)
+
+**Prompt (summary):** "Can we skip the adjudication meeting? Build it and complete Sprint 5."
+
+**What was done:**
+- **No adjudication.** Every method is scored against Sid's and Vish's labels separately, then
+  averaged. There are two brackets: strict (tasks both chose) and lenient (tasks either chose).
+  Human agreement, one labeler scored against the other, is reported as the ceiling.
+  - `map_tasks.load_golds()` / `mean_prf()`
+  - `evaluate_mapping` (new `reports/sprint5_eval_by_gold.csv`; errors are FP = no labeler chose,
+    FN = both chose)
+  - workbook sheet `S5_Eval_By_Gold`
+  - the demo's score tab, with a dashed human-agreement line and a "What the two labelers said"
+    panel
+  - the notebook, which now reads the saved results instead of re-running
+- **Re-tuned on dev against the labelers:** 0 LLM calls, all cached. `llm_pick` was chosen again
+  (dev F1 0.73).
+- **Test F1:** llm_pick **0.67** (P 0.60, R 0.78), baseline 0.46, human agreement 0.52. Against
+  Sid 0.82, against Vish 0.52; strict 0.56, lenient 0.76.
+- **Skills,** using Vish's v0 table from his branch (`--skill-map`): test F1 0.28 vs human
+  agreement 0.36.
+- **Archives:** the draft-key results are in `reports/sprint5_draftkey/`. The LLM comparison
+  (Groq 0.70 vs Claude 0.78) now uses the two draft-key runs, so both are on the same gold.
+- **Housekeeping:**
+  - README: resolved six leftover merge-conflict blocks (kept the newer side) and added a
+    Sprint 5 section.
+  - The demo script and runbook now use the final numbers.
+  - `author_key.csv` is committed now that labeling is done.
+
+**Lessons:**
+- **The draft key flattered the pipeline** (0.78). Against independent human labels it is 0.67,
+  still well above the baseline and above human agreement.
+- **Labeler style shows up in the scores.** Sid picks more tasks, and so does the pipeline, so
+  it scores 0.82 against Sid but 0.52 against Vish. Report the average, plus each one.

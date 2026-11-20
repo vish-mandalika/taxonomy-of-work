@@ -71,3 +71,20 @@ def check_labels(df, task_col, skill_col, leaf_ids, where):
         if bad_s:
             errors.append(f"{where} {row['initiative_id']}: unknown skills {bad_s}")
     return errors
+
+
+def load_label_sets():
+    """{labeler: {initiative_id: (set(task_ids), set(skills))}} for every labeler whose sheet has
+    all 30 initiatives labeled; partly filled sheets are skipped."""
+    inits = set(load_initiatives().initiative_id)
+    out = {}
+    for name in LABELERS:
+        path = LABEL_DIR / f"{name}.xlsx"
+        if not path.exists():
+            continue
+        df = pd.read_excel(path, sheet_name="Label", dtype=str).fillna("")
+        done = df[df.tasks.str.strip() != ""]
+        if set(done.initiative_id) >= inits:
+            out[name] = {r.initiative_id: (set(task_ids(r.tasks)), set(split_list(r.skills)))
+                         for r in done.itertuples()}
+    return out

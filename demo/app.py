@@ -77,6 +77,22 @@ def load_initiatives():
     return inits, key
 
 
+@st.cache_data
+def load_labels():
+    """{labeler: DataFrame(initiative_id, tasks, skills, notes)} for every fully labeled sheet."""
+    assign = INIT_DIR / "label_assignment.csv"
+    if not assign.exists():
+        return {}
+    out = {}
+    for name in pd.read_csv(assign, dtype=str).labeler.unique():
+        path = INIT_DIR / "labeling" / f"{name}.xlsx"
+        if path.exists():
+            df = pd.read_excel(path, sheet_name="Label", dtype=str).fillna("")
+            if (df.tasks.str.strip() != "").all():
+                out[name] = df.set_index("initiative_id")
+    return out
+
+
 @st.cache_resource(show_spinner="Loading the embedding model…")
 def load_model(name):
     from sentence_transformers import SentenceTransformer
@@ -313,6 +329,18 @@ def skills_view(task_ids, top=8):
                     st.markdown(f"> {r.evidence}")
 
 
+def SKILL_SCORES():
+    """(pipeline skill F1, human agreement skill F1) on test, or None."""
+    if not EVAL_SUMMARY.exists():
+        return None
+    s = pd.read_csv(EVAL_SUMMARY)
+    s = s[(s.level == "skills") & (s.split == "test")]
+    pipe, hum = s[~s.method.str.startswith("human")], s[s.method.str.startswith("human")]
+    if pipe.empty or hum.empty:
+        return None
+    return float(pipe.micro_f1.iloc[0]), float(hum.micro_f1.iloc[0])
+
+
 def load_scores():
     if not EVAL_SUMMARY.exists():
         return None
@@ -322,7 +350,8 @@ def load_scores():
 
 def score_chart(test):
     """Test F1 per method; the method chosen on dev is highlighted, the rest muted."""
-    t = test.sort_values("micro_f1")
+    human = test[test.method.str.startswith("human")]
+    t = test[~test.method.str.startswith("human")].sort_values("micro_f1")
     chosen = t.method.str.contains("chosen on dev")
     names = t.method.str.replace(" (chosen on dev)", "", regex=False) \
         .str.replace("decompose + ", "Split into activities, ", regex=False) \
@@ -341,6 +370,12 @@ def score_chart(test):
                       xaxis=dict(range=[0, 1], title="F1 on the 20 test initiatives",
                                  gridcolor="rgba(128,128,128,.2)"),
                       yaxis_title=None, showlegend=False)
+    if len(human):
+        h = float(human.micro_f1.iloc[0])
+        fig.add_vline(x=h, line=dict(color="#6b6b66", width=2, dash="dash"),
+                      annotation_text=f"two people agree: {h:.2f}",
+                      annotation_position="top", annotation_font=dict(size=12))
+        fig.update_layout(margin=dict(t=36, l=8, r=40, b=8))
     return fig
 
 
@@ -446,29 +481,35 @@ with tab_init:
         skills_view(task_ids)
         section_b_view(task_ids)
 
-        # Scores and the expected answer reveal the author key: only shown where it exists
-        # locally (it isn't committed until labeling is done), so labelers never see them.
-        if iid and author_key is not None:
-            k = author_key.set_index("initiative_id").loc[iid]
-            with st.expander("Expected answer (gold set draft) and score"):
-                exp = k.expected_tasks.split(";")
-                st.markdown("**Tasks:** " + ", ".join(
-                    f"{t} {leaves.set_index('id').loc[t, 'name']}" for t in exp))
-                st.markdown("**Skills:** " + k.expected_skills.replace(";", ", "))
-                if k.author_note:
-                    st.caption(k.author_note)
+        # The labelers' answers and the per-initiative score; shown once labeling is finished.
+        labels = load_labels()
+        if iid and len(labels) >= 2:
+            info = leaves.set_index("id")
+            with st.expander("What the two labelers said, and the score"):
+                for name, df in labels.items():
+                    r = df.loc[iid]
+                    tasks = [t.strip().zfill(3) for t in r.tasks.replace(",", ";").split(";")
+                             if t.strip()]
+                    st.markdown(f"**{name}:** " + ", ".join(
+                        f"{t} {info.loc[t, 'name']}" if t in info.index else t for t in tasks)
+                        + f"  \n<span style='opacity:.7'>Skills: "
+                          f"{r.skills.replace(';', ', ')}</span>", unsafe_allow_html=True)
+                    if r.notes:
+                        st.caption(f"{name}'s note: {r.notes}")
                 if EVAL_BY_INIT.exists():
                     b = pd.read_csv(EVAL_BY_INIT)
                     b = b[(b.initiative_id == iid) & (b.level == "tasks")]
                     pipe = b[b.method.str.contains("chosen on dev")]
                     base = b[b.method.str.startswith("baseline")]
+                    hum = b[b.method.str.startswith("human")]
                     if len(pipe) and len(base):
                         p, q = pipe.iloc[0], base.iloc[0]
                         x, y, z = st.columns(3)
-                        x.metric("F1 (pipeline)", f"{p.f1:.2f}",
+                        x.metric("F1 (pipeline, mean over labelers)", f"{p.f1:.2f}",
                                  f"{p.f1 - q.f1:+.2f} vs baseline")
-                        y.metric("Precision", f"{p.precision:.2f}")
-                        z.metric("Recall", f"{p.recall:.2f}")
+                        y.metric("Baseline F1", f"{q.f1:.2f}")
+                        if len(hum):
+                            z.metric("Labelers agree (F1)", f"{hum.f1.iloc[0]:.2f}")
 
 with tab_score:
     scores = load_scores()
@@ -478,8 +519,12 @@ with tab_score:
         gold = scores.gold.iloc[0]
         if "provisional" in gold:
             st.warning("**Provisional scores.** The gold labels are still the author's draft; "
-                       "they become final once both labelers' answers are adjudicated.",
+                       "they become final once both labelers' answers are in.",
                        icon=":material/pending:")
+        elif "labelers" in gold:
+            st.info("Scored against **each labeler separately** (Sid, Vish), then averaged. The "
+                    "dashed line is how well the two labelers agree with each other.",
+                    icon=":material/group:")
         test = scores[scores.split == "test"]
         best = test[test.method.str.contains("chosen on dev")].iloc[0]
         base = test[test.method.str.startswith("baseline")].iloc[0]
@@ -492,6 +537,10 @@ with tab_score:
         st.plotly_chart(score_chart(test), width="stretch", config={"displayModeBar": False})
         st.caption("Every method was tuned on the 10 dev initiatives only; the highlighted one "
                    "was chosen on dev before the test set was scored.")
+        if SKILL_SCORES():
+            sk, hs = SKILL_SCORES()
+            st.caption(f"Skills (Vish's affinity table v0, untuned): test F1 {sk:.2f}; the two "
+                       f"labelers agree at {hs:.2f}.")
         with st.expander("Table view: dev and test"):
             st.dataframe(scores[["method", "split", "initiatives", "micro_precision",
                                  "micro_recall", "micro_f1", "macro_f1"]]

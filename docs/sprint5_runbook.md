@@ -15,8 +15,8 @@ contact is also now Abhi's.
 | `label_assignment.csv` | Who labels what: **Sid and Vish each label all 30, blind**. Abhisek wrote the initiatives and the draft key, so he does not label (decided 2026-11-20) |
 | `labeling/<name>.xlsx` | Blind labeling workbooks (Label / Tasks / Skills / Instructions sheets) |
 | `adjudicate.csv` | Written by the agreement step: labels both chose, and who chose each disputed one |
-| `adjudicate.xlsx` | **The meeting sheet:** one row per initiative, lowest agreement first, with its text, the tasks (with names) both chose, each labeler's extras and notes. Fill `final_tasks`, `final_skills`, `decision_notes`. Never overwritten once a final cell is filled |
-| `gold.csv` | The final labels (`make_gold`). Replaces the author key in every score once it exists |
+| `adjudicate.xlsx` | *Optional, not used in Sprint 5 (we scored per labeler instead).* **The meeting sheet:** one row per initiative, lowest agreement first, with its text, the tasks (with names) both chose, each labeler's extras and notes. Fill `final_tasks`, `final_skills`, `decision_notes`. Never overwritten once a final cell is filled |
+| `gold.csv` | *Optional:* adjudicated labels (`make_gold`). If it exists, it replaces the per-labeler scoring everywhere |
 
 Tasks are the 46 leaf ids of the final taxonomy (`reports/sprint4_onet_final_leaves.csv`).
 Skills are the 35 O*NET Skills for now. Swap them for Section B's skill ids once confirmed
@@ -25,8 +25,8 @@ Skills are the 35 O*NET Skills for now. Swap them for Section B's skill ids once
 ```bash
 python -m src.initiatives.make_label_sheets   # validates ids/skills, writes workbooks (don't re-run after labeling starts)
 python -m src.initiatives.agreement           # after labeling: reports/sprint5_label_agreement.csv + adjudicate.csv/.xlsx
-python -m src.initiatives.make_gold           # after the meeting: adjudicate.xlsx -> gold.csv (refuses if any row is unfinished)
-python -m src.initiatives.evaluate_mapping && python -m src.report.build_eval_xlsx   # re-score on the final labels
+python -m src.initiatives.make_gold           # optional, after an adjudication meeting: adjudicate.xlsx -> gold.csv
+python -m src.initiatives.evaluate_mapping --skill-map <task_skill_map.csv> && python -m src.report.build_eval_xlsx
 ```
 
 **Labeler agreement (Sid vs Vish, 30 initiatives, 2026-11-20):** task F1 **0.53** (Jaccard 0.39),
@@ -48,20 +48,26 @@ jupyter notebook notebooks/sprint5_evaluation.ipynb
 3. **Choose:** thresholds and the matcher are chosen on the **10 dev initiatives only**
    (`reports/sprint5_task_params.json`). Test is scored once, afterwards.
 
-Results on 20 test initiatives against the **provisional** author key (re-run after adjudication):
+Results on the 20 test initiatives. Each method is scored against **Sid's and Vish's labels
+separately** (not adjudicated), then averaged; the matcher was re-chosen on dev against the same
+labels (`llm_pick`, dev F1 0.73):
 
 | Method | Precision | Recall | F1 |
 |---|---|---|---|
-| Baseline: whole initiative, top-4 leaves | 0.54 | 0.58 | 0.56 |
-| Decompose + centroid | 0.80 | 0.60 | 0.68 |
-| Decompose + statements | 0.58 | 0.60 | 0.59 |
-| **Decompose + llm_pick** (chosen on dev) | **0.77** | **0.80** | **0.78** |
+| Baseline: whole initiative, top-3 leaves | 0.46 | 0.47 | 0.46 |
+| Decompose + centroid | 0.62 | 0.56 | 0.59 |
+| Decompose + statements | 0.53 | 0.53 | 0.53 |
+| **Decompose + llm_pick** (chosen on dev) | **0.60** | **0.78** | **0.67** |
+| *Human agreement (Sid vs Vish)* | | | *0.52* |
 
-These are the Claude Opus 5.5 numbers (60 calls, about $0.74). The earlier Groq run is archived in
-`reports/sprint5_groq/`: llm_pick got test F1 0.70 (P 0.64, R 0.77). Sheet `S5_LLM_Compare` has both.
-
-**Backup skill list:** the 35 O*NET Skills (`ONET_SKILLS` in `src/initiatives/common.py`). The
-gold set's skill labels use them until Section B's taxonomy is confirmed.
+- **By gold set** (`reports/sprint5_eval_by_gold.csv`): llm_pick scores 0.82 against Sid and
+  0.52 against Vish. The strict bracket (tasks both chose) gives 0.56; the lenient bracket
+  (tasks either chose) gives 0.76.
+- **Skills** (Vish's v0 table, untuned; `--skill-map` from branch `sprint5-affinity`): test F1
+  0.28, against labeler agreement of 0.36.
+- **Archives:** the earlier draft-key results are in `reports/sprint5_draftkey/` (Claude: 0.78
+  vs baseline 0.56), and the Groq run is in `reports/sprint5_groq/` (0.70, same draft key).
+- **No new LLM calls** were needed: everything was cached.
 
 ## 3. Demo app — `demo/`
 ```bash
@@ -81,9 +87,9 @@ streamlit run demo/app.py
   statement). Until `task_skill_map.csv` exists, skills come from
   `demo/data/task_skill_map_sample.csv` (`python -m src.demo.sample_skill_map`, meaning similarity
   only) under a "Sample data" banner; `evaluate_mapping` never reads the sample.
-  The expected answer and per-initiative score appear only where `author_key.csv` exists locally.
+  "What the two labelers said" shows Sid's and Vish's labels and the per-initiative score.
 - **How good is it?:** test F1 per method (chosen-on-dev method highlighted), P/R tiles, dev/test
-  table and Sprint 5 LLM token use. Marked provisional until `gold.csv` exists.
+  table and Sprint 5 LLM token use, with human agreement as a dashed line; scored per labeler.
 
 **Week-2 hand-off contract.** Drop these files in `demo/data/` and the app uses them
 automatically:
@@ -99,11 +105,11 @@ automatically:
 python -m src.report.build_eval_xlsx                 # reports/evaluation.xlsx, now with S5_* sheets
 python -m src.report.build_eval_xlsx --include-key   # also the sheets that reveal expected answers
 ```
-Sprint 5 sheets: `S5_Initiatives`, `S5_Label_Agreement`, `S5_Task_Eval`, `S5_Task_By_Initiative`,
+Sprint 5 sheets: `S5_Initiatives`, `S5_Label_Agreement`, `S5_Task_Eval`, `S5_Eval_By_Gold`, `S5_Task_By_Initiative`,
 `S5_Activities`, `S5_Task_Errors`, `S5_Skill_Eval`, `S5_Task_Skill_Map`. A sheet whose input
-doesn't exist yet is listed as pending on the Summary sheet. Until `data/initiatives/gold.csv`
-exists, sheets that reveal expected answers are left out unless `--include-key` is passed, so the
-workbook can be shared without un-blinding labelers.
+doesn't exist yet is listed as pending on the Summary sheet. `S5_Eval_By_Gold` has every method
+against each labeler and the strict/lenient brackets. Sheets that reveal expected answers were
+held back until labeling was finished; now that both labelers are done they are included.
 
 Demo script: [`docs/sprint5_demo_script.md`](sprint5_demo_script.md). Backup screenshots are in
 `docs/demo_screens/`. Rebuild them after app changes by running the app and re-capturing

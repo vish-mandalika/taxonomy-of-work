@@ -3,22 +3,22 @@
   "matchers": {
     "centroid": {
       "threshold": 0.55,
-      "second_margin": 0.06,
-      "dev_f1": 0.6486
+      "second_margin": 0.04,
+      "dev_f1": 0.6401
     },
     "statements": {
       "threshold": 0.475,
-      "second_margin": 0.04,
-      "dev_f1": 0.6024
+      "second_margin": null,
+      "dev_f1": 0.5836
     },
     "llm_pick": {
       "threshold": null,
       "second_margin": null,
-      "dev_f1": 0.8
+      "dev_f1": 0.7311
     }
   },
   "tuned_on": "dev (10 initiatives)",
-  "gold": "data/initiatives/author_key.csv (provisional: not yet double-labeled)",
+  "gold": "labelers Sid & Vish, scored separately and averaged (not adjudicated)",
   "prompt_versions": [
     "initiative-decompose-v1",
     "task-pick-v1"

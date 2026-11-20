@@ -622,3 +622,138 @@ contact is still open.
 - **The stronger model mostly raised precision** (0.64 → 0.77) with the same prompts. Claude
   writes more specific activities, which the matcher maps more cleanly.
 - **Per-example claims in demo scripts go stale.** Re-check them after any model change.
+
+## 2026-11-20 — #17 Sprint 5: task–skill affinity table, steps 1–3 (Vish)
+
+**Tool:** Claude Code. **LLM:** none. No LLM API calls, so no tokens. Embeddings come from the
+local MiniLM model (`topics.model`).
+
+**Standing rules for the session (summary):**
+- Stay blind to the initiative gold labels and the pipeline's predictions.
+- Don't modify Abhi's modules; new code goes in `src/mapping/`, plus a `mapping:` block in config.
+- Every DB write gets a `--dry-run`.
+- Use the existing MiniLM model and embeddings, with no LLM calls.
+- Plan first, and wait for an OK before writing each step.
+
+### Step 1: statement → nearest O*NET task (`src/mapping/onet_match.py`)
+**Prompt (verbatim):**
+> _[paste step 1 prompt]_
+
+**Follow-up (verbatim):**
+> _[paste the reply: `leaf` naming, `hierarchy_id` column, 4-decimal guard]_
+
+**What was done:**
+- Table `statement_onet_match`: the top-1 O*NET task by cosine for each of the 2,034 statements
+  in `hierarchy_leaf_membership`, with the 3-digit `leaf`, a constant `hierarchy_id`, the task
+  ID, its SOC code and the cosine.
+- Same method as `onet_eval_final`. DB `onet_tasks` and the eval's Excel set were identical
+  (18,838 tasks). The task embeddings are cached in `data/cache/mapping/`.
+- A guard refuses to write unless the share of **all** 2,983 embedded statements with
+  cosine ≥ 0.5 reproduces the eval's `recognised_share` (0.9621). It did, to 4 decimals.
+
+**Lessons:**
+- **Check what a reference number was computed over.** The eval's "recognised" figure covers
+  all embedded statements, not just leaf statements. Its "core-only" variant is core +
+  provisional.
+- **A cosine of 0.5 is a loose cut.** 97% of leaf statements clear it. Single top-1
+  occupations are scattered: leaf 044 matches 43 occupations across 56 statements, and leaf
+  000's 15 statements match 15 different occupations.
+
+### Step 2: per (leaf, skill) signals (`src/mapping/signals.py`)
+**Prompt (verbatim):**
+> _[paste step 2 prompt, including the prior change]_
+
+**Follow-up (verbatim):**
+> _[paste the reply: single `mapping.min_sim`, `prior_min_weight` 0.5, gate on rated weight]_
+
+**What was done:**
+- Table `task_skill_signals` (46 × 35).
+- **semantic** = cosine between the leaf centroid (all members) and "Name: definition" from
+  the Content Model Reference.
+- **prior** = the O*NET importance (IM, centred per skill) of the matched occupations, weighted
+  by match weight w = max(0, cosine − 0.5).
+  - It's NULL when the rated weight is below `prior_min_weight` = 0.5. That cut sits in the gap
+    between leaf 000 (0.29) and leaf 015 (0.74).
+  - Only leaf 000 is NULL; its top matches were Medical Records Specialists and Tutors.
+  - Gating on rated instead of total weight moved no leaf across the cut-off.
+- **cooc** is NULL for now.
+
+**Results:**
+- Semantic and prior barely agree: Spearman 0.11 pooled, with a per-leaf median of 0.06, and
+  17 of 45 leaves negative.
+- They agree on concrete leaves (050 electrical, 042 training) but diverge on abstract ones.
+  For 011 (medical records), semantic misses Writing, while prior reflects the nurses' skill
+  profile.
+
+**Lessons:**
+- **The exclusion filters were no-ops.** All IM rows have `recommend_suppress = 'N'`, and O*NET
+  only fills `not_relevant` for LV. Report "removed 0 rows" rather than assume the filter did
+  something.
+- **A total-weight gate measures amount, not quality.** Mean w per statement is reported
+  alongside, because total weight grows with leaf size.
+
+### Step 3: affinity table (`src/mapping/affinity.py`)
+**Prompt (verbatim):**
+> _[paste step 3 prompt, including the semantic-centring change]_
+
+**Follow-up (verbatim):**
+> _[paste the reply: `task_id` in the CSV and DB, `hierarchy_id` in the DB, contract note]_
+
+**What was done:**
+- Semantic is centred per skill (minus its mean over the 46 leaves).
+- Each signal is min-max normalised within each leaf.
+- score = 0.5 × semantic + 0.5 × prior. The weights are **untuned**, and cooc has weight 0.
+- Outputs: `demo/data/task_skill_map.csv` (`task_id, skill, score, evidence`) and table
+  `task_skill_map` (plus `hierarchy_id`, `weights_version`, `created_at`).
+- Asserts before writing: 1,610 rows, unique keys, valid task IDs and skills, finite scores.
+  The CSV is read back the way the consumers read it.
+
+**Results:**
+- Centring removes the hub skills from raw semantic. The number of leaves with each skill in
+  their top 5:
+  - Monitoring: 22 → 8;
+  - Operations Analysis: 19 → 9;
+  - Management of Material Resources: 12 → 3;
+  - Equipment Selection: 12 → 7.
+- Writing, Speaking, Active Listening and Reading Comprehension move into leaves where they fit,
+  such as 011 (documentation).
+
+**Lessons:**
+- **Centring also lifts skills that are low everywhere.** Programming enters the centred top 5
+  for 020 (accounting) and 042 (training) on differences of about 0.05. Below the first one or
+  two skills, centred semantic differences are within noise.
+- **Per-leaf min-max hides weak evidence.** Every task's best skill scores near 1.0. Leaf 000
+  (polygraph) scores Active Listening at 1.0 from a raw semantic of 0.11 and no O*NET prior.
+  Scores rank skills **within** a task, but `demo/app.py` and `evaluate_mapping` **sum** them
+  across tasks, so weak tasks count as much as strong ones.
+
+**Follow-up (verbatim):**
+> _[paste the normalisation change: `mapping.normalize: global | per_leaf`]_
+
+**What was done:**
+- Added `mapping.normalize`. `global` is the percentile rank of each signal across all its
+  non-NULL rows (all 46 leaves), after per-skill centring. `per_leaf` is the old min-max, kept
+  for the ablation.
+- Both are computed in every run, and the check report shows them side by side. The CSV and
+  table are written with `global`. `weights_version` now ends in `|normalize=global`.
+- Weights, renormalisation and the evidence format are unchanged, except that the evidence
+  shows `pct` instead of the per-leaf `norm`.
+
+**Results:**
+- Each leaf's max score: min 0.354, median 0.934, max 0.996 under `global`; min 0.770,
+  median 0.938, max 1.000 under `per_leaf`.
+- Leaf 000's best skill (Active Listening) drops from 1.000 to 0.354. The next lowest are
+  018 (0.675) and 040 (0.694).
+- Within-leaf top 5s barely change. The hub counts move by 2 leaves at most.
+- Programming is still 5th for 020 under both. For 042 it is out of the top 5 under both
+  (18th global, 12th per_leaf).
+
+**Lessons:**
+- **Global ranks mainly fix leaf 000.** The median leaf max hardly moves (0.934 vs 0.938).
+  A generic leaf such as 049 ("Perform other duties as assigned") still has a best skill at
+  0.83, so weak but non-NULL evidence is only partly down-weighted.
+- **Normalisation doesn't fix Programming in 020.** That comes from the centred semantic
+  signal, not from the scaling.
+
+**Next:** tune the weights and top-n on the dev initiatives once the gold set is adjudicated,
+and compare `global` with `per_leaf` there. Then build cooc.

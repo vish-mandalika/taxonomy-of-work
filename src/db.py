@@ -229,6 +229,22 @@ def ensure_task_skill_signals_table(con):
         )""")
 
 
+def ensure_task_skill_map_table(con):
+    """Task-skill affinity (src/mapping/affinity.py); same columns as demo/data/task_skill_map.csv
+    plus hierarchy_id, weights_version and created_at."""
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS task_skill_map (
+            task_id         VARCHAR NOT NULL,   -- 3-digit leaf id, same value as `leaf` elsewhere
+            skill           VARCHAR NOT NULL,   -- O*NET skill name, as in ONET_SKILLS
+            score           DOUBLE NOT NULL,    -- weighted sum of per-leaf min-max signals, in [0, 1]
+            evidence        VARCHAR NOT NULL,
+            hierarchy_id    VARCHAR NOT NULL,
+            weights_version VARCHAR NOT NULL,
+            created_at      TIMESTAMP,
+            PRIMARY KEY (task_id, skill)
+        )""")
+
+
 def ensure_statements_table(con):
     con.execute("""
         CREATE TABLE IF NOT EXISTS statements (

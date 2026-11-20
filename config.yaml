@@ -167,3 +167,10 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
   signals:                  # python -m src.mapping.signals: per (leaf, skill) semantic + O*NET prior
     content_model: data/onet/Content Model Reference.xlsx   # skill definitions for the semantic signal
     check_report: reports/sprint5_signals_check.md
+  weights: {semantic: 0.5, prior: 0.5, cooc: 0.0}   # UNTUNED, provisional: combination of per-leaf min-max signals
+  weights_label: untuned-v0 # first part of task_skill_map.weights_version
+  semantic_center: per_skill  # per_skill: semantic minus the skill's mean over the 46 leaves before combining | none
+  normalize: global         # global: percentile rank of each signal over all its non-NULL rows (all leaves) | per_leaf: min-max within each leaf (ablation)
+  affinity:                 # python -m src.mapping.affinity: task-skill affinity table
+    map_csv: demo/data/task_skill_map.csv           # hand-off file read by demo/app.py and src.initiatives.evaluate_mapping
+    check_report: reports/sprint5_affinity_check.md

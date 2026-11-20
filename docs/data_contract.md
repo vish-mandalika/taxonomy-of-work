@@ -319,6 +319,48 @@ the whole table. The skills are the 35 `ONET_SKILLS` (`src/initiatives/common.py
 
 Check report: `reports/sprint5_signals_check.md`.
 
+### task_skill_map
+
+The task–skill affinity table (`python -m src.mapping.affinity`): one row per (task, O*NET
+skill), so 46 × 35 = 1,610 rows. PK `(task_id, skill)`. Each write replaces the whole table.
+
+It is also written as the hand-off file **`demo/data/task_skill_map.csv`**, which
+`demo/app.py`, `src/initiatives/evaluate_mapping.py` and `src/report/build_eval_xlsx.py` read.
+The CSV has exactly the columns `task_id, skill, score, evidence`, UTF-8 encoded. The DB table
+adds `hierarchy_id`, `weights_version` and `created_at`.
+
+| Column | Meaning |
+|---|---|
+| `task_id` | **The same 3-digit leaf ID as `leaf`** in `statement_onet_match` and `task_skill_signals` (`'004'`). It is named `task_id` here to match the CSV that the Sprint 5 consumers read |
+| `skill` | O*NET skill name, exactly as in `ONET_SKILLS` |
+| `score` | Affinity in [0, 1], rounded to 4 decimals (see below) |
+| `evidence` | Text: raw and centred semantic with its percentile (`pct`, under `normalize: global`) or per-leaf `norm`; the prior in centred-IM units, with the leaf's top 2 rated occupations by match weight (title, SOC, contributing statements); cooc; and any weight renormalisation |
+| `hierarchy_id` | DB only: the current `topic_nodes` hierarchy |
+| `weights_version` | DB only: `<mapping.weights_label>\|semantic=…,prior=…,cooc=…\|center=…\|normalize=…`, e.g. `untuned-v0\|semantic=0.5,prior=0.5,cooc=0\|center=per_skill\|normalize=global` |
+| `created_at` | DB only: UTC write time |
+
+**How the score is built:**
+1. Semantic is centred per skill (minus that skill's mean over the 46 leaves;
+   `mapping.semantic_center`).
+2. Each signal is normalised to [0, 1] (`mapping.normalize`):
+   - **`global`** (written): the percentile rank of the signal across all its non-NULL rows,
+     over all 46 leaves × 35 skills (ties averaged);
+   - `per_leaf` (ablation only): min-max within each leaf across its 35 skills.
+3. score = Σ weight × normalised signal over the signals that are present, with the weights
+   renormalised over them (`mapping.weights`, currently **untuned**: semantic 0.5, prior 0.5,
+   cooc 0). Leaf 000 has no prior, so it is scored on semantic alone, and its evidence says so.
+4. Under `global`, scores are comparable **across** tasks: a task with weak evidence keeps
+   low scores (leaf 000's best skill is 0.35). Under `per_leaf`, every task's best skill
+   scores near 1, however weak its evidence.
+
+**Asserted before every write:**
+- exactly 46 × 35 rows, with unique `(task_id, skill)`;
+- every `task_id` is 3 characters and a current leaf ID;
+- every `skill` is in `ONET_SKILLS`;
+- every score is finite.
+
+The CSV is read back after writing. Check report: `reports/sprint5_affinity_check.md`.
+
 ## Notes for Section B (skills)
 
 `qualifications` holds USAJobs `requirementsQualifications` with HTML stripped and

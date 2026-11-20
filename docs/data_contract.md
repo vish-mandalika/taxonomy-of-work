@@ -301,7 +301,7 @@ the whole table. The skills are the 35 `ONET_SKILLS` (`src/initiatives/common.py
 | `prior` | O*NET importance of the skill in the occupations the leaf's statements match (`statement_onet_match`). It is the mean of centred IM, weighted by each occupation's match weight. NULL when `prior_weight_rated` < `mapping.prior_min_weight` |
 | `prior_weight_rated` | The gate: the sum of match weights w = max(0, cosine − `mapping.min_sim`) over the leaf's statements matched to occupations **rated** on the skill |
 | `prior_weight_total` | The same sum over **all** the leaf's statements, including occupations without ratings |
-| `cooc` | Co-occurrence signal. NULL until that step is built |
+| `cooc` | Co-occurrence signal. **NULL for Sprint 5**: dropped by the pre-registered stop rule, because posting-skill tags were judged only 39% / 24% precise against the ≥ 60% required (`reports/sprint5_cooc_decision.md`) |
 | `prior_evidence` | The top 2 rated occupations by match weight, with their share of the leaf's total weight. For a NULL prior, it gives the reason |
 | `created_at` | UTC write time |
 

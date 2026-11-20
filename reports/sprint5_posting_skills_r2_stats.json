@@ -1,0 +1,26 @@
+{
+  "settings_hash": "1d7ee7122f0c",
+  "groups": 451,
+  "after": {
+    "0.35": {
+      "median_tags": 3.0,
+      "mean_tags": 3.53880266075388,
+      "zero_tag_groups": 29
+    },
+    "0.40": {
+      "median_tags": 2.0,
+      "mean_tags": 2.574279379157428,
+      "zero_tag_groups": 62
+    },
+    "0.45": {
+      "median_tags": 1.0,
+      "mean_tags": 1.6385809312638582,
+      "zero_tag_groups": 145
+    },
+    "0.50": {
+      "median_tags": 0.0,
+      "mean_tags": 0.8625277161862528,
+      "zero_tag_groups": 249
+    }
+  }
+}

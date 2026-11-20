@@ -757,3 +757,97 @@ local MiniLM model (`topics.model`).
 
 **Next:** tune the weights and top-n on the dev initiatives once the gold set is adjudicated,
 and compare `global` with `per_leaf` there. Then build cooc.
+
+## 2026-11-20 — #18 Sprint 5: posting skill tags for cooc (step 4a), dropped by stop rule (Vish)
+**Tool:** Claude Code. **Pipeline LLM calls:** none. **LLM as judge:** yes. Claude, in the Claude
+Code session, judged both hand-check samples blind; this was not an API call from the pipeline.
+**Tokens:** not logged (session usage, not `reports/token_log.csv`).
+
+**Standing rules:** the same as #17. Plan first, dry run before writing, new code only in
+`src/mapping/`, config changes only in `mapping:`, and stay blind to the gold labels.
+
+### 4a: posting → skill tags (`src/mapping/posting_skills.py`)
+**Prompt (verbatim):**
+> _[paste step 4a prompt]_
+
+**Follow-ups (verbatim):**
+> _[paste plan OK + sample cap of 3 tagged per group]_
+> _[paste instruction filter + max_skills_per_sentence: 1]_
+> _[paste keep pattern + `submit` fix + clause split + long-dropped list]_
+> _[paste splitter fix + freeze]_
+
+**What was done:**
+- **Input:** the qualifications text of the 451 postings in the leaf hierarchy, giving 451 posting
+  groups (none are duplicates).
+- **Units:**
+  - split into sentences, including a split at a missing space (".This");
+  - then into clauses at ";";
+  - short units dropped (`min_words`);
+  - boilerplate dropped (units in 10 or more groups);
+  - instruction text dropped by pattern, with `specialized experience` as a keep pattern.
+- **Matching:** MiniLM embeddings against the 35 O*NET skill texts. Each unit counts only for its
+  best skill, and a group is tagged when that cosine is ≥ tau.
+- **Reporting and freeze:** the report covers tau 0.35 / 0.40 / 0.45 / 0.50, with before/after
+  tables. The settings were frozen with a hash (`a4ec88b9d70f`) before the hand check.
+
+### Judging round 1 (`src/mapping/posting_skills_judge.py`)
+**Prompt (verbatim):**
+> _[paste the blind-judging prompt]_
+
+**Follow-ups (verbatim):**
+> _[paste the 20 human labels]_
+> _[paste merge request]_
+> _[paste cosine bands + move scripts into src/mapping/]_
+
+**What was done:**
+- **Blind copy:** row id, skill, O*NET definition and sentence only, shuffled (seed 42). The row
+  ids were assigned after the shuffle so their order can't leak the tagging.
+- **LLM judge:** the LLM answered y/n for each row, with a note category and a reason of at most
+  15 words.
+- **Human check:** 20 rows (10 tagged, 10 untagged, seed 7), labelled before the LLM's answers
+  were shown.
+
+**Results:**
+- Precision **16/41 = 39%** (26–54%).
+- Human vs LLM: **18/20, kappa 0.62**.
+- The main error is "mentions topic but doesn't ask for the skill" (14 of the 25 wrong tags).
+
+### Fix round + round 2
+**Prompt (verbatim):**
+> _[paste the fix-round prompt with the stop rule]_
+
+**What was done:**
+- **General rules added:**
+  - headings (units ending in ":") always dropped, even when a keep pattern matches;
+  - series names dropped;
+  - `min_words` raised from 3 to 6;
+  - nine eligibility and condition-of-employment patterns added.
+- **Refrozen:** new settings hash `1d7ee7122f0c`.
+- **Fresh sample** (seed 43), judged blind by the LLM with the same procedure. There was no human
+  re-check; the judge had been validated in round 1.
+
+**Results:**
+- Precision **8/33 = 24%** (13–41%). The median is 2 tags per group.
+- The stop rule (precision ≥ 60% and median tags ≥ 2) **fails on precision → drop cooc**.
+
+### Decision
+**Prompt (verbatim):**
+> _[paste the decision prompt]_
+
+`task_skill_signals.cooc` stays NULL and `mapping.weights.cooc` stays 0. Step 4b is not built.
+Details are in `reports/sprint5_cooc_decision.md`.
+
+**Lessons:**
+- **Pre-register the stop rule and freeze the settings before judging.** Without the freeze,
+  every round invites one more filter tweak.
+- **A blind LLM judge, checked against a human on a stratified subset, is a cheap precision
+  check.** But it judges the sentence, not the posting, and it knew the round-1 results by
+  round 2.
+- **Filtering fixes the noise, not the core problem.** Instruction-text errors fell (6 → 3), but
+  the main error didn't change: qualifications describe O*NET Knowledge, credentials and
+  experience more than Skills.
+- **Embedding similarity confuses topic with requirement.** A sentence about tools sits near
+  Equipment Selection without asking anyone to choose tools.
+
+**Next:** none for cooc in Sprint 5. If it's revisited, try tagging O*NET Knowledge domains or a
+larger posting set, using the same frozen-settings, blind-judging procedure.

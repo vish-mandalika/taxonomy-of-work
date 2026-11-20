@@ -49,8 +49,8 @@ SAMPLE_COLS = ["posting_id", "skill", "cosine", "best_sentence", "tagged", "corr
 
 
 def cooc_settings_hash(cc):
-    """Fingerprint of the frozen mapping.cooc settings (all keys except the report paths)."""
-    frozen = {k: v for k, v in cc.items() if k not in ("check_report", "sample_report")}
+    """Fingerprint of the frozen mapping.cooc settings (all keys except the *_report paths)."""
+    frozen = {k: v for k, v in cc.items() if not k.endswith("_report")}
     return hashlib.sha256(json.dumps(frozen, sort_keys=True).encode("utf-8")).hexdigest()[:12]
 
 
@@ -142,7 +142,9 @@ def main():
     taus = [float(t) for t in cc["taus"]]
     k = cc.get("max_skills_per_sentence")
     k = int(k) if k else None
-    patterns = [(p, re.compile(p, re.IGNORECASE)) for p in cc.get("instruction_patterns") or []]
+    # heading patterns cannot be overridden by instruction_keep_patterns; instruction patterns can
+    patterns = ([(p, re.compile(p, re.IGNORECASE), False) for p in cc.get("heading_patterns") or []]
+                + [(p, re.compile(p, re.IGNORECASE), True) for p in cc.get("instruction_patterns") or []])
     rng = np.random.default_rng(int(cc["seed"]))
     con = duckdb.connect(cfg["db_path"], read_only=True)
     n_postings, g = load_groups(con)
@@ -160,6 +162,16 @@ def main():
     n_units = sum(map(len, raw))
     kept = [[s for s in ss if len(s.split()) >= min_words] for ss in raw]
     n_short = n_units - sum(map(len, kept))
+    prev_min = int(cc.get("min_words_report_from") or min_words)       # report units newly dropped by min_words
+    newly, newly_orig = Counter(), {}
+    for ss in raw:
+        short = [x for x in ss if prev_min <= len(x.split()) < min_words]
+        for x in short:
+            newly_orig.setdefault(normalise(x), x)
+        for n in {normalise(x) for x in short}:
+            newly[n] += 1
+    newly_inst = sum(1 for ss in raw for x in ss if prev_min <= len(x.split()) < min_words)
+    newly_scored = sorted(n for n, c in newly.items() if c < bp_min)   # would not have been boilerplate
     norm = [[normalise(s) for s in ss] for ss in kept]
     df_groups = Counter(n for ns in norm for n in set(ns))
     inst = Counter(n for ns in norm for n in ns)
@@ -177,13 +189,14 @@ def main():
 
     # ---- instruction filter (on the post-boilerplate unique sentences)
     keep_pats = [(p, re.compile(p, re.IGNORECASE)) for p in cc.get("instruction_keep_patterns") or []]
-    match = {p: [s for s in sents if rx.search(s)] for p, rx in patterns}
+    match = {p: [s for s in sents if rx.search(s)] for p, rx, _ in patterns}
     first_hit, saved = {}, {}                 # dropped -> first pattern; kept by a keep pattern -> first pattern
     for s in sents:
-        hit = next((p for p, rx in patterns if rx.search(s)), None)
+        hit = next(((p, ov) for p, rx, ov in patterns if rx.search(s)), None)
         if hit is None:
             continue
-        if any(rx.search(s) for _, rx in keep_pats):
+        hit, overridable = hit
+        if overridable and any(rx.search(s) for _, rx in keep_pats):
             saved[s] = hit
         else:
             first_hit[s] = hit
@@ -191,11 +204,11 @@ def main():
     after_sents = [[s for s in gs if s not in instr] for gs in before_sents]
     clip = lambda s, n=180: first_orig[s][:n].replace("|", "/")
     pat_rows = []
-    for p, _ in patterns:
+    for p, _, ov in patterns:
         m = match[p]
         d = [s for s in m if first_hit.get(s) == p]
         ex = [d[j] for j in sorted(rng.choice(len(d), size=min(3, len(d)), replace=False))] if d else []
-        pat_rows.append({"pattern": f"`{p}`", "sentences matched": len(m), "dropped (first match)": len(d),
+        pat_rows.append({"pattern": f"`{p}`", "keep can override": "yes" if ov else "no", "sentences matched": len(m), "dropped (first match)": len(d),
                          "kept by keep pattern": sum(saved.get(s) == p for s in m),
                          "occurrences in groups (dropped)": sum(df_groups[s] for s in d),
                          "3 dropped examples": " • ".join(clip(s) for s in ex)})
@@ -207,6 +220,8 @@ def main():
                              for p, w, s in long_drop[:40]], columns=["pattern", "words", "sentence"])
     sv = sorted(saved)
     saved_ex = [sv[j] for j in sorted(rng.choice(len(sv), size=min(5, len(sv)), replace=False))] if sv else []
+    newly_ex = ([newly_scored[j] for j in sorted(rng.choice(len(newly_scored), size=min(20, len(newly_scored)),
+                                                            replace=False))] if newly_scored else [])
 
     # ---- embed, score (before = no instruction filter, all skills; after = filter + top-k)
     from sentence_transformers import SentenceTransformer
@@ -280,6 +295,9 @@ def main():
         ("sentences split on ';' into clauses", f"{n_split:,} ({100 * n_split / n_raw:.1f}%)"),
         ("units after the clause split", f"{n_units:,}"),
         (f"units under {min_words} words dropped", f"{n_short:,} ({100 * n_short / n_units:.1f}%)"),
+        (f"  of which newly dropped ({prev_min}-{min_words - 1} words)",
+         f"{newly_inst:,} instances; {len(newly):,} unique, {len(newly_scored):,} of them in < {bp_min} groups "
+         "(would have reached the scorer)"),
         ("unique normalised sentences", f"{nb:,}"),
         (f"boilerplate (in >= {bp_min} groups): unique", f"{len(boiler):,} ({100 * len(boiler) / nb:.1f}%)"),
         ("boilerplate: sentence instances dropped", f"{n_inst_drop:,} of {n_inst:,} ({100 * n_inst_drop / n_inst:.1f}%)"),
@@ -296,13 +314,21 @@ def main():
     md = ["# Sprint 5: posting-group skill tags from qualifications (step 4a check)", "",
           f"- Model `{cfg['topics']['model']}`; skill texts `Name: definition` (as `src.mapping.signals`).",
           "- **before**: every kept sentence counts for every skill; a group has S if any sentence's cosine to S >= tau.",
-          f"- **after**: instruction sentences dropped (`mapping.cooc.instruction_patterns`), and each sentence counts "
+          "- **after**: headings dropped (`mapping.cooc.heading_patterns`, never rescued by a keep pattern) and "
+          f"instruction sentences dropped (`mapping.cooc.instruction_patterns`), and each sentence counts "
           f"only for its top {k or 'all'} skill(s) (`max_skills_per_sentence`); a group has S if a sentence counts "
           "for S with cosine >= tau.",
           "- Dry run only: no DB table written.",
-          f"- **Settings frozen for the hand check** (2026-11-20): `mapping.cooc` settings hash `{settings_hash}` "
-          "(all keys except the report paths). No filter changes before the hand check.", "",
+          f"- **Settings frozen** after this run: `mapping.cooc` settings hash `{settings_hash}` "
+          "(all keys except the `*_report` paths). No filter changes before the hand check.", "",
           "## Counts", "", md_table(counts), "",
+          f"## Units newly dropped by min_words ({prev_min}-{min_words - 1} words)", "",
+          f"{len(newly):,} unique units ({newly_inst:,} instances). {len(newly_scored):,} of them are in fewer than "
+          f"{bp_min} groups, so they would not have been boilerplate; 20 random examples of those (seed), original "
+          "spelling:", "",
+          md_table(pd.DataFrame({"words": [len(n.split()) for n in newly_ex],
+                                 "unit": [newly_orig[n].replace("|", "/") for n in newly_ex]})) if newly_ex else "none",
+          "",
           f"## Most frequent boilerplate sentences (top {len(top_drop)} of {len(boiler):,})", "",
           "`groups` = posting groups containing it; `instances` = total occurrences.", "", md_table(top_drop), "",
           "## Instruction filter", "",
@@ -316,7 +342,7 @@ def main():
           f"### Dropped sentences longer than 25 words ({len(long_drop):,}; "
           f"{'showing the longest 40' if len(long_drop) > 40 else 'all'})", "",
           md_table(long_tbl) if len(long_tbl) else "none", "",
-          "**Residual loss (manual review, 2026-11-20):** about 3 of the 40 longest dropped units contain skill "
+          "**Residual loss (round 1 manual review, 2026-11-20):** about 3 of the 40 longest dropped units contained skill "
           "content (an electrical screen-out element, a contracting-support experience requirement, a legal "
           "experience requirement). The rest are eligibility requirements (degrees, GPA, licensure, bar membership, "
           "time in grade, residency) or application instructions. No extra keep patterns were added.", "",
@@ -333,13 +359,19 @@ def main():
           f"untagged). Tagged rows before the cap: {uncapped}. Groups with fewer than {n_untag} untagged "
           f"candidates: {short_untag}.", ""]
     (ROOT / cc["check_report"]).write_text("\n".join(md), encoding="utf-8")
+    if cc.get("stats_report"):                # machine-readable summary for src.mapping.posting_skills_judge
+        n_t = {t: (np.nan_to_num(G1, nan=-1) >= t).sum(axis=1) for t in taus}
+        stats = {"settings_hash": settings_hash, "groups": len(g),
+                 "after": {f"{t:.2f}": {"median_tags": float(np.median(n)), "mean_tags": float(n.mean()),
+                                        "zero_tag_groups": int((n == 0).sum())} for t, n in n_t.items()}}
+        (ROOT / cc["stats_report"]).write_text(json.dumps(stats, indent=2), encoding="utf-8")
 
     print(counts.to_string(index=False))
     print(pat_rows.drop(columns="3 dropped examples").to_string(index=False))
     print(f"dropped sentences > 25 words: {len(long_drop)}")
     print(tags.drop(columns=["never tagged (before)", "never tagged (after)"]).to_string(index=False))
     print(f"sample: {len(sample)} rows ({int((sample.tagged == 'y').sum())} tagged; {uncapped} tagged before the cap)")
-    print(f"check report -> {cc['check_report']}; sample -> {cc['sample_report']}")
+    print(f"settings hash {settings_hash}; check report -> {cc['check_report']}; sample -> {cc['sample_report']}")
     print("--dry-run: no DB writes")
 
 

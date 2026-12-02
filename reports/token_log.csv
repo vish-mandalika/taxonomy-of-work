@@ -246,3 +246,9 @@ timestamp,sprint,provider,model,input_tokens,output_tokens
 2026-11-18T09:01:11.733508+00:00,sprint5,anthropic,claude-opus-5-5,3108,520
 2026-11-18T09:01:16.649050+00:00,sprint5,anthropic,claude-opus-5-5,3417,512
 2026-11-18T09:01:19.103985+00:00,sprint5,anthropic,claude-opus-5-5,3166,158
+2026-11-20T19:36:26.886381+00:00,sprint5,anthropic,claude-opus-5-5,552,216
+2026-11-20T19:36:34.395090+00:00,sprint5,anthropic,claude-opus-5-5,3016,397
+2026-11-20T19:36:48.162408+00:00,sprint5,anthropic,claude-opus-5-5,486,235
+2026-11-20T19:36:53.578560+00:00,sprint5,anthropic,claude-opus-5-5,3307,172
+2026-12-02T07:36:57.793401+00:00,sprint5,anthropic,claude-opus-5-5,484,253
+2026-12-02T07:37:05.908943+00:00,sprint5,anthropic,claude-opus-5-5,2753,122

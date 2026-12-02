@@ -5,7 +5,8 @@
 Tabs:
   1. Explore the taxonomy  - sunburst of the 46 task leaves (L3 > L2 > leaf), filter by job family
   2. Find tasks            - type any work description, get the closest task leaves
-  3. Initiatives           - an initiative -> its activities, tasks and skills ("Why this skill?")
+  3. Initiatives           - an initiative -> its activities, tasks and skills ("Why this skill?");
+                             typed text runs the full pipeline live on request (Sprint 6)
   4. How good is it?       - test scores per method (reports/sprint5_eval_summary.csv), LLM use
 
 Data: demo/data/taxonomy.json (python -m src.demo.export_taxonomy) and data/initiatives/.
@@ -18,6 +19,8 @@ Week 2 inputs, shown automatically once the files exist:
   (python -m src.demo.sample_skill_map: meaning similarity only).
 """
 import json
+import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +30,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))      # so the app can import the pipeline (src.initiatives.live)
+from src.initiatives.live import OUTSIDE, PARTLY, LiveError, Pipeline  # noqa: E402
 DATA = ROOT / "demo/data"
 INIT_DIR = ROOT / "data/initiatives"
 INITIATIVE_TASKS = DATA / "initiative_tasks.csv"
@@ -44,7 +49,12 @@ SIGNALS = {"semantic": "Meaning similarity", "cooccurrence": "Co-occurrence in p
 EVIDENCE_PCT = {"semantic": r"semantic [^;]*?pct ([0-9.]+)\)",
                 "onet_prior": r"prior [^;]*\(pct ([0-9.]+)\)",
                 "cooccurrence": r"cooc [^;]*?pct ([0-9.]+)\)"}
-DEMO_PICKS = {"T17": "Main example", "T09": "Biggest gain", "T20": "Honest limit"}
+DEMO_PICKS = {"T17": "Main example", "T09": "Biggest gain", "T20": "Honest limit",
+              "X01": "TA example: adopt AI"}
+# Extra demo initiatives (not in the gold set), pre-computed by python -m src.demo.precompute_examples
+EXTRA_INITIATIVES = DATA / "extra_initiatives.csv"
+EXTRA_TASKS = DATA / "extra_tasks.csv"
+EXTRA_ACTIVITIES = DATA / "extra_activities.csv"
 
 # One hue per L3 area, fixed order (validated categorical palette, light surface).
 L3_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]
@@ -72,6 +82,9 @@ def load_taxonomy():
 @st.cache_data
 def load_initiatives():
     inits = pd.read_csv(INIT_DIR / "initiatives.csv", dtype=str)
+    if EXTRA_INITIATIVES.exists():
+        extra = pd.read_csv(EXTRA_INITIATIVES, dtype=str).assign(split="demo (not scored)")
+        inits = pd.concat([inits, extra], ignore_index=True)
     key_path = INIT_DIR / "author_key.csv"
     key = pd.read_csv(key_path, dtype=str).fillna("") if key_path.exists() else None
     return inits, key
@@ -104,8 +117,15 @@ def rank_tasks(text, model_name, centroids):
     return centroids @ v
 
 
-def optional_csv(path):
-    return pd.read_csv(path, dtype={"task_id": str, "initiative_id": str}) if path.exists() else None
+def optional_csv(path, extra=None):
+    """Read a pipeline output, plus the matching pre-computed extra-examples file if present."""
+    if not path.exists():
+        return None
+    df = pd.read_csv(path, dtype={"task_id": str, "initiative_id": str})
+    if extra is not None and extra.exists():
+        df = pd.concat([df, pd.read_csv(extra, dtype={"task_id": str, "initiative_id": str})],
+                       ignore_index=True)
+    return df
 
 
 @st.cache_data
@@ -281,7 +301,7 @@ def section_b_view(task_ids, top=8):
                             unsafe_allow_html=True)
 
 
-def skills_view(task_ids, top=8):
+def skills_view(task_ids, top=7):   # top 7, as tuned on dev (src/mapping/tune.py)
     """Skills for a set of tasks: summed affinity, the three signals, and the evidence behind each."""
     st.markdown("**Skills**")
     m, sample = load_skill_map()
@@ -386,6 +406,62 @@ st.caption(f"A task taxonomy learned from federal (USAJobs) job postings: "
            f"{d['totals']['statements']:,} task statements from {d['totals']['postings']:,} "
            f"postings, grouped into {len(leaves)} tasks, {len(L2)} groups and {len(L3)} areas.")
 
+# ---------- live pipeline (Sprint 6) ----------
+
+@st.cache_resource(show_spinner="Loading the pipeline…")
+def live_pipeline():
+    """The same pipeline as python -m src.run; raises LiveError (e.g. no API key)."""
+    os.chdir(ROOT)                 # the pipeline reads repo-relative paths
+    return Pipeline()
+
+
+def live_status(res):
+    cost = "n/a" if res.cost_usd is None else f"${res.cost_usd:.3f}"
+    usage = (f"{res.api_calls} LLM calls ({res.cache_hits} cached) · "
+             f"{res.input_tokens + res.output_tokens:,} tokens · {cost} · {res.seconds:.0f}s")
+    if res.status == OUTSIDE:
+        st.warning("**Outside our taxonomy.** Few or none of this initiative's activities match a "
+                   "task learned from federal job postings, so no tasks are claimed. "
+                   + usage, icon=":material/block:")
+    elif res.status == PARTLY:
+        st.info(f"**Partly outside our taxonomy.** {len(res.unmatched)} of "
+                f"{res.activities.activity_no.nunique()} activities have no good match "
+                "(shown below). " + usage, icon=":material/rule:")
+    else:
+        st.success("**Full pipeline.** Every activity matched a task. " + usage,
+                   icon=":material/check_circle:")
+
+
+def activities_view(acts, hits):
+    """acts: activity rows (activity_no, activity); hits: {activity_no: [task_id, ...]}."""
+    info = leaves.set_index("id")
+    st.markdown("**Activities the AI found, and the task each one maps to**")
+    lines = []
+    for no, g in acts.groupby("activity_no"):
+        match = "<br>".join(
+            f"&emsp;→ **{t} {info.loc[t, 'name']}** "
+            f"<span style='opacity:.65'>· {info.loc[t, 'l3_name']} › "
+            f"{info.loc[t, 'l2_name']}</span>" for t in hits.get(int(no), [])) \
+            or "&emsp;→ <span style='opacity:.65'>no good match in the taxonomy</span>"
+        lines.append(f"{no}. {g.activity.iloc[0]}<br>{match}")
+    st.markdown("\n".join(lines), unsafe_allow_html=True)
+
+
+def tasks_view(task_ids, scores):
+    info = leaves.set_index("id")
+    task_ids = list(task_ids)
+    st.markdown("**Tasks for this initiative**")
+    if not task_ids:
+        st.caption("No tasks: nothing in the taxonomy fits this initiative well enough.")
+        return []
+    st.dataframe(pd.DataFrame({"Task": task_ids,
+                               "Name": info.loc[task_ids].name.values,
+                               "Area": info.loc[task_ids].l3_name.values,
+                               "Similarity": pd.Series(scores).round(2).values}),
+                 hide_index=True, width="stretch", column_config={"Similarity": SIM_COL})
+    return task_ids
+
+
 tab_explore, tab_search, tab_init, tab_score = st.tabs(
     ["Explore the taxonomy", "Find tasks", "Initiatives", "How good is it?"])
 
@@ -443,36 +519,42 @@ with tab_init:
         text = iid = None
 
     if text:
-        pipeline = optional_csv(INITIATIVE_TASKS)
+        info = leaves.set_index("id")
+        pipeline = optional_csv(INITIATIVE_TASKS, EXTRA_TASKS)
+        live_res = st.session_state.get("live", {}).get(text.strip()) if iid is None else None
         if pipeline is not None and iid in set(pipeline.initiative_id):
             got = pipeline[pipeline.initiative_id == iid].sort_values("score", ascending=False)
-            info = leaves.set_index("id")
-            acts = optional_csv(INITIATIVE_ACTIVITIES)
+            acts = optional_csv(INITIATIVE_ACTIVITIES, EXTRA_ACTIVITIES)
             if acts is not None:
                 a = acts[acts.initiative_id == iid]
-                a = a[a.picked] if "picked" in a else a[a["rank"] == 1]
-                st.markdown("**Activities the AI found, and the task each one maps to**")
-                lines = []
-                for no, g in acts[acts.initiative_id == iid].groupby("activity_no"):
-                    hit = a[a.activity_no == no]
-                    match = "<br>".join(
-                        f"&emsp;→ **{t} {info.loc[t, 'name']}** "
-                        f"<span style='opacity:.65'>· {info.loc[t, 'l3_name']} › "
-                        f"{info.loc[t, 'l2_name']}</span>" for t in hit.task_id) \
-                        or "&emsp;→ <span style='opacity:.65'>no good match in the taxonomy</span>"
-                    lines.append(f"{no}. {g.activity.iloc[0]}<br>{match}")
-                st.markdown("\n".join(lines), unsafe_allow_html=True)
-            st.markdown("**Tasks for this initiative**")
-            st.dataframe(pd.DataFrame({"Task": got.task_id.values,
-                                       "Name": info.loc[got.task_id].name.values,
-                                       "Area": info.loc[got.task_id].l3_name.values,
-                                       "Similarity": got.score.round(2).values}),
-                         hide_index=True, width="stretch", column_config={"Similarity": SIM_COL})
-            task_ids = list(got.task_id)
+                hits = (a[a.picked] if "picked" in a else a[a["rank"] == 1])
+                activities_view(a, {no: list(g.task_id) for no, g in hits.groupby("activity_no")})
+            task_ids = tasks_view(got.task_id, got.score)
+        elif live_res is not None:
+            live_status(live_res)
+            activities_view(live_res.activities,
+                            {int(n): [t for t, nos in zip(live_res.tasks.task_id,
+                                                          live_res.tasks.activities)
+                                      if str(n) in nos.split(";")]
+                             for n in live_res.activities.activity_no.unique()})
+            task_ids = tasks_view(live_res.tasks.task_id, live_res.tasks.score)
         else:
+            go_live = st.button("Map it with the full pipeline (Claude)", type="primary",
+                                icon=":material/auto_awesome:",
+                                help="Splits the text into activities with the LLM and matches "
+                                     "each one, as for the gold-set initiatives. About 2 LLM "
+                                     "calls; answers are cached, so the same text is free.")
+            if go_live:
+                try:
+                    with st.spinner("Asking the LLM for activities and matching them…"):
+                        res = live_pipeline().run(text)
+                    st.session_state.setdefault("live", {})[text.strip()] = res
+                    st.rerun()
+                except LiveError as e:
+                    st.error(f"The full pipeline could not run: {e}", icon=":material/error:")
             st.markdown("**Tasks (baseline: whole-initiative embedding similarity)**")
-            st.caption("Custom text uses the fast baseline. The 30 gold-set initiatives use "
-                       "the full pipeline (activities matched one by one).")
+            st.caption("Fast, no LLM. Press the button above for the full pipeline "
+                       "(activities matched one by one), the method that scored best on test.")
             table = task_table(rank_tasks(text, d["embedding_model"], centroids), top=6)
             st.dataframe(table, hide_index=True, width="stretch",
                          column_config={"Similarity": SIM_COL})
@@ -483,7 +565,7 @@ with tab_init:
 
         # The labelers' answers and the per-initiative score; shown once labeling is finished.
         labels = load_labels()
-        if iid and len(labels) >= 2:
+        if iid and len(labels) >= 2 and all(iid in df.index for df in labels.values()):
             info = leaves.set_index("id")
             with st.expander("What the two labelers said, and the score"):
                 for name, df in labels.items():
@@ -548,13 +630,14 @@ with tab_score:
                          hide_index=True, width="stretch")
         if TOKEN_LOG.exists():
             tl = pd.read_csv(TOKEN_LOG)
-            tl = tl[tl.sprint == "sprint5"]
+            tl = tl[tl.sprint.isin(["sprint5", "sprint6"])]
             if len(tl):
-                st.markdown("**LLM use (Sprint 5, every call cached on disk)**")
-                st.dataframe(tl.groupby("model").agg(
+                st.markdown("**LLM use (Sprint 5 evaluation + Sprint 6 live runs; every call "
+                            "cached on disk)**")
+                st.dataframe(tl.groupby(["sprint", "model"]).agg(
                     Calls=("model", "size"), **{"Input tokens": ("input_tokens", "sum"),
                                                 "Output tokens": ("output_tokens", "sum")})
-                    .reset_index().rename(columns={"model": "Model"}),
+                    .reset_index().rename(columns={"sprint": "Sprint", "model": "Model"}),
                     hide_index=True, width="stretch",
                     column_config={c: st.column_config.NumberColumn(format="localized")
                                    for c in ("Input tokens", "Output tokens")})

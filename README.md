@@ -101,6 +101,20 @@ skills those tasks require. Full steps: [docs/sprint5_runbook.md](docs/sprint5_r
 - **Evaluation:** [notebooks/sprint5_evaluation.ipynb](notebooks/sprint5_evaluation.ipynb) and the
   `S5_*` sheets of `reports/evaluation.xlsx`.
 
+## Sprint 6: live system (in progress)
+
+Any initiative, not only the 30 gold-set ones, goes through the same pipeline. Details:
+[docs/sprint6_live_pipeline.md](docs/sprint6_live_pipeline.md).
+
+- **One command:** `HF_HUB_OFFLINE=1 python -m src.run --initiative "..."` or `--csv file.csv`
+  (columns `initiative_id, description`). Settings come from `config.yaml` (`llm:` and `live:`).
+- **Demo:** typed text gets a "Map it with the full pipeline (Claude)" button; the fast baseline
+  stays as the no-LLM fallback.
+- **No match:** each result says *in taxonomy*, *partly outside* (some activities have no task) or
+  *outside taxonomy* (no tasks claimed).
+- **Reproducible and costed:** answers cached in `data/llm_cache`; `--cache-only` never calls the
+  API; every run logs calls, tokens and cost to `reports/live/run_log.csv`.
+
 ## Documentation
 
 - [docs/data_contract.md](docs/data_contract.md): every table and view, and what downstream

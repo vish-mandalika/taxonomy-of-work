@@ -6,3 +6,5 @@ data/llm_cache/
 *.duckdb
 __pycache__/
 .ipynb_checkpoints/
+# Sprint 6 live runs (python -m src.run): local outputs and run log
+reports/live/

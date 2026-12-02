@@ -1,0 +1,41 @@
+initiative_id,activity_no,activity,rank,task_id,similarity,picked
+X01,1,Assess current workforce use of artificial intelligence tools and identify adoption barriers,1,051,0.4135,False
+X01,1,Assess current workforce use of artificial intelligence tools and identify adoption barriers,2,042,0.3884,False
+X01,1,Assess current workforce use of artificial intelligence tools and identify adoption barriers,3,056,0.3855,False
+X01,1,Assess current workforce use of artificial intelligence tools and identify adoption barriers,4,060,0.3854,True
+X01,1,Assess current workforce use of artificial intelligence tools and identify adoption barriers,5,057,0.35,False
+X01,2,Identify and prioritize business processes suitable for artificial intelligence tool application,1,060,0.4607,True
+X01,2,Identify and prioritize business processes suitable for artificial intelligence tool application,2,051,0.4448,False
+X01,2,Identify and prioritize business processes suitable for artificial intelligence tool application,3,020,0.4134,False
+X01,2,Identify and prioritize business processes suitable for artificial intelligence tool application,4,037,0.4023,False
+X01,2,Identify and prioritize business processes suitable for artificial intelligence tool application,5,053,0.3995,False
+X01,3,"Evaluate, select, and procure artificial intelligence tools that meet organizational and security requirements",1,052,0.4993,False
+X01,3,"Evaluate, select, and procure artificial intelligence tools that meet organizational and security requirements",2,051,0.4855,True
+X01,3,"Evaluate, select, and procure artificial intelligence tools that meet organizational and security requirements",3,056,0.4352,False
+X01,3,"Evaluate, select, and procure artificial intelligence tools that meet organizational and security requirements",4,043,0.4328,False
+X01,3,"Evaluate, select, and procure artificial intelligence tools that meet organizational and security requirements",5,060,0.4297,False
+X01,4,Develop policies and guidance governing responsible and appropriate use of artificial intelligence tools,1,034,0.5143,True
+X01,4,Develop policies and guidance governing responsible and appropriate use of artificial intelligence tools,2,051,0.4969,True
+X01,4,Develop policies and guidance governing responsible and appropriate use of artificial intelligence tools,3,060,0.4901,False
+X01,4,Develop policies and guidance governing responsible and appropriate use of artificial intelligence tools,4,043,0.4873,False
+X01,4,Develop policies and guidance governing responsible and appropriate use of artificial intelligence tools,5,020,0.4563,False
+X01,5,Design and deliver training on artificial intelligence tools for employees across the organization,1,042,0.5384,True
+X01,5,Design and deliver training on artificial intelligence tools for employees across the organization,2,061,0.4874,False
+X01,5,Design and deliver training on artificial intelligence tools for employees across the organization,3,006,0.476,False
+X01,5,Design and deliver training on artificial intelligence tools for employees across the organization,4,072,0.4699,False
+X01,5,Design and deliver training on artificial intelligence tools for employees across the organization,5,043,0.4554,False
+X01,6,Provide ongoing user support and coaching to employees adopting artificial intelligence tools,1,053,0.4588,True
+X01,6,Provide ongoing user support and coaching to employees adopting artificial intelligence tools,2,056,0.4454,False
+X01,6,Provide ongoing user support and coaching to employees adopting artificial intelligence tools,3,042,0.4363,False
+X01,6,Provide ongoing user support and coaching to employees adopting artificial intelligence tools,4,051,0.4235,False
+X01,6,Provide ongoing user support and coaching to employees adopting artificial intelligence tools,5,043,0.3839,False
+X01,7,"Communicate adoption plans, use cases, and success stories to staff and leadership",1,008,0.4933,False
+X01,7,"Communicate adoption plans, use cases, and success stories to staff and leadership",2,037,0.4899,True
+X01,7,"Communicate adoption plans, use cases, and success stories to staff and leadership",3,033,0.4728,False
+X01,7,"Communicate adoption plans, use cases, and success stories to staff and leadership",4,061,0.4477,False
+X01,7,"Communicate adoption plans, use cases, and success stories to staff and leadership",5,060,0.447,False
+X01,8,Track artificial intelligence tool usage metrics and report adoption progress to leadership,1,060,0.4273,True
+X01,8,Track artificial intelligence tool usage metrics and report adoption progress to leadership,2,037,0.4209,False
+X01,8,Track artificial intelligence tool usage metrics and report adoption progress to leadership,3,051,0.3896,False
+X01,8,Track artificial intelligence tool usage metrics and report adoption progress to leadership,4,043,0.3788,False
+X01,8,Track artificial intelligence tool usage metrics and report adoption progress to leadership,5,033,0.3729,False

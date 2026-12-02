@@ -236,3 +236,13 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
   affinity:                 # python -m src.mapping.affinity: task-skill affinity table
     map_csv: demo/data/task_skill_map.csv           # hand-off file read by demo/app.py and src.initiatives.evaluate_mapping
     check_report: reports/sprint5_affinity_check.md
+
+live:                       # Sprint 6 live pipeline: python -m src.run (and the demo's "write your own"). Owner: Abhi
+  matcher: null             # null = the matcher chosen on dev (reports/sprint5_task_params.json); or centroid | statements | llm_pick
+  top_skills: 7             # skills shown per initiative (as tuned on dev, src/mapping/tune.py)
+  min_activities_matched: 0.25   # share of activities with a task below this -> "outside taxonomy" (T20-style)
+  max_chars: 4000           # longer initiative text is rejected, not truncated
+  out_dir: reports/live     # python -m src.run writes its results here
+  run_log: reports/live/run_log.csv   # one row per run: time, provider, model, calls, cache hits, tokens, cost
+  price_per_mtok:           # USD per million tokens, for the cost column (input, output)
+    claude-opus-5-5: [4.0, 20.0]    # models not listed show cost as n/a

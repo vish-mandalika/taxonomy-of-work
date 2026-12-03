@@ -13,5 +13,7 @@ pyyaml
 scikit-learn
 umap-learn
 hdbscan
-sentence-transformersstreamlit
+sentence-transformers
+streamlit
 plotly
+pytest            # tests/ (python -m pytest)

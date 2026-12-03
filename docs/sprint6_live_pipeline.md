@@ -15,9 +15,17 @@ HF_HUB_OFFLINE=1 python -m src.run --csv my_initiatives.csv
 # reproduce without a key / without spending: only cached answers are used
 HF_HUB_OFFLINE=1 python -m src.run --csv data/initiatives/initiatives.csv --cache-only
 
-# demo app: type text in "Initiatives" -> "Map it with the full pipeline (Claude)"
+# demo app: type text in "Initiatives" -> "Map it with the full pipeline (Claude)",
+# or upload a CSV under "Many initiatives at once" (results table + 4 CSV downloads)
 HF_HUB_OFFLINE=1 streamlit run demo/app.py
+
+# tests (no API calls; ~10 s)
+HF_HUB_OFFLINE=1 python -m pytest
 ```
+
+CSV format (command line and upload): a `description` column; `initiative_id` is optional (missing
+ids become U01, U02, ...). Blank rows are skipped; duplicate ids and files over `live.max_batch` (50)
+rows are rejected with a message. One failing row doesn't stop the others.
 
 Outputs go to `reports/live/` (git-ignored): `<name>_tasks.csv`, `_skills.csv`, `_activities.csv`,
 `_summary.csv`, plus one row per run in `run_log.csv`. Exit code 1 if any initiative failed.
@@ -45,6 +53,7 @@ The matcher is the one chosen on dev (`reports/sprint5_task_params.json`, `llm_p
 | `live.top_skills` | skills per initiative |
 | `live.min_activities_matched` | below this share of matched activities -> "outside taxonomy" |
 | `live.max_chars` | longer text is rejected with a message, not silently cut |
+| `live.max_batch` | most initiatives per CSV upload in the demo |
 | `live.price_per_mtok` | USD per million tokens (input, output) for the cost column |
 | `live.out_dir`, `live.run_log` | where results and the run log go |
 
@@ -65,6 +74,22 @@ demo falls back to the baseline), empty or too-long text, a prompt not in the ca
 `--cache-only` mode, or an API/network failure (after the client's own retries). Every run, including
 failures, is written to `run_log.csv` with provider, model, matcher, activities, matched activities,
 tasks, status, API calls, cache hits, tokens, cost (USD), seconds and error. `-v` turns on INFO logs.
+
+## Tests
+
+`tests/` (pytest, never calls an API; tests that need the local LLM cache skip themselves if it is
+missing):
+
+| File | Checks |
+|---|---|
+| `test_llm_client.py` | missing key -> clear error; cache-only never builds an API client; cached answers cost nothing; cache key changes with prompt/model |
+| `test_live_units.py` | status rule (in / partly / outside); CSV reading (ids, blanks, duplicates, size limit); a failed row doesn't stop a batch |
+| `test_live_pipeline.py` | empty / too-long text rejected; uncached text fails cleanly in cache-only mode; TA example; **the 30 gold initiatives reproduce the Sprint 5 tasks exactly**; CLI exit code 1 on failure |
+| `test_demo_app.py` | the app renders; typed text shows the baseline and the live button; CSV upload maps rows and offers 4 downloads |
+
+Run them after any change to the taxonomy, the prompts or the skill table. If the gold-set test fails
+after an intended change (e.g. reworked leaves), re-run `python -m src.initiatives.map_tasks` so the
+committed reference matches.
 
 ## Checks done
 

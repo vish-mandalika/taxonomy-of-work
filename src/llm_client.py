@@ -60,10 +60,7 @@ class LLMClient:
     # ---------- public ----------
     def extract_json(self, system, user, tool_name, schema):
         """Return a dict matching `schema`. Cached on disk."""
-        key = hashlib.sha256(json.dumps(
-            {"p": self.provider, "m": self.model, "t": self.temperature,
-             "s": system, "u": user, "schema": schema}, sort_keys=True).encode()).hexdigest()
-        path = self.cache_dir / f"{key}.json"
+        path = self.cache_path(system, user, schema)
         if path.exists():
             self.cache_hits += 1
             return json.loads(path.read_text(encoding="utf-8"))["result"]
@@ -79,6 +76,12 @@ class LLMClient:
                         encoding="utf-8")
         self._log_tokens(usage)
         return result
+
+    def cache_path(self, system, user, schema):
+        key = hashlib.sha256(json.dumps(
+            {"p": self.provider, "m": self.model, "t": self.temperature,
+             "s": system, "u": user, "schema": schema}, sort_keys=True).encode()).hexdigest()
+        return self.cache_dir / f"{key}.json"
 
     # ---------- internals ----------
     def _with_retry(self, system, user, tool_name, schema, attempts=6):

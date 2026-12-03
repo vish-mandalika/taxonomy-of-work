@@ -28,7 +28,7 @@ import pandas as pd
 
 from src.config import load_config
 from src.initiatives import map_tasks as mt
-from src.llm_client import MissingKeyError
+from src.llm_client import LLMClient, MissingKeyError
 
 log = logging.getLogger("taxonomy.live")
 
@@ -40,6 +40,13 @@ RUN_LOG_COLUMNS = ["timestamp", "run_id", "provider", "model", "matcher", "chars
 IN_TAXONOMY = "in taxonomy"
 PARTLY = "partly outside taxonomy"
 OUTSIDE = "outside taxonomy"
+
+
+def classify(n_activities, n_matched, min_share=0.25):
+    """Status of an initiative from how many of its activities found a task."""
+    if n_matched == 0 or n_matched / n_activities < min_share:
+        return OUTSIDE         # nothing, or only a stray activity, found a task
+    return PARTLY if n_matched < n_activities else IN_TAXONOMY
 
 
 class LiveError(RuntimeError):
@@ -82,8 +89,8 @@ class Pipeline:
         p = params["matchers"][self.matcher]
         self.params = {"threshold": p["threshold"], "second_margin": p["second_margin"]}
         try:
-            self.client = mt.make_client({**self.cfg, "sprint": "sprint6",
-                                          "cache_only": cache_only})
+            # not mt.make_client: that one labels every call "sprint5" in the token log
+            self.client = LLMClient({**self.cfg, "sprint": "sprint6", "cache_only": cache_only})
         except MissingKeyError as e:
             raise LiveError(f"{e}. Without a key only the whole-text baseline is available.") from e
         self.d, self.leaves, self.cen = mt.load_taxonomy()
@@ -130,13 +137,7 @@ class Pipeline:
         matched = {a for _, (_, nos) in chosen.items() for a in nos}
         unmatched = (acts[~acts.activity_no.isin(matched)]
                      .drop_duplicates("activity_no").activity.tolist())
-        share = len(matched) / n_acts
-        if not chosen or share < self.live.get("min_activities_matched", 0.25):
-            status = OUTSIDE       # nothing, or only a stray activity, found a task
-        elif unmatched:
-            status = PARTLY
-        else:
-            status = IN_TAXONOMY
+        status = classify(n_acts, len(matched), self.live.get("min_activities_matched", 0.25))
         res = LiveResult(text=text, run_id=run_id, matcher=self.matcher, activities=acts,
                          tasks=tasks, skills=self.rank_skills(list(tasks.task_id)),
                          status=status, unmatched=unmatched)
@@ -212,3 +213,66 @@ def load_skill_map(path=SKILL_MAP):
     m = pd.read_csv(path, dtype={"task_id": str})
     m["task_id"] = m.task_id.str.zfill(3)
     return m
+
+
+# ---------- many initiatives (src.run --csv and the demo's CSV upload) ----------
+
+def read_initiatives(df, max_rows=None):
+    """[(initiative_id, description)] from a DataFrame with a `description` column (an
+    `initiative_id` column is optional; missing ids become U01, U02, ...). Blank rows are dropped."""
+    cols = {c.strip().lower(): c for c in df.columns}
+    if "description" not in cols:
+        raise LiveError("the CSV needs a 'description' column (and optionally 'initiative_id'); "
+                        f"found: {', '.join(map(str, df.columns))}")
+    text = df[cols["description"]].fillna("").astype(str).str.strip()
+    if "initiative_id" in cols:
+        ids = df[cols["initiative_id"]].fillna("").astype(str).str.strip()
+    else:
+        ids = pd.Series([""] * len(df), index=df.index)
+    ids = [i or f"U{n:02d}" for n, i in enumerate(ids, 1)]
+    items = [(i, t) for i, t in zip(ids, text) if t]
+    if not items:
+        raise LiveError("the CSV has no non-empty descriptions")
+    dup = sorted({i for i in ids if ids.count(i) > 1})
+    if dup:
+        raise LiveError(f"duplicate initiative_id(s): {', '.join(dup)}")
+    if max_rows and len(items) > max_rows:
+        raise LiveError(f"{len(items)} initiatives; the limit is {max_rows} per upload "
+                        "(live.max_batch). Split the file.")
+    return items
+
+
+def run_many(pipe, items, on_result=None):
+    """Run every (initiative_id, text); one failure doesn't stop the rest.
+    Returns {"tasks", "skills", "activities", "summary"} DataFrames, each with initiative_id first.
+    on_result(i, iid, result_or_None, error_or_None) is called after each one (progress)."""
+    parts = {"tasks": [], "skills": [], "activities": []}
+    summary = []
+    for n, (iid, text) in enumerate(items):
+        try:
+            r = pipe.run(text)
+        except LiveError as e:
+            summary.append({"initiative_id": iid, "status": "error", "error": str(e)})
+            if on_result:
+                on_result(n, iid, None, e)
+            continue
+        parts["tasks"].append(r.tasks.assign(initiative_id=iid))
+        parts["skills"].append(r.skills.assign(initiative_id=iid))
+        parts["activities"].append(r.activities.assign(initiative_id=iid))
+        summary.append({"initiative_id": iid, "status": r.status,
+                        "activities": r.activities.activity_no.nunique(),
+                        "unmatched_activities": len(r.unmatched), "tasks": len(r.tasks),
+                        "task_names": "; ".join(f"{t} {m}" for t, m in zip(r.tasks.task_id,
+                                                                           r.tasks.name)),
+                        "top_skills": "; ".join(r.skills.skill),
+                        "api_calls": r.api_calls, "cache_hits": r.cache_hits,
+                        "input_tokens": r.input_tokens, "output_tokens": r.output_tokens,
+                        "cost_usd": r.cost_usd, "error": ""})
+        if on_result:
+            on_result(n, iid, r, None)
+    out = {}
+    for k, frames in parts.items():
+        f = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["initiative_id"])
+        out[k] = f[["initiative_id"] + [c for c in f.columns if c != "initiative_id"]]
+    out["summary"] = pd.DataFrame(summary)
+    return out

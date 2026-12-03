@@ -1,7 +1,7 @@
 """One command: initiative(s) in, tasks and skills out (Sprint 6).
 
   HF_HUB_OFFLINE=1 python -m src.run --initiative "A company wants more of its people to adopt AI."
-  HF_HUB_OFFLINE=1 python -m src.run --csv my_initiatives.csv      # columns: initiative_id, description
+  HF_HUB_OFFLINE=1 python -m src.run --csv my_initiatives.csv      # columns: description [, initiative_id]
   HF_HUB_OFFLINE=1 python -m src.run --csv data/initiatives/initiatives.csv --cache-only
 
 Everything comes from config.yaml: LLM provider/model (llm:), matcher, number of skills, cost
@@ -24,7 +24,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.config import load_config
-from src.initiatives.live import LiveError, Pipeline
+from src.initiatives.live import LiveError, Pipeline, read_initiatives, run_many
 
 
 def main(argv=None):
@@ -41,11 +41,10 @@ def main(argv=None):
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     if a.csv:
-        df = pd.read_csv(a.csv, dtype=str).fillna("")
-        missing = {"initiative_id", "description"} - set(df.columns)
-        if missing:
-            sys.exit(f"{a.csv}: missing column(s) {sorted(missing)}")
-        items = list(zip(df.initiative_id, df.description))
+        try:
+            items = read_initiatives(pd.read_csv(a.csv, dtype=str))
+        except LiveError as e:
+            sys.exit(f"{a.csv}: {e}")
         name = a.name or Path(a.csv).stem
     else:
         items = [("I01", a.initiative)]
@@ -57,41 +56,25 @@ def main(argv=None):
     except LiveError as e:
         sys.exit(f"error: {e}")
 
-    tasks, skills, acts, summary = [], [], [], []
-    for iid, text in items:
-        row = {"initiative_id": iid}
-        try:
-            r = pipe.run(text)
-        except LiveError as e:
-            print(f"{iid}: FAILED - {e}", file=sys.stderr)
-            summary.append({**row, "status": "error", "error": str(e)})
-            continue
-        tasks.append(r.tasks.assign(initiative_id=iid))
-        skills.append(r.skills.assign(initiative_id=iid))
-        acts.append(r.activities.assign(initiative_id=iid))
-        summary.append({**row, "status": r.status, "activities": r.activities.activity_no.nunique(),
-                        "unmatched_activities": len(r.unmatched), "tasks": len(r.tasks),
-                        "skills": len(r.skills), "api_calls": r.api_calls,
-                        "cache_hits": r.cache_hits, "input_tokens": r.input_tokens,
-                        "output_tokens": r.output_tokens, "cost_usd": r.cost_usd, "error": ""})
+    def progress(n, iid, r, err):
+        if err is not None:
+            print(f"{iid}: FAILED - {err}", file=sys.stderr)
+            return
         print(f"{iid}: {r.summary()}")
         if len(items) == 1:
             show(r)
 
+    res = run_many(pipe, items, on_result=progress)
     out = Path(cfg.get("live", {}).get("out_dir", "reports/live"))
     out.mkdir(parents=True, exist_ok=True)
-    first = ["initiative_id"]
-    for part, frames in (("tasks", tasks), ("skills", skills), ("activities", acts)):
-        if frames:
-            f = pd.concat(frames, ignore_index=True)
-            f[first + [c for c in f.columns if c not in first]].to_csv(
-                out / f"{name}_{part}.csv", index=False)
-    s = pd.DataFrame(summary)
-    s.to_csv(out / f"{name}_summary.csv", index=False)
+    for part in ("tasks", "skills", "activities", "summary"):
+        res[part].to_csv(out / f"{name}_{part}.csv", index=False)
+    s = res["summary"]
     ok = s[s.status != "error"]
+    calls = int(ok.api_calls.sum()) if len(ok) else 0
     cost = pd.to_numeric(ok.get("cost_usd"), errors="coerce").sum() if len(ok) else 0
-    print(f"\n{len(ok)}/{len(s)} initiatives mapped; {int(ok.get('api_calls', pd.Series()).sum())} "
-          f"API calls, cost ${cost:.4f}; wrote {out}/{name}_*.csv")
+    print(f"\n{len(ok)}/{len(s)} initiatives mapped; {calls} API calls, cost ${cost:.4f}; "
+          f"wrote {out}/{name}_*.csv")
     return 1 if len(ok) < len(s) else 0
 
 

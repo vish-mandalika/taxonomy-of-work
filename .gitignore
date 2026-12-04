@@ -2,7 +2,8 @@
 .env
 data/raw/
 data/cache/
-data/llm_cache/          # answers for the gold set and demo examples are committed with git add -f
+# answers for the gold set and demo examples are committed with git add -f
+data/llm_cache/
 *.duckdb
 __pycache__/
 .ipynb_checkpoints/

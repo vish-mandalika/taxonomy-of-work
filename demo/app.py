@@ -39,6 +39,8 @@ sys.path.insert(0, str(ROOT))      # so the app can import the pipeline (src.ini
 from src.initiatives import map_tasks as mt  # noqa: E402
 from src.initiatives.live import (OUTSIDE, PARTLY, LiveError, Pipeline,  # noqa: E402
                                   read_initiatives, run_many, supporting_postings)
+from src.config import load_config  # noqa: E402
+from src.mapping.selection import select_skills  # noqa: E402
 DATA = ROOT / "demo/data"
 INIT_DIR = ROOT / "data/initiatives"
 INITIATIVE_TASKS = DATA / "initiative_tasks.csv"
@@ -74,7 +76,7 @@ st.set_page_config(page_title="Taxonomy of Work", page_icon=":material/account_t
 
 @st.cache_data
 def load_taxonomy():
-    d = json.loads((DATA / "taxonomy.json").read_text())
+    d = json.loads((DATA / "taxonomy.json").read_text(encoding="utf-8"))
     l3 = {n["id"]: n for n in d["l3"]}
     l2 = {n["id"]: n for n in d["l2"]}
     leaves = pd.DataFrame(d["leaves"])
@@ -425,7 +427,7 @@ def section_b_view(task_ids, top=8):
                             unsafe_allow_html=True)
 
 
-def skills_view(task_ids, top=7):   # top 7, as tuned on dev (src/mapping/tune.py)
+def skills_view(task_ids):   # how many skills: mapping.selection in config.yaml
     """Skills for a set of tasks: summed affinity, the three signals, and the evidence behind each."""
     m, sample = load_skill_map()
     if m is None:
@@ -441,10 +443,11 @@ def skills_view(task_ids, top=7):   # top 7, as tuned on dev (src/mapping/tune.p
     if hit.empty:
         st.caption("No skills mapped to these tasks.")
         return
+    sel = select_skills(task_ids, hit, load_config())
     agg = (hit.groupby("skill")
            .agg(score=("score", "sum"), tasks=("task_id", "nunique"),
                 **{c: (c, "mean") for c in SIGNALS})
-           .sort_values("score", ascending=False).head(top))
+           .loc[sel.skill])
     shown = [c for c in SIGNALS if agg[c].notna().any()]
     table = agg.reset_index()[["skill", "score", "tasks"] + shown].rename(
         columns={"skill": "Skill", "score": "Affinity", "tasks": "From tasks", **SIGNALS})

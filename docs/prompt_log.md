@@ -731,19 +731,54 @@ same numbers. Vish is still credited by name as the author of the task → skill
 **Tool:** Claude Code. **LLM:** none. No LLM API calls, so no tokens. Embeddings come from the
 local MiniLM model (`topics.model`).
 
-**Standing rules for the session (summary):**
-- Stay blind to the initiative gold labels and the pipeline's predictions.
-- Don't modify Abhi's modules; new code goes in `src/mapping/`, plus a `mapping:` block in config.
-- Every DB write gets a `--dry-run`.
-- Use the existing MiniLM model and embeddings, with no LLM calls.
-- Plan first, and wait for an OK before writing each step.
+**Context and standing rules (verbatim):**
+> Context: I'm building the Sprint 5 task–skill affinity table.
+>
+> Standing rules for this session:
+> - Don't open or print data/initiatives/labeling/Abhisek.xlsx, any author_key or gold file,
+>   demo/data/initiative_tasks.csv, initiative_activities.csv, or any reports/sprint5_* file.
+>   The gold labels aren't adjudicated yet and I must stay blind to the pipeline's predictions.
+> - Don't modify Abhi's modules (src/initiatives/*, demo/app.py, src/report/*). New code goes in
+>   src/mapping/. config.yaml changes: add a new `mapping:` block only.
+> - Every DB-writing command gets a --dry-run that opens the DB read-only and writes only reports.
+> - Use the existing MiniLM model from config (topics.model) and existing statement embeddings.
+> - No LLM calls in this work.
+> - Before writing code for each step, show me a short plan and wait for my OK.
+>
+> Confirm you've read this, create the branch, and summarise where ONET_SKILLS, the leaf IDs
+> (46 leaves) and hierarchy_leaf_membership live. Don't write code yet.
 
 ### Step 1: statement → nearest O*NET task (`src/mapping/onet_match.py`)
 **Prompt (verbatim):**
-> _[paste step 1 prompt]_
+> Step 1: create src/mapping/onet_match.py (python -m src.mapping.onet_match [--dry-run]).
+>
+> For every statement in hierarchy_leaf_membership, find its nearest O*NET task by cosine,
+> using the same method as src/topics/onet_eval_final.py (same model, same O*NET task set).
+> Read O*NET tasks from the DB table onet_tasks; if its task set differs from what
+> onet_eval_final reads from Excel, report the difference and match the eval's set.
+> Cache the O*NET task embeddings to disk so re-runs don't re-embed.
+>
+> Write a DB table statement_onet_match: statement_id, leaf_id, onet_task_id, onet_soc_code,
+> cosine, model, created_at. Top-1 match only.
+> Use `leaf` (3-digit string, e.g. "004", as in common.LEAVES) rather than the full topic_id in
+> statement_onet_match and every table this work creates; keep topic_id only if a join needs it.
+>
+> Verification (print and save to reports/sprint5_onet_match_check.md):
+> - row count = statements in hierarchy_leaf_membership; no NULL matches
+> - share of statements with cosine >= 0.5, overall and core-only, compared with the
+>   "recognised" figure in reports/sprint4_onet_final_summary.csv; they should agree
+> - per-leaf: matched statements, share >= 0.5, number of distinct occupations, top 3 occupation
+>   titles (join onet_occupations)
+> Add the table to docs/data_contract.md.
 
 **Follow-up (verbatim):**
-> _[paste the reply: `leaf` naming, `hierarchy_id` column, 4-decimal guard]_
+> OK with the plan. Two answers and one change:
+> 1. Yes: `leaf`, holding "004", in every table this work creates.
+> 2. Add a `hierarchy_id` column (constant, the current hierarchy ID) to statement_onet_match
+>    and every later table, so downstream code can assert it's reading the right hierarchy.
+> 3. Guard: compare the 2,983-statement share with 0.9621 after rounding to 4 decimals,
+>    not exact float equality. Stop and report if it doesn't match.
+> Go ahead.
 
 **What was done:**
 - Table `statement_onet_match`: the top-1 O*NET task by cosine for each of the 2,034 statements
@@ -764,10 +799,59 @@ local MiniLM model (`topics.model`).
 
 ### Step 2: per (leaf, skill) signals (`src/mapping/signals.py`)
 **Prompt (verbatim):**
-> _[paste step 2 prompt, including the prior change]_
+> Step 2: create src/mapping/signals.py (python -m src.mapping.signals [--dry-run]).
+> Add config.yaml block mapping: with min_sim: 0.5 and the paths below.
+>
+> O*NET prior, per (leaf, skill), for the 35 ONET_SKILLS:
+>
+>
+> Change to the O*NET prior, based on the step 1 findings:
+> - each statement's match gets weight w = max(0, cosine - mapping.min_sim), min_sim = 0.5
+> - occupation weight = sum of w over the leaf's statements matched to that occupation
+> - prior = occupation-weighted mean of the centred IM, as before
+> - prior_weight_total = sum of w for the leaf; store it in task_skill_signals
+> - if prior_weight_total < mapping.prior_min_weight, set prior to NULL for that leaf and flag it.
+>   Set prior_min_weight provisionally so that leaf 000 falls below it, and report the
+>   distribution of prior_weight_total across all 46 leaves so I can check the cut-off
+>   isn't arbitrary.
+> - evidence: top 2 occupations by weight, with their share of the leaf's total weight
+>
+>
+> - skill rating = onet_skills, scale_id = 'IM', excluding rows with recommend_suppress = 'Y'
+>   or not_relevant = 'Y'
+> - centre each skill: IM minus that skill's mean IM across all occupations
+> - prior = weighted mean of the centred IM over the leaf's occupations
+> - if a leaf has no matches >= min_sim, prior is NULL and the leaf is flagged
+> - keep the top 2 contributing occupations (title, statement count) for evidence
+>
+> Semantic, per (leaf, skill):
+> - skill text = "<name>: <definition>", definitions from the Content Model Reference file
+>   in data/onet/ (element IDs as in ONET_SKILLS)
+> - leaf centroid = unit-length mean of member embeddings from hierarchy_leaf_membership
+>   (core + fallback); report its cosine with the stored topics.centroid where one exists
+> - semantic = cosine(leaf centroid, skill embedding)
+>
+> Write a DB table task_skill_signals: leaf_id, skill, element_id, semantic, prior,
+> cooc (NULL for now), prior_evidence, created_at. 46 x 35 rows.
+>
+> Report (reports/sprint5_signals_check.md):
+> - per signal: min / median / max, and per-leaf spread (std across the 35 skills); flag
+>   leaves where semantic spread is very small
+> - flagged leaves with NULL prior
+> - Spearman correlation between semantic and prior, overall and per leaf
+> - for 5 leaves (050, 020, 042, 011, 069): top 5 skills by each signal
+> Add the table to docs/data_contract.md.
 
 **Follow-up (verbatim):**
-> _[paste the reply: single `mapping.min_sim`, `prior_min_weight` 0.5, gate on rated weight]_
+> OK with the plan. Answers and one change:
+> 1. Yes: mapping.min_sim as the single key; update onet_match.py to read it.
+> 2. Yes: prior_min_weight: 0.5. Note in the report that it sits in the gap between 000 (0.29)
+>    and 015 (0.74), and that the gate measures amount of evidence (total), while mean w per
+>    statement is shown alongside for match quality.
+> 3. Change: gate on rated weight. Store prior_weight_rated (sum of W_o over occupations rated
+>    on the skills) as the gating value, keep prior_weight_total for the report, and show the
+>    rated share per leaf. If the change moves any leaf across the 0.5 cut-off, flag it.
+> Go ahead.
 
 **What was done:**
 - Table `task_skill_signals` (46 × 35).
@@ -797,10 +881,44 @@ local MiniLM model (`topics.model`).
 
 ### Step 3: affinity table (`src/mapping/affinity.py`)
 **Prompt (verbatim):**
-> _[paste step 3 prompt, including the semantic-centring change]_
+> Step 3: create src/mapping/affinity.py (python -m src.mapping.affinity [--dry-run]).
+> Config: mapping.weights {semantic: 0.5, prior: 0.5, cooc: 0.0} (untuned, provisional).
+>
+>
+> Before combining: add mapping.semantic_center (default: per_skill). semantic_c = semantic
+> minus that skill's mean semantic across the 46 leaves. Use semantic_c in the combination;
+> keep raw semantic in task_skill_signals.
+>
+> In reports/sprint5_affinity_check.md, for leaves 050, 020, 042, 011, 069, show top 5 skills
+> by: raw semantic, centred semantic, prior, and combined score (with centred semantic). Also
+> report, across all 46 leaves, how often each skill appears in a leaf's top 5 under raw vs
+> centred semantic, so I can see whether hub skills like Equipment Selection drop.
+>
+>
+> - For each leaf, min-max each signal across its 35 skills to [0, 1]
+> - score = weighted sum; if a signal is NULL for a leaf, renormalise the weights over the
+>   available signals and note it in evidence
+> - evidence string per row, e.g.:
+>   "semantic 0.41 (norm 0.78); prior +0.62 IM via Electricians 47-2111 (31 stmts),
+>    ... (norm 0.90); cooc n/a"
+> - write demo/data/task_skill_map.csv with columns task_id, skill, score, evidence:
+>   task_id as a 3-digit zero-padded string; score rounded to 4 decimals
+> - also write DB table task_skill_map with the same columns plus weights_version and created_at
+>
+> Before writing, assert and fail loudly if any of these break:
+> - exactly 46 x 35 rows, unique (task_id, skill)
+> - every task_id is one of the 46 leaf IDs, 3 characters
+> - every skill is exactly in ONET_SKILLS
+> - every score is finite and numeric
+>
+> Report (reports/sprint5_affinity_check.md): for every leaf, its top 5 skills by score.
+> Add task_skill_map to docs/data_contract.md. Then draft a docs/prompt_log.md entry for
+> steps 1-3 (I'll paste in my prompts verbatim); tokens: none, no LLM used.
 
 **Follow-up (verbatim):**
-> _[paste the reply: `task_id` in the CSV and DB, `hierarchy_id` in the DB, contract note]_
+> OK with the plan. Use task_id in both the CSV and task_skill_map, plus hierarchy_id in the DB
+> table. In docs/data_contract.md, state that task_skill_map.task_id holds the same 3-digit leaf
+> ID as `leaf` in statement_onet_match and task_skill_signals. Go ahead.
 
 **What was done:**
 - Semantic is centred per skill (minus its mean over the 46 leaves).
@@ -831,7 +949,19 @@ local MiniLM model (`topics.model`).
   across tasks, so weak tasks count as much as strong ones.
 
 **Follow-up (verbatim):**
-> _[paste the normalisation change: `mapping.normalize: global | per_leaf`]_
+> Change the normalisation before committing:
+> - add mapping.normalize: global (options: global | per_leaf). global = percentile rank of each
+>   signal across all its non-NULL rows (all 46 leaves), after per-skill centring of semantic.
+>   per_leaf = current behaviour, kept for the ablation.
+> - weights, renormalisation for NULL signals and evidence stay as they are; evidence shows the
+>   percentile instead of the per-leaf norm.
+> - weights_version must include normalize=...
+> Re-run and update reports/sprint5_affinity_check.md with, for global vs per_leaf side by side:
+> - top 5 per leaf for 050, 020, 042, 011, 069 and 000
+> - the hub table (leaves with each skill in their top 5)
+> - the distribution of each leaf's max score (min / median / max), and leaf 000's max score
+> - whether Programming is still in 020's or 042's top 5
+> Keep the CSV written with normalize: global. Don't commit.
 
 **What was done:**
 - Added `mapping.normalize`. `global` is the percentile rank of each signal across all its
@@ -871,13 +1001,62 @@ Code session, judged both hand-check samples blind; this was not an API call fro
 
 ### 4a: posting → skill tags (`src/mapping/posting_skills.py`)
 **Prompt (verbatim):**
-> _[paste step 4a prompt]_
+> Step 4a: create src/mapping/posting_skills.py (python -m src.mapping.posting_skills [--dry-run]).
+> Standing rules from Prompt 0 still apply.
+>
+> Postings: the 451 postings that have statements in hierarchy_leaf_membership.
+> - Collapse duplicates: postings with identical (duties, qualifications) text count as one
+>   "posting group"; report how many groups there are.
+> - Split qualifications into sentences. Drop boilerplate: sentences (normalised: lowercase,
+>   whitespace collapsed) appearing in >= mapping.cooc.boilerplate_min_postings posting groups
+>   (start at 10). Report the most frequent dropped sentences and how many were dropped.
+> - Embed the remaining sentences with topics.model. Reuse the 35 skill vectors from
+>   signals.py ("name: definition").
+> - A posting group has skill S if the max cosine of any of its sentences to S >= tau.
+>
+> Run as --dry-run first, for tau in {0.35, 0.40, 0.45, 0.50}. Report per tau:
+> - tags per posting group (min / median / max)
+> - prevalence of each skill (share of posting groups tagged); flag skills tagged in > 80%
+> - skills never tagged
+> Also write reports/sprint5_posting_skills_sample.csv for me to hand-check: 20 random posting
+> groups (fixed seed), one row per (posting, tagged skill) at tau = 0.40 plus the 2 untagged
+> skills with the highest cosine, columns: posting_id, skill, cosine, best_sentence, tagged,
+> correct (empty for me to fill: y/n).
+> Don't write any DB table yet.
 
 **Follow-ups (verbatim):**
-> _[paste plan OK + sample cap of 3 tagged per group]_
-> _[paste instruction filter + max_skills_per_sentence: 1]_
-> _[paste keep pattern + `submit` fix + clause split + long-dropped list]_
-> _[paste splitter fix + freeze]_
+> OK with the plan. Answers: (1) qualifications only, yes; (2) drop fragments under 3 words, yes.
+> One change to the sample: per group, keep at most 3 tagged skills (random, seed 42) plus the
+> 2 highest-cosine untagged ones, so the sample is at most 100 rows. Report the uncapped number
+> of tagged rows too. Go ahead.
+
+> Don't write anything yet. Two changes to posting_skills, then re-run the dry run:
+> 1. Instruction filter: after the boilerplate step, drop sentences matching a pattern list in
+>    mapping.cooc.instruction_patterns (case-insensitive), starting with: sentences ending in ":",
+>    and phrases like "you must", "your resume", "questions about", "will be evaluated",
+>    "applicants", "click", "submit", "be clear and specific". Report, per pattern, the number of
+>    sentences dropped and 3 example sentences, so I can check no real requirement is removed.
+> 2. Best skill per sentence: add mapping.cooc.max_skills_per_sentence: 1. A sentence counts only
+>    for its top-scoring skill; a group has skill S if any sentence's top skill is S with cosine >= tau.
+> Re-run all four taus and regenerate the sample with the same seed and cap. In the report, show
+> the before/after tags-per-group and prevalence tables side by side.
+
+> Apply your proposed fix: instruction_keep_patterns: ['specialized experience'] and
+> \bsubmit(ted|ting)?\b. Plus two additions:
+> 1. Clause split: after the sentence split and before the fragment/boilerplate steps, split
+>    sentences on ";" into clauses (each must still pass min_words). Report how many sentences
+>    were split and the new unit count.
+> 2. In the report, list the sentences still dropped by the instruction filter that are longer
+>    than 25 words (pattern, word count, text; up to 40), so I can check for real requirements.
+> Re-run the dry run with all four taus, the before/after tables, and regenerate the sample with the
+> same seed and cap.
+
+> Apply only the splitter fix: also split at a period followed directly by an uppercase letter
+> and then a lowercase letter (".This", ".GS-09" stays intact only if it isn't followed by
+> lowercase — check this case), without splitting "U.S." or "Ph.D.". Skip the extra keep patterns;
+> instead add a line to the report noting the residual loss (~3 of the 40 longest dropped units
+> contain skill content). Re-run the dry run, regenerate the sample (same seed and cap), and then
+> freeze the posting_skills settings: no further filter changes before the hand check.
 
 **What was done:**
 - **Input:** the qualifications text of the 451 postings in the leaf hierarchy, giving 451 posting
@@ -895,12 +1074,38 @@ Code session, judged both hand-check samples blind; this was not an API call fro
 
 ### Judging round 1 (`src/mapping/posting_skills_judge.py`)
 **Prompt (verbatim):**
-> _[paste the blind-judging prompt]_
+> Judge the posting_skills sample, blind to the tagger:
+> 1. From reports/sprint5_posting_skills_sample.csv, write a judging copy with a row id, skill,
+>    the skill's O*NET definition (Content Model Reference) and best_sentence only:
+>    no tagged, no cosine, no posting_id. Shuffle the rows (seed 42).
+> 2. For each row decide: does best_sentence genuinely ask for this skill as O*NET defines it?
+>    Judge the sentence only, not the topic or the posting. Answer y/n with a reason of at most
+>    15 words, using these note categories where they apply: instruction text, skill too generic,
+>    mentions topic but doesn't ask for the skill, correct.
+> 3. Write the answers to reports/sprint5_posting_skills_judged.csv (row id, correct, note, reason).
+>    Don't merge them into the sample yet.
+> 4. Pick 20 row ids at random (seed 7), stratified 10 tagged / 10 untagged, and list only those
+>    ids and their skill + best_sentence for me to label myself. Don't show me your answers for
+>    them.
 
 **Follow-ups (verbatim):**
-> _[paste the 20 human labels]_
-> _[paste merge request]_
-> _[paste cosine bands + move scripts into src/mapping/]_
+> Here are my 20 labels. I want you to compute my agreement with your judgments and only show answers for those 20
+>
+> r004 n, r015 n, r020 n, r022 n, r023 n, r025 n, r032 n, r037 n, r039 y, r040 n, r047 y, r051 n, r055 n, r058 n, r059 n, r067 n, r070 n, r071 y, r072 y, r076 n
+
+> Merge reports/sprint5_posting_skills_judged.csv with the judging key and the sample (don't
+> overwrite the sample; write reports/sprint5_posting_skills_judged_merged.csv). Report:
+> - LLM-judged precision on tagged rows (count and %), and near-miss rate on untagged rows
+> - counts of each note category, separately for tagged and untagged rows
+> - precision per skill where a skill has >= 3 tagged rows
+> - human-check line: 18/20 agreement (90%), kappa 0.62, human-labelled 20 rows (10 tagged /
+>   10 untagged), labelled before the LLM answers were shown
+> Settings stay frozen.
+
+> 1. Break precision down by cosine band (0.40-0.45, 0.45-0.50, >=0.50) using the merged labels;
+>    include the untagged rows' cosines for context. No settings change.
+> 2. Move make_judging.py, pick_human20.py and merge_judged.py into src/mapping/ (one module
+>    or three, your call), paths from config, with a short docstring each. Don't re-run judging.
 
 **What was done:**
 - **Blind copy:** row id, skill, O*NET definition and sentence only, shuffled (seed 42). The row
@@ -917,7 +1122,22 @@ Code session, judged both hand-check samples blind; this was not an API call fro
 
 ### Fix round + round 2
 **Prompt (verbatim):**
-> _[paste the fix-round prompt with the stop rule]_
+> Unfreeze mapping.cooc for one fix round. Changes, all general rules:
+> 1. Headings: a unit ending in ":" is dropped even if it matches instruction_keep_patterns.
+> 2. Series names: drop units matching \bseries,?\s*\d{4}\b (case-insensitive).
+> 3. Short units: raise min_words from 3 to 6. Report the units newly dropped (count and 20
+>    examples) so I can check no real requirement is lost.
+> 4. Conditions of employment / eligibility: add to instruction_patterns: "subject to",
+>    "tour of duty", "nights, weekends", "may have been gained", "volunteer", "i have a",
+>    "combination of", "certification", "license". Report per-pattern counts and 3 examples each.
+> Then:
+> - re-run the dry run (all four taus), refreeze, record the new settings hash
+> - draw a FRESH sample: seed 43, same cap and stratification
+> - judge it blind with the same LLM procedure and note categories (no tagged/cosine shown)
+> - report precision at tau 0.40 with its interval, the cosine-band table, note categories,
+>   median tags per group, and the result against this stop rule:
+>   precision >= 60% and median tags per group >= 2 -> proceed to 4b; otherwise drop cooc.
+> No human re-check needed; the judge was validated at 18/20, kappa 0.62.
 
 **What was done:**
 - **General rules added:**
@@ -935,7 +1155,14 @@ Code session, judged both hand-check samples blind; this was not an API call fro
 
 ### Decision
 **Prompt (verbatim):**
-> _[paste the decision prompt]_
+> Record the decision: drop cooc for Sprint 5 per the pre-registered stop rule.
+> - docs/data_contract.md: task_skill_signals.cooc stays NULL; note why, in one line.
+> - reports/sprint5_cooc_decision.md: both rounds (39% and 24%, intervals, human check 18/20,
+>   kappa 0.62), the cosine bands, the main error type, the fix round, and the structural
+>   reasons (qualifications describe O*NET Knowledge more than Skills; 451 postings).
+> - prompt_log entry for step 4 with placeholders for my prompts, including that an LLM judged
+>   the samples.
+> Then I'll commit.
 
 `task_skill_signals.cooc` stays NULL and `mapping.weights.cooc` stays 0. Step 4b is not built.
 Details are in `reports/sprint5_cooc_decision.md`.
@@ -963,12 +1190,35 @@ will be agreed). Plan first. Reuse Abhi's evaluation from `src/initiatives/` wit
 it. Tune on the 10 dev initiatives only, and score the test set once.
 
 **Prompt (verbatim):**
-> _[paste the step 5 tuning prompt]_
+> Blind-to-predictions rule is lifted (no answer key will be agreed). Create
+> src/mapping/tune.py, reusing Abhi's evaluation (import from src/initiatives, don't modify it):
+> - tune on the 10 dev initiatives only, scoring skills F1 against each labeler separately and
+>   averaging, as evaluate_mapping now does
+> - grid: semantic weight 0.0-1.0 in steps of 0.1 (prior = 1 - semantic, cooc = 0), jointly with
+>   the existing top-n (2-10); ties -> semantic 0.5, then smaller n
+> - ablations on dev: semantic only, prior only, tuned combo; normalize global vs per_leaf;
+>   semantic_center per_skill vs none
+> - write the tuned weights to config, regenerate task_skill_map (weights_label: tuned-v1),
+>   then run the test set ONCE and report test F1 (per labeler, average, strict, lenient)
+>   next to human agreement 0.36 and the v0 score 0.28
+> - report: reports/sprint5_tuning.md with the dev grid, the ablations and the dev-test gap
 
 **Follow-ups (verbatim):**
-> _[paste the answers: merge the demo branch, ablation protocol, v0 reproduction rule, oracle-task diagnostic]_
-> _[paste "Update weights_version in docs/data_contract.md"]_
-> _[paste "add the prompt log entry"]_
+> Answers: (1) yes, merge origin/sprint5-initiatives-demo into sprint5-affinity, keep both sides
+> of prompt_log.md and renumber mine #21/#22; (2) ablation protocol OK as described; (3) cite
+> Abhi's 0.282 only if the current table reproduces dev 0.395 at top-7; if not, score v0 on test
+> once too, as a fixed baseline, in the same --test run.
+>
+> One addition: an oracle-task diagnostic. For each labeler, feed their own task labels (instead
+> of llm_pick's tasks) into skill_predictions, and score against that same labeler's skills;
+> average over labelers. Tune nothing on it; report it on dev in the main run and on test inside
+> the single --test run, next to the pipeline-task scores. Also report the mean number of gold
+> skills per initiative per labeler next to the chosen n.
+> Go ahead.
+
+> Update weights_version in docs/data_contract.md
+
+> add the prompt log entry
 
 **What was done:**
 - **Merged** `origin/sprint5-initiatives-demo` into `sprint5-affinity` (`d911501`). This brings
@@ -1038,3 +1288,968 @@ it. Tune on the 10 dev initiatives only, and score the test set once.
 - an n per initiative (e.g. a score threshold instead of top-n);
 - a calibrated per-task confidence;
 - more dev initiatives before re-tuning.
+
+## 2026-12-03 — #24 Sprint 6: read-only scoping report for skill quality (Vish)
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls. **Tokens:** none from the pipeline;
+the work was done in a Claude Code session (usage not metered per prompt).
+
+**Goal:** before any Sprint 6 code, find out:
+- what the repo has from Section B;
+- every place that sets how many skills an initiative gets;
+- whether the parked repo cleanup still applies;
+- which branches are open.
+
+**Standing rules (set in this prompt):**
+- Don't modify Abhi's modules or Sid's work without telling Vish first.
+- Every DB-writing command keeps a `--dry-run`.
+- New code goes in `src/mapping/`.
+
+**Prompt (verbatim):**
+> Sprint 6 context: I own skill quality (variable-n skill selection, Section B's 87 skill topics
+> in the mapping, co-occurrence on Section B data if it arrives) and the parked repo cleanup.
+> Standing rules: don't modify Abhi's modules (src/initiatives/*, demo/app.py, src/run* or
+> anything he's adding) or Sid's work without telling me first; every DB-writing command keeps
+> a --dry-run; new code goes in src/mapping/.
+>
+> Read-only, change nothing. Report:
+> 1. Section B link (commit dbb21e7 and anything since): which files hold Section B's 87 skill
+>    topics; what each topic has (name, description, statements, embeddings, ESCO/O*NET IDs,
+>    posting IDs); how our 46 tasks were mapped to them (method, scores, where stored); whether
+>    any Section B posting data or posting -> topic data exists in the repo.
+> 2. Skill selection today: every place that picks a skill count (top 7 / top 8): demo/app.py,
+>    evaluate_mapping, src.run if it exists, my tune.py. The function names and where n is set.
+> 3. Repo cleanup: summarise docs/cleanup_plan_sprint4.md, check which steps still apply on
+>    current master, list every file that reads data/onet, data/esco or data/raw/*, and the
+>    size of those folders.
+> 4. Current branches on origin and anything open that touches src/mapping/ or the reference data.
+
+**What was done:** read-only inspection of master (`222795b`) and
+`origin/sprint6-live-pipeline`, using `git grep`, `git diff`, `du` and the PR refs on origin
+(`gh` isn't installed). No files changed.
+
+**Results:**
+- **Section B topics:** they exist only in `data/section_b/hierarchy_k100_reviewed.csv`
+  (commit `dbb21e7`).
+  - 98 topics: 87 skill, 8 requirement and 3 generic.
+  - Skill topics by status: 58 keep, 22 low_specificity, 7 mixed_unresolved.
+  - Each topic has a name, a description, a size and L2/L3 names. There are no statements,
+    embeddings, ESCO/O\*NET IDs or posting IDs.
+- **Section B mapping:** done by Abhi's `src/section_b/map_skills.py`.
+  - Score: the MiniLM embedding of "name: description" · the task centroid, centred per topic.
+  - It keeps the top 8 topics per task and writes `demo/data/task_sectionb_map.csv` (368 rows,
+    83 of the 87 topics used). Nothing is stored in the DB.
+- **No Section B posting data, or posting → topic data, exists.** Co-occurrence on Section B is
+  blocked until they share it.
+- **The skill count was set in four independent places:**
+  - `demo/app.py`: top 8 on master, top 7 on the sprint6 branch;
+  - `live.top_skills: 7` (sprint6 branch);
+  - `evaluate_mapping`, which picks its own `best_n` over 2–10 on dev;
+  - `tune.py`, whose n = 7 is written only to a report JSON.
+
+  Section B uses a separate `TOP = 8` per task, and the demo's task card shows 5.
+- **Repo cleanup** (`docs/cleanup_plan_sprint4.md`): all four parts still apply, and none has
+  been started.
+  - Reference data: `data/onet` (54 MB, 46 tracked files) and `data/esco` (50 MB, 19 tracked).
+  - `data/raw` is git-ignored: usajobs 157 MB, kaggle_armenia 93 MB, onet.rar 42 MB,
+    esco.rar 5.1 MB.
+- **Readers of `data/onet`:**
+  - `src/topics/onet_eval.py` and `src/section_b/map_skills.py` hard-code the path;
+  - `src/mapping/signals.py` and `posting_skills_judge.py` read it through config.
+  - `load_reference.py` still expects `data/raw/{onet,esco}`, which doesn't exist.
+- **Branches:** the only unmerged branch was `origin/sprint6-live-pipeline`, with no PR open
+  yet.
+  - It didn't touch `src/mapping/` or the reference data.
+  - It added a `live:` block (`top_skills: 7`) and edited `README.md` and `.gitignore`, which
+    the cleanup also touches.
+
+**Lessons:**
+- **The skill count was duplicated** across code and config owned by two people. One shared
+  function and one config key fixes that (#25).
+- **Section B gave us topic names, not data.** Anything beyond meaning similarity needs their
+  posting → topic assignments.
+- **Re-check a parked plan against new readers before running it.** Moving `data/onet` now
+  touches two of our modules and Abhi's `map_skills.py`.
+
+**Next:** step 2, shared skill selection (#25). Ask Section B for posting → topic assignments.
+The cleanup stays parked.
+
+## 2026-12-03 — #25 Sprint 6 step 2: shared skill selection and threshold tuning (Vish)
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls, and no LLM end-to-end run.
+**Tokens:** none from the pipeline; the work was done in a Claude Code session (usage not
+metered per prompt).
+
+**Goal:**
+- One shared function decides how many skills an initiative gets: a fixed top n, or a
+  threshold.
+- `live.py` and the demo both use it.
+- The threshold is tuned on dev against top-7.
+
+**Standing rules:** the same as #24. Plan first. Change only the call sites in Abhi's files and
+list every line changed.
+
+**Prompt (verbatim):**
+> Step 2: one shared skill-selection function plus threshold tuning. We're on branch
+> sprint6-skill-quality, created from origin/sprint6-live-pipeline. Plan first, wait for my OK.
+>
+> 1. src/mapping/selection.py, pure functions (no DB, no I/O):
+>    - rank_skills(task_ids, table, skill_col="skill", score_col="score"): sum score per skill
+>      over the given tasks; return skill, total, mean (total / number of tasks), and the
+>      contributing tasks with their scores, sorted by total.
+>    - select_skills(task_ids, table, cfg, ...): applies cfg["mapping"]["selection"]:
+>        mode: top_n (n) | relative (keep skills with total >= alpha * best total)
+>            | absolute (keep skills with mean >= tau)
+>        min_k / max_k bounds for relative and absolute.
+>    It must work for both task_skill_map.csv and a Section B table (column names as params).
+> 2. config.yaml: add a mapping.selection block. Default: mode top_n, n 7, so behaviour is
+>    unchanged until I choose. Remove live.top_skills only if live.py reads selection instead;
+>    otherwise leave it.
+> 3. Wire it in with minimal edits to Abhi's files: Pipeline.rank_skills in
+>    src/initiatives/live.py and skills_view in demo/app.py should call select_skills instead of
+>    taking a fixed top n. Change only those call sites and nothing else in his files. List
+>    every line changed in those files in the report, so I can explain it to him.
+> 4. Tuning, in src/mapping/tune.py as a new --selection command, dev only, same scoring as
+>    before (Abhi's llm_pick tasks, mean_prf per labeler then averaged):
+>    - relative: alpha 0.50-0.95 in steps of 0.05, with min_k 3 and max_k 8 fixed (labelers chose
+>      3-5), so only alpha is tuned
+>    - absolute as an ablation: tau over a grid of mean-score percentiles, same bounds
+>    - report per setting: P/R/F1 (per labeler, average, strict, lenient) and the distribution of
+>      predicted skill counts against each labeler's counts; compare with top-7 (dev 0.396)
+> 5. A separate test-once command for the chosen selection, with its own guard file
+>    (reports/sprint6_selection_test.json). The report must state that the 20 test initiatives
+>    were already used once for tuned-v1, so this is a second use.
+> 6. Check that src.run and the app still run end to end with the default (top_n 7) and give
+>    the same skills as before for one gold initiative.
+
+**Follow-ups (verbatim):**
+> OK with the plan. Decisions:
+> 1. Remove live.top_skills. Also update tests/test_live_pipeline.py:31 to assert against
+>    mapping.selection (max_k in relative/absolute, n in top_n) and update
+>    docs/sprint6_live_pipeline.md:42,53 to point to mapping.selection. List all three edits in
+>    the report with the call-site diffs.
+> 2. Yes, install streamlit, plotly and pytest from requirements.txt into .venv.
+> 3. Skip the full LLM end-to-end run for now; do the tasks-onward verification you described.
+>    Note in the report that a full src.run check needs Abhi's cache or an API key.
+> Also: in the dev report, show the F1 of the neighbouring alphas next to the chosen one, so I can
+> see whether it sits on a plateau. Run pytest (his tests plus tests/test_selection.py) at the end.
+> Go ahead.
+
+> Update docs/prompt_log.md for my work. Read the file first and follow its existing format.
+> Don't edit anyone else's entries.
+>
+> 1. Add new entries, numbered after the highest existing entry number, covering every request I
+>    made in this session and the previous one that's still in your window history. Group them by
+>    step: the Sprint 6 read-only report; step 2 (shared skill selection + threshold tuning,
+>    including the decisions on live.top_skills, packages and the LLM cache); and anything else I
+>    asked that changed files or produced reports.
+> 2. For each entry: the goal; my prompt(s) VERBATIM, copied from your history; my follow-up
+>    decisions verbatim; what was done; results (key numbers, e.g. dev 0.394 for alpha 0.75 vs
+>    0.396 top-7; absolute 0.404 within noise; decision: keep top_n 7, selection test not run);
+>    the files changed, including the call-site edits to Abhi's live.py, app.py, test and doc;
+>    lessons; next.
+> 3. Tokens: no LLM calls in the pipeline for these steps. Note that the work was done in a
+>    Claude Code session (usage not metered per prompt).
+> 4. Fill any existing _[paste ...]_ placeholders in my earlier entries (#21-#23 and any others
+>    marked as mine) ONLY where the exact prompt text is in your history. Never reconstruct or
+>    paraphrase a prompt; if you can't find it verbatim, leave the placeholder.
+> 5. At the end, list: the entries you added, the placeholders you filled, and the placeholders
+>    still open (with the prompt each one needs), so I can fill those by hand.
+> Don't commit.
+
+**What was done:**
+- **New `src/mapping/selection.py`** (pure functions):
+  - `rank_skills`: per skill, the total over the given tasks, the mean (total ÷ distinct given
+    tasks, so missing rows count as 0) and the contributing tasks. Ties are broken by skill
+    name.
+  - `select_skills` applies `mapping.selection`:
+    - `top_n`;
+    - `relative`: total ≥ alpha × best;
+    - `absolute`: mean ≥ tau.
+  - For `relative` and `absolute`, the count is then held within `min_k`/`max_k`. If the best
+    total is ≤ 0, `relative` keeps `min_k`.
+  - Column names are parameters, so it also works on Section B's table.
+- **`config.yaml`:**
+  - added `mapping.selection` (default `top_n`, n 7, min_k 3, max_k 8) and
+    `mapping.selection_tune`;
+  - removed `live.top_skills` (Abhi's block, removed with Vish's OK).
+- **Edits to Abhi's files** (call sites only):
+  - `src/initiatives/live.py`:
+    - added `from src.mapping.selection import select_skills`;
+    - the `Pipeline.rank_skills` docstring now says "chosen by mapping.selection";
+    - its groupby / `.head(self.live.get("top_skills", 7))` body is replaced by
+      `select_skills(task_ids, self.skill_map, self.cfg)`, renamed to the same
+      `skill, score, tasks` output.
+  - `demo/app.py`:
+    - added two imports (`load_config`, `select_skills`);
+    - `def skills_view(task_ids, top=7)` becomes `def skills_view(task_ids)`;
+    - added `sel = select_skills(task_ids, hit, load_config())`;
+    - `.sort_values("score", ascending=False).head(top))` becomes `.loc[sel.skill])`.
+  - `tests/test_live_pipeline.py:31` now asserts against `mapping.selection` (n for `top_n`,
+    max_k otherwise) instead of `live.top_skills`.
+  - `docs/sprint6_live_pipeline.md:42,53` now point to `mapping.selection` instead of
+    `live.top_skills`.
+- **`src/mapping/tune.py`:**
+  - **`--selection` (dev):** a relative grid (alpha 0.50–0.95 in steps of 0.05, min_k 3,
+    max_k 8 fixed) and an absolute ablation (tau at the 50th–95th percentiles of the 350 dev
+    (initiative, skill) means).
+    - Reported per setting: P/R/F1 per labeler, the average, strict and lenient; the predicted
+      counts against each labeler's; how often min_k or max_k changed the count; and the
+      neighbouring alphas next to the chosen one.
+  - **Gates before tuning:**
+    - `select_skills` at top_n 7 equals `evaluate_mapping.skill_predictions(n=7)` on all 30
+      initiatives (sets only).
+    - Its dev F1 reproduces tuned-v1 (0.3956).
+    - The table's sha256 is the one scored on test in Sprint 5 (`0281f083d19e96e9`).
+  - **`--selection-test`:** scores `mapping.selection` on test once.
+    - It refuses if `reports/sprint6_selection_test.json` exists, and it refuses `top_n 7`
+      (already tested as tuned-v1).
+    - Its report states that the 20 test initiatives are being used a second time.
+- **New `tests/test_selection.py`:** 9 tests covering the modes, bounds, ties, a sparse
+  Section B-style table with negative scores, and equality with the old top-7 on the real
+  table.
+- **Packages:** streamlit 1.68.0, plotly 7.2.0 and pytest 9.2.0 installed into `.venv`, from
+  `requirements.txt`.
+- **Verification** (from tasks onward; no LLM step):
+  - Outputs were captured before and after the edits:
+    - `Pipeline.rank_skills` for 31 initiatives (30 gold + X01): identical frames, in the same
+      order.
+    - The app's skills table for gold initiative T17 and for a typed-text baseline, rendered
+      headless with streamlit `AppTest`: identical.
+  - `python -m src.run --cache-only` starts and fails cleanly ("not in the cache").
+  - A full `src.run` check needs Abhi's LLM cache or an API key; neither was on this machine.
+  - pytest: 29 passed, 3 skipped (the three tests that need the LLM cache).
+- **Reports:** `reports/sprint6_selection.md` and `reports/sprint6_selection_dev.json`.
+
+**Results (dev, 10 initiatives):**
+- Relative alphas near the chosen one:
+
+  | alpha | dev F1 | change from chosen | mean skills |
+  |---|---|---|---|
+  | 0.65 | 0.388 | −0.006 | 8.0 |
+  | 0.70 | 0.388 | −0.006 | 8.0 |
+  | **0.75 (chosen)** | **0.394** | — | 7.8 |
+  | 0.80 | 0.381 | −0.013 | 6.9 |
+  | 0.85 | 0.354 | −0.040 | 4.9 |
+
+- **Relative doesn't beat top-7:** 0.394 vs **0.396**.
+  - With alpha 0.50–0.65, max_k cuts all 10 initiatives to 8 skills. At alpha 0.75 it still
+    cuts 8 of them.
+- **Absolute (ablation):** best at the 75th percentile, **0.404** (+0.008 vs top-7, 6.8 skills
+  on average). Its neighbours score 0.401 (70th) and 0.387 (80th). That's within the noise of
+  10 initiatives.
+- **Labelers:** Labeler A chose 5 skills on every dev initiative, and Labeler B chose 3–4
+  (mean 3.3).
+  - Fewer skills raise strict F1 (alpha 0.90: 0.302 vs 0.233 for top-7) but lower the average.
+- **Decision: keep `top_n 7`.** `--selection-test` was not run, so the test set has still been
+  scored only once (tuned-v1).
+
+**Files changed:**
+- **New:** `src/mapping/selection.py`, `tests/test_selection.py`,
+  `reports/sprint6_selection.md`, `reports/sprint6_selection_dev.json`.
+- **Modified:**
+  - `config.yaml`;
+  - `src/mapping/tune.py`;
+  - Abhi's `src/initiatives/live.py`, `demo/app.py`, `tests/test_live_pipeline.py` and
+    `docs/sprint6_live_pipeline.md` (call sites only, as listed above).
+
+**Lessons:**
+- **The summed affinities are flat near the top.** In 8 of 10 dev initiatives, 9 or more skills
+  are within 25% of the best (alpha 0.75 had to trim them to 8), so a cut relative to the best can't separate them, and max_k decides.
+- **One count can't fit two labelers who choose 5 and 3.3 skills.** Fewer skills help
+  Labeler B and strict F1, but hurt Labeler A and the average.
+- **Capture outputs before refactoring.** Comparing whole frames for 31 initiatives and the app
+  made "behaviour unchanged" a checked fact, not an assumption.
+- **With 10 dev initiatives, ±0.01 is noise.** Absolute's +0.008 isn't a reason to switch.
+
+**Next:**
+- **Status (2026-12-03): step 2 now sits on top of Abhi's PR #17** (supporting postings and
+  the committed gold-set LLM cache).
+  - `sprint6-skill-quality` was fast-forwarded to master (`514d646`) and the step 2 changes
+    re-applied.
+  - Three conflicts were resolved by keeping all of PR #17 and re-applying only the call-site
+    edits: in `config.yaml`, `demo/app.py` and `docs/sprint6_live_pipeline.md`.
+- **Full check, re-run on top of PR #17:**
+  - Both gates pass (dev F1 0.3956), and the selection reports regenerate byte-identical.
+  - `rank_skills` output is identical for all 31 initiatives, and so is the app's T17 skills
+    table.
+  - **`src.run --csv data/initiatives/initiatives.csv --cache-only` passed only in Python's
+    UTF-8 mode** (`PYTHONUTF8=1`): 30/30 mapped, 0 API calls, the committed Sprint 5 tasks
+    reproduced exactly, and skills identical to before step 2. The TA example also mapped
+    (7 skills).
+  - **In the default Windows mode only 4/30 map.** `map_tasks.load_taxonomy` reads
+    `taxonomy.json` with `read_text()` and no encoding, so it decodes as cp1252. Six leaves
+    with non-ASCII text (e.g. U+2011) then build a different pick prompt, which misses the
+    cache. This is in Abhi's code and is unrelated to step 2.
+  - **pytest:** 31 passed and 4 skipped in default mode. In UTF-8 mode, 34 passed and 1
+    failed: `test_csv_upload_runs_the_pipeline` finds no "Map all" button. It fails the same
+    way on untouched master.
+- **Encoding fix (2026-12-03, before commit; prompt verbatim):**
+  > Two small additions before I commit:
+  > 1. Encoding fix: in src/initiatives/map_tasks.py, make load_taxonomy open taxonomy.json with
+  >    encoding="utf-8". Then search the repo for other open(), read_text() or pd.read_csv() calls
+  >    that read our JSON, CSV or text files without an explicit encoding, and list them (path:line);
+  >    fix only the ones on the live pipeline / app path, and list the rest for later. Verify
+  >    WITHOUT PYTHONUTF8: src.run --cache-only maps 30/30 with 0 API calls, the TA example maps,
+  >    and pytest gives the same results as UTF-8 mode (34 passed, 1 failed:
+  >    test_csv_upload_runs_the_pipeline, pre-existing on master).
+  > 2. Add a retrospective prompt-log entry for the seed-stability refit (11-06), in the same style
+  >    as #26-#30, verbatim prompts only, and note the encoding fix in #25.
+  > Then stage everything and show me git status. Don't commit.
+
+  - **Fixed** the reads on the live pipeline and app path with `encoding="utf-8"`:
+    - `src/initiatives/map_tasks.py` (`load_taxonomy`, `taxonomy.json`);
+    - `demo/app.py` (`taxonomy.json`; the app had been showing misread leaf names on
+      Windows);
+    - `src/initiatives/live.py` (the params JSON, which is ASCII today).
+  - **Verified without UTF-8 mode:**
+    - `src.run --cache-only` maps 30/30 with 0 API calls, reproduces the committed tasks and
+      leaves the skills unchanged;
+    - the TA example maps (7 skills);
+    - pytest: 34 passed, 1 failed (`test_csv_upload_runs_the_pipeline`, which also fails on
+      master). That's the same result as UTF-8 mode.
+  - **Listed for later** (not on the live or app path):
+    - reads without an encoding (all of the params JSON, ASCII today):
+      - `src/demo/precompute_examples.py:32`;
+      - `src/initiatives/evaluate_mapping.py:146`;
+      - `src/initiatives/map_tasks.py:324`;
+      - `src/mapping/tune.py:65`;
+    - `src/section_b/export_for_section_b.py:58`, which reads `taxonomy.json` (that file
+      contains non-ASCII).
+    - Writes without an encoding:
+      - `src/section_b/map_skills.py:111`;
+      - `src/section_b/export_for_section_b.py:93`;
+      - ASCII-only JSON in `llm_client.py:75`, `map_tasks.py:316`, `onet_match.py:84`,
+        `seed_stability.py:294` and `tests/test_llm_client.py:34`.
+    - `pd.read_csv` and `to_csv` default to UTF-8, so they are not affected.
+- **Taxonomy export write (follow-up, verbatim):**
+  > One more before I commit: add encoding="utf-8" to the write in src/demo/export_taxonomy.py:97,
+  > then regenerate taxonomy.json in a temp location and confirm it's byte-identical to the
+  > committed demo/data/taxonomy.json (cp1252 mode, no PYTHONUTF8). Add it to #25's encoding item
+  > and stage it. Leave the other writers and the five "later" reads for the cleanup step.
+
+  - **Fixed:** `src/demo/export_taxonomy.py:97` now writes `taxonomy.json` with
+    `encoding="utf-8"`. It writes with `ensure_ascii=False`, so under cp1252 the 9 U+2011
+    characters in the committed file would have crashed the write.
+  - **Regenerated to a temp folder** (cp1252 mode, no `PYTHONUTF8`), with all three outputs
+    redirected. The committed `taxonomy.json`, `statements.csv.gz` and `statement_emb.npy`
+    were untouched (md5 checked).
+  - **Not byte-identical, for two reasons, neither of them encoding:**
+    - The committed file was exported on 2026-11-18 at 03:42, **before the hyphen fix (#30)**
+      normalised the DB text at 21:43. So it still has 9 U+2011 characters in 7 name and
+      description fields (leaves 002, 003, 008, 020, 052, 053); the fresh export has plain
+      hyphens.
+    - In leaf 049, two job families tie at 6 statements and come out in the opposite order.
+      pandas `value_counts` doesn't guarantee an order for ties.
+    - With both normalised, the files are **byte-identical**, and as data they are equal.
+    - The fresh export has no non-ASCII characters, so for today's DB the fix doesn't change
+      the bytes.
+  - **Don't re-export without refreshing the LLM cache.** The leaf names and descriptions go
+    into the pick prompt, so a new `taxonomy.json` would change the cache keys for every
+    initiative whose candidates include those 6 leaves.
+- **Tell Abhi:**
+  - the edits to his files: the four call-site edits and the four encoding fixes;
+  - the failing CSV-upload test (it probably needs `?view=Initiatives`, like his T17 test).
+- **If a variable n is revisited:** a per-task confidence, or more dev initiatives, rather than
+  a ratio to the best skill.
+- **Section B:** the same function, with `skill_col="sb_topic"` and
+  `score_col="semantic_centred"`.
+
+## 2026-11-06 — #26 Sprint 4 task 2: noise fallback for the seeds10 run (Vish)
+_Written retrospectively on 2026-12-03 from the Claude Code transcript. The prompts are verbatim._
+
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls, so no tokens; the work was done in
+a Claude Code session (usage not metered per prompt).
+
+**Goal:** give the 1,422 statements without a stable leaf a persistent topic when they are
+clearly close to one, and leave the rest unassigned. It builds on the seed-stability refit
+(`rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10`, reference seed 4).
+
+**Prompt (verbatim):**
+> Sprint 4 task 2: noise fallback for rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10.
+> Plan first, no code until I approve.
+>
+> Pool: the 1,422 statements that are HDBSCAN noise in the reference seed or belong
+> to non-persistent topics.
+> Targets: the 43 topics in persistent_topics only.
+>
+> Method:
+> - Primary: cosine similarity (stored MiniLM embeddings) to each persistent topic's
+>   centroid, computed from core members only. Do not recompute topic centroids with
+>   fallback members.
+> - Threshold: calibrated from the distribution of core members' cosine to their own
+>   centroid (config: fallback.core_percentile, default 10; report results at 5/10/25).
+> - Margin: also require top1 - top2 >= fallback.min_margin (default 0.02, report a
+>   couple of values). Below threshold or margin → stays unassigned.
+> - Comparison: for the same pool, the argmax over persistent topics of seed 4's
+>   cached HDBSCAN soft membership. Report the agreement rate with the primary method.
+>
+> Write: membership rows for assigned statements must be distinguishable from core
+> rows (core vs fallback) and carry the cosine as strength. Check the topic_membership
+> schema and finalize.py first; if adding a column would break the positional INSERT
+> again, propose an alternative (e.g. a separate table or a view).
+>
+> Outputs: assigned / unassigned counts and % (overall and for noise vs non-persistent
+> sources), per-topic size before and after, the threshold sensitivity table, and 3
+> example statements per outcome (assigned confidently, assigned near threshold,
+> left unassigned) so I can check them by eye.
+>
+> Dry run first, as before.
+
+The plan was approved in plan mode, with a new table and view instead of a new column.
+
+**Follow-ups (verbatim):**
+> Change topics.fallback.min_margin to 0.05 (keep global p10). Record in config and
+> topic params: chosen over 0.02 because soft-argmax agreement rises (48.4 → 57.5%)
+> and low-margin absorption by catch-all topics (043, 034) drops; topic_fallback keeps
+> cosines/margins so other settings can be derived later.
+>
+> Then write topic_fallback and the persistent_membership view, run the checksum
+> comparison, the view checks, and finalize --scores. After the write, print counts,
+> the top-10 per-topic growth table, and 043/034/044 sizes at the new setting.
+>
+> Don't add provisional leaves yet; I'll handle 032 and 031 in the hierarchy step.
+
+> No, leave topics.params as is. Config and topic_fallback params are enough.
+
+**What was done:**
+- **New `src/topics/fallback.py`** (`python -m src.topics.fallback [--dry-run]`).
+  - It compares the cosine of each pool statement to the 43 stored core-only centroids.
+  - The global threshold is the 10th percentile of core members' cosine to their own centroid
+    (0.545).
+  - A statement is assigned only if its top-1 cosine clears the threshold and its margin over
+    top-2 clears `min_margin`.
+- **Cross-check:** the argmax of seed 4's HDBSCAN soft membership over the persistent topics.
+  - It is treated as **undefined** (NULL) where all soft memberships are 0. That's 28% of the
+    pool texts, all from non-persistent topics.
+  - Without that, `argmax` silently returned topic 000 for them.
+- **Storage:** a new table `topic_fallback` (one row per pool statement, assigned or not, with
+  the cosines and the margin) and a new view `persistent_membership` (core + fallback).
+  - `topic_membership` is unchanged, so the positional `INSERT … SELECT *` is safe.
+  - Both are documented in `docs/data_contract.md`.
+- **`min_margin` changed from 0.02 to 0.05** (global p10 kept). The rationale is recorded in
+  `topics.fallback.min_margin_rationale` and in each `topic_fallback` row's params, not in
+  `topics.params`.
+- **Checks:**
+  - checksums of `topics`, `topic_membership` and `topic_persistence` unchanged for all runs;
+  - the view checks pass;
+  - `finalize --scores` exits 0.
+
+**Results:**
+- **At margin 0.02** (dry run): 630 of 1,422 assigned (44.3%), with soft-argmax agreement of
+  48.4%.
+  - 043 oversight grew +148%, and 043 appeared in 4 of the top 15 low-margin pairs.
+- **At margin 0.05** (written): **371 assigned (26.1%)**, 1,051 unassigned, agreement
+  **57.5%**.
+  - Leaf coverage is 1,932 of 2,983 statements (64.8%).
+  - Median topic growth is +16.7%.
+- **The three flagged topics, after:**
+  - 043: 23 → 39;
+  - 034: 49 → 83;
+  - 044: 41 → 58.
+- **Dropped topics without a good home:** 032 criminal investigations (13% assigned) and
+  031 legal/litigation (16%). They were left for the hierarchy step.
+
+**Files changed** (commit `42c800d`, PR #8):
+- new `src/topics/fallback.py`;
+- `src/db.py` (`ensure_topic_fallback_table`);
+- `config.yaml` (`topics.fallback`);
+- `docs/data_contract.md`;
+- `reports/sprint4_fallback_topics.csv`, `_sensitivity.csv`, `_pool.csv` and
+  `_lowmargin_pairs.csv`.
+
+**Lessons:**
+- **Check what an argmax returns when every value is 0.** It picked topic 000 silently and made
+  the cross-check look worse than it was.
+- **A wider margin trades coverage for trust.** Agreement rose 48 → 58% and the catch-all
+  topics (043, 034) absorbed less.
+- **Store the raw cosines and margins,** so other settings can be derived later without a
+  re-run.
+
+**Next:** provisional leaves for 032 and 031 in the hierarchy step (#28).
+
+## 2026-11-06 — #27 Sprint 4 task 4: cluster review pack and topic diversity (Vish)
+_Written retrospectively on 2026-12-03 from the Claude Code transcript. The prompts are verbatim._
+
+**Tool:** Claude Code. **LLM:** none, read-only (no DB writes). **Tokens:** none; the work was
+done in a Claude Code session (usage not metered per prompt).
+
+**Goal:** a pack for reviewing the topics flagged by the fallback (043, 034, 044) by eye,
+against contrast topics chosen by a fixed rule.
+
+**Prompt (verbatim):**
+> Sprint 4 task 4: build a cluster review pack. Read-only, no DB writes.
+>
+> Topics: 043, 034, 044 (flagged by the fallback step), plus 2 contrast topics chosen
+> by rule: the two persistent topics with the highest persistence score, breaking ties
+> by highest own-centroid p10, excluding any topic with fallback growth > 50%.
+> Print the rule and the two picks.
+>
+> For each topic, write a section to reports/sprint4_cluster_review_pack.md with:
+> - topic_id, c-TF-IDF top 10 keywords, core size, fallback size, persistence,
+>   own-centroid p10
+> - 10 core statements sampled at random (seed 42), not nearest-to-centroid
+> - up to 5 fallback statements sampled at random (seed 42), with their cosine
+> - the 3 most frequent low-margin partner topics from
+>   reports/sprint4_fallback_lowmargin_pairs.csv
+> - the 5 most common posting titles among its statements
+
+**Follow-ups (verbatim):**
+
+_(Sent with lines 1–234 of `reports/sprint4_cluster_review_pack.md` selected in the IDE.)_
+> Thanks, good catch on the contrasts. Changes:
+>
+> 1. Add a source-diversity table for all 43 persistent topics to
+>    reports/sprint4_topic_diversity.csv: n_postings, n_agencies, share of statements
+>    from the single most frequent posting, share from the most repeated text.
+>    Print the topics with n_postings <= 3 or top-text share >= 0.3.
+> 2. Contrast rule v2: same as before plus n_postings >= 5 and n_agencies >= 3.
+>    Add the two new picks to the pack as contrast topics.
+> 3. Keep 000 and 004 in the pack under a new heading "Persistent, low source
+>    diversity" with their diversity numbers.
+> 4. Compute low-margin partners from topic_fallback (margin < 0.05) instead of the
+>    top-15 CSV, so every topic gets up to 3.
+> 5. Encoding: leave the data as is. Add a short "Known issues" note to
+>    docs/handoff or the README: mojibake in 87 postings / 12 statements, caused at
+>    USAJobs ingest, fix requires re-extract, deferred.
+>
+> Read-only as before.
+
+> Remove the known issue from the sprint 3 handoff and make a sprint 4 summary document. Put the known issue in there for now. At the end of my tasks I will give you the contents to fill the rest of the sprint 4 summary document with
+
+> Can you print out 10 random core statements in the same format as the sprint4_cluster_review_pack but just for topic 045?
+
+> In the same way print for topics 018, 069 and 066
+
+**What was done:**
+- **New `src/topics/review_pack.py`** (`python -m src.topics.review_pack`). It is read-only and
+  writes `reports/sprint4_cluster_review_pack.md`.
+  - Each topic gets: keywords, core and fallback size, persistence, own-centroid p10, 10
+    random core statements and up to 5 random fallback statements (seed 42), its low-margin
+    partners, and its top posting titles.
+- **Contrast rule v1** picked 000 (polygraph) and 004 (veterans care). Both are persistent
+  because of where their statements come from:
+  - 000 comes from one posting;
+  - 004 comes from one agency, and 41% of it is one template.
+- **Contrast rule v2** (also requiring ≥ 5 postings and ≥ 3 agencies) picked **060** program
+  operations and **068** HR. 000 and 004 moved to a section "Persistent, low source diversity".
+- **`reports/sprint4_topic_diversity.csv`:** covers all 43 persistent topics. Six have low
+  diversity (000, 002, 004, 011, 037, 049); 049 is "perform duties as assigned" boilerplate.
+- **Low-margin partners** are now computed from `topic_fallback` (margin < 0.05), so every
+  topic gets 3.
+- **Known issue:** mojibake in 87 postings and 12 statements, from the USAJobs ingest.
+  - The note was first added to `docs/handoff_sprint3.md`.
+  - It then moved to a new `reports/sprint4_summary.md`.
+- **Printed samples** (no writes): 10 core statements each for 045, then 018, 069 and 066.
+
+**Results:**
+- **044 behaves like an agency magnet:** military vocabulary pulls in Army safety and Air Force
+  contracting statements.
+- **One procurement (069) core statement is about trade instruction.**
+
+**Files changed** (commit `fc26d7c`, PR #9):
+- new `src/topics/review_pack.py`;
+- `reports/sprint4_cluster_review_pack.md`, `reports/sprint4_topic_diversity.csv` and
+  `reports/sprint4_summary.md`.
+- The same commit also has `reports/sprint4_cluster_review.md`, the 7-topic review, which these
+  prompts didn't produce.
+
+**Lessons:**
+- **Persistence measures stable sources, not stable work.** A topic built from one posting or
+  one agency template persists perfectly. Check source diversity before using a topic as a
+  contrast.
+- **Sample at random, not nearest-to-centroid.** Nearest-to-centroid hides the mixed members.
+
+**Next:** use the diversity flags and review verdicts in the hierarchy step (#28) and the topic
+labels.
+
+## 2026-11-06 — #28 Sprint 4 task 3: topic hierarchy, Ward L2 = 12 / L3 = 5 (Vish)
+_Written retrospectively on 2026-12-03 from the Claude Code transcript. The prompts are verbatim._
+
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls, so no tokens; the work was done in
+a Claude Code session (usage not metered per prompt).
+
+**Goal:** a two-level hierarchy over the persistent leaves (plus provisional leaves by rule),
+stored without touching the existing topic tables.
+
+**Prompt (verbatim):**
+> Sprint 4 task 3: build the topic hierarchy for
+> rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10. Plan first, no code until I approve.
+>
+> Leaves:
+> - The 43 topics in persistent_topics.
+> - Plus provisional leaves by rule: non-persistent topics with >= 25 statements and
+>   <= 20% of their statements assigned by the fallback. Print which topics qualify
+>   (expected: 032, 031). Their members are their primary rows in topic_membership.
+>   Mark them provisional wherever leaves are stored.
+>
+> Method:
+> - Agglomerative clustering on leaf centroids (stored, unit-normalized).
+> - Primary: average linkage, cosine distance. Comparison: Ward on the normalized
+>   centroids. Report cophenetic correlation for both.
+> - Cut levels: L2 sweep over {10, 12, 15} parents, L3 over {4, 5, 6}. L3 must nest
+>   inside L2 (cut the same tree).
+> - Parent centroid = size-weighted mean of child centroids, re-normalized. Parent
+>   size = statements in persistent_membership (plus provisional members) under it.
+> - Parent placeholder names: c-TF-IDF top keywords over the parent's statements,
+>   with the agency stoplist applied.
+>
+> Storage:
+> - Check the existing schema and data_contract.md for the hierarchy table and
+>   decide where parent nodes live (topics table vs a separate table). Watch for the
+>   positional INSERT problem in finalize.py and seed_stability.py again.
+> - hierarchy rows: parent_id, child_id, level, method, merge distance, run_id.
+>
+> Evidence checks (stdout and reports/sprint4_hierarchy_eval.md):
+> 1. Low-margin pairs: share of the top 30 pairs from topic_fallback (margin < 0.05)
+>    whose two topics share an L2 parent, and an L3 parent. Compare across methods
+>    and cut sizes.
+> 2. Review constraints: for each pair 043–045, 044–068, 004–008, 004–010, 000–032,
+>    report the lowest level at which they share a parent.
+> 3. Parent balance: children per parent and statements per parent; flag any L2
+>    parent holding > 25% of all statements.
+>
+> Outputs:
+> - reports/sprint4_hierarchy_tree.txt: indented tree, each node with id, size and
+>   placeholder name, leaves marked provisional where applicable. This is for Abhi's
+>   review.
+> - reports/figures/hierarchy_dendrogram.png
+> - A summary table across methods × cut sizes with the evidence metrics.
+>
+> Dry run first, no DB writes.
+
+**Follow-ups (verbatim):**
+> Decisions:
+> 1. Include 056 as a provisional leaf; keep the rule as stated. Total leaves should
+>    be 46 (43 persistent + 3 provisional) — please confirm, the plan says "45 + 3".
+> 2. Use your recommended option: provisional topics keep all their members, the 15
+>    fallback rows are excluded from hierarchy_leaf_membership, topic_fallback
+>    unchanged. Document in data_contract.md that hierarchy_leaf_membership is the
+>    final leaf membership for Sprint 4.
+>
+> Additions:
+> - Review pairs: add 053–056, 068–072 and 034–060.
+> - Summary table: add the number of L2 parents with only one child, per configuration.
+> - Eval report header: state leaf count (persistent + provisional).
+>
+> Otherwise the plan is approved. Run the dry run and show me the summary table,
+> the review-pair levels, and the tree for the configured choice.
+
+> Use ward, L2 = 12, L3 = 5. Set topics.hierarchy.chosen accordingly and regenerate
+> reports/sprint4_hierarchy_tree.txt and the dendrogram for Ward (keep the
+> average-linkage dendrogram as hierarchy_dendrogram_average.png for the report).
+> Show me the Ward tree. Don't write to the DB yet.
+
+> Approved: write topic_nodes, topic_hierarchy and the hierarchy_leaf_membership view
+> for ward L2=12 L3=5, update data_contract.md, and run the verification checks.
+>
+> Then add a "Manual review" section to reports/sprint4_hierarchy_eval.md with:
+> - Method choice: Ward over average linkage for balance and lift over chance
+>   (~7x vs ~4.5x), despite lower cophenetic correlation (0.655 vs 0.753). Average
+>   linkage over-merged into one 14-child parent (26.2%) and left 5 one-child parents.
+> - Over-merges: L2-02 (food/nutrition + detainee medical + anesthesia, late merge at
+>   1.07); L2-10 (safety/compliance + construction 058; puts safety under the
+>   financial L3).
+> - Under-merges: 043–045 and 068–072 split across L2-03/L2-04, meeting only at L3;
+>   058 construction separated from L2-06 equipment/maintenance; 003 and 002
+>   separated from L2-01 clinical care; 034–060 meet only at L3.
+> - Placements to confirm: 044 army/military under L2-03 with HR (agency-vocabulary
+>   leaf); 000 polygraph with provisional 031/032 in L2-08.
+> - Observation: upper levels group by field (healthcare, IT, finance,
+>   investigations) rather than by activity type as in O*NET GWAs, likely because
+>   embeddings weight field vocabulary.
+> Leave parent names as placeholders; Abhi names them.
+
+**What was done:**
+- **Leaves:** 46, which is 43 persistent plus 3 provisional (032, 031, 056).
+  - The rule (≥ 25 statements, ≤ 20% fallback-assigned) also selected 056.
+  - Provisional topics keep all their members, so 15 fallback rows are excluded from the
+    hierarchy.
+- **Clustering:** agglomerative on the stored leaf centroids, average linkage vs Ward, swept
+  over L2 ∈ {10, 12, 15} and L3 ∈ {4, 5, 6} (cuts of the same tree).
+- **Evidence checks:** share of low-margin pairs under one parent, with a chance baseline;
+  review pairs; balance; one-child parents.
+- **Storage:** new `topic_nodes` and `topic_hierarchy` tables and a `hierarchy_leaf_membership`
+  view, documented as the final leaf membership for Sprint 4. No change to `topics` or
+  `topic_membership`.
+- **Report:** a "Manual review" section in `reports/sprint4_hierarchy_eval.md`, kept when the
+  report is regenerated. Parent names were left as placeholders for Abhi.
+
+**Results:**
+- **Average linkage at 12/5:**
+  - cophenetic correlation 0.753;
+  - low-margin pairs under one L2 parent: 63% (about 4.5× chance);
+  - one catch-all parent with 14 children (26.2%) and 5 one-child parents.
+- **Ward at 12/5 (chosen):**
+  - cophenetic 0.655;
+  - low-margin L2 share 50% (about 7× chance);
+  - no one-child parents; the largest L2 is 14.0% and the largest L3 28.4%.
+- **Written:**
+  - `topic_nodes`: 63 nodes (46 leaves, 12 L2, 5 L3);
+  - `topic_hierarchy`: 58 edges;
+  - the view: 1,561 core + 356 fallback + 117 provisional = 2,034 statements.
+- **Checks:**
+  - existing tables' checksums unchanged;
+  - every leaf has one L2 parent and every L2 one L3 parent;
+  - sizes add up and no statement appears twice;
+  - `finalize --scores` and `review_pack` still run.
+
+**Files changed** (commit `1961212`, PR #10):
+- new `src/topics/hierarchy.py`;
+- `src/db.py` (`ensure_hierarchy_tables`);
+- `config.yaml` (`topics.hierarchy`);
+- `docs/data_contract.md`;
+- `reports/sprint4_hierarchy_eval.md`, `_sweep.csv` and `_tree.txt`;
+- `reports/figures/hierarchy_dendrogram.png` and `hierarchy_dendrogram_average.png`.
+
+**Lessons:**
+- **A high cophenetic correlation can come from chaining.** Judge cuts by their lift over a
+  chance baseline and by balance, not by raw shares.
+- **Upper levels group by field** (healthcare, IT, finance, investigations), not by activity
+  type as O\*NET GWAs do. The embeddings weight field vocabulary.
+
+**Next:** Abhi names the parents. L2-02 and L2-10 are known over-merges, and 044 sits under HR.
+
+## 2026-11-06 — #29 Sprint 4 task 5: repo cleanup inspected and parked; README (Vish)
+_Written retrospectively on 2026-12-03 from the Claude Code transcript. The prompts are verbatim._
+
+**Tool:** Claude Code. **LLM:** none. **Tokens:** none; the work was done in a Claude Code
+session (usage not metered per prompt).
+
+**Goal:** plan moving the reference data out of git, fixing the reference loader, pinning the
+Python version and updating CLAUDE.md.
+
+**Prompt (verbatim):**
+> Sprint 4 task 5: repo cleanup. Inspect first and propose a plan; no changes until
+> I approve.
+>
+> 1. Reference data out of git
+>    - Find every O*NET / ESCO / Lightcast file tracked in git (git ls-files) and
+>      their total size.
+>    - Plan: add the raw-data directories to .gitignore and untrack them with
+>      git rm --cached (files stay on disk). Don't rewrite history.
+>    - Tell me what teammates will see when they pull this (git deletes untracked-
+>      by-commit files from their working copy) and what they must do first.
+>
+> 2. load_reference.py
+>    - Check whether a reference loader already exists and how O*NET/ESCO tables get
+>      into the DB today (paths, hard-coded locations, which tables).
+>    - Plan a single entry point (python -m src.load_reference or the existing
+>      script) that reads raw files from a configurable path: config key, with an
+>      environment variable override, default data/raw/onet and data/raw/esco.
+>    - Fail with a clear message naming the missing file and where to download it
+>      (official O*NET and ESCO download pages). Idempotent: re-running replaces
+>      the reference tables, never touches posting/statement/topic tables.
+>    - Verify: after reloading, reference table row counts and checksums match
+>      what's in the DB now.
+>
+> 3. Python version
+>    - Check what's there (requirements.txt, pyproject.toml, .python-version,
+>      README) and which version the current environment uses.
+>    - Plan: pin it in one authoritative place and reference it from the README.
+>
+> 4. CLAUDE.md
+>    - Read the current file. Propose an update covering: project purpose, how to
+>      run each pipeline step (commands), current Sprint 4 state (run IDs, which
+>      views downstream reads: hierarchy_leaf_membership, persistent_topics,
+>      topic_nodes/topic_hierarchy), conventions we've used (plan first, dry run
+>      before DB writes, new run_ids instead of overwriting, checksum checks,
+>      positional-INSERT caution), and known issues (mojibake at ingest, agency
+>      stoplist names-only, masked re-embed deferred).
+>    - Keep it concise; link to docs/data_contract.md and the reports instead of
+>      duplicating them.
+>
+> List the files you'll touch for each part.
+
+**Follow-up (verbatim):**
+> Park the repo cleanup: make no changes for parts 1–3 (no git rm, no file moves,
+> no .python-version, no loader or onet_eval changes). If anything has already been
+> changed or staged, revert it and confirm git status is clean apart from what's below.
+> Save your cleanup plan to docs/cleanup_plan_sprint4.md so we can run it later.
+>
+> Instead, update README.md only (it's currently empty):
+> - Project purpose (one paragraph: task taxonomy from USAJobs postings, O*NET 31.0
+>   as reference; Section A = tasks)
+> - Setup: Python 3.11.9 (venv), pip install -r requirements.txt, .env keys needed
+>   (names only, no values), where reference files currently live (data/onet,
+>   data/esco)
+> - Pipeline commands in order, one line each, matching the current code
+> - Current state (Sprint 4): topic run ID, hierarchy ID, and which views to read
+>   (hierarchy_leaf_membership = final leaf membership; topic_nodes /
+>   topic_hierarchy; persistent_topics)
+> - Links to docs/data_contract.md, docs/labeling_guide.md and the Sprint 4 reports
+>   that exist
+> Describe the repo as it is now, not as it will be after the cleanup. Stage only.
+
+**What was done:**
+- **Inspection only** for all four parts; no cleanup change was made.
+- **The plan was saved to `docs/cleanup_plan_sprint4.md`.** It covers the findings, the
+  teammate pull instructions, the verification steps and three open decisions: Python version,
+  data location, and how to commit.
+- **`README.md` written** to describe the repo as it was:
+  - purpose and setup (Python 3.11.9, `.env` key names only);
+  - pipeline commands checked against each script's argparse;
+  - the Sprint 4 run and hierarchy IDs and the views to read;
+  - links to the data contract and reports.
+- Staged only.
+
+**Results:**
+- **Tracked reference data:** 65 files, 107.9 MB (`data/onet` 46 files, `data/esco` 19). No
+  Lightcast files.
+- **`src/ingest/load_reference.py` can't run as the repo stands:** it hard-codes
+  `data/raw/{onet,esco}`, which don't exist. `src/topics/onet_eval.py` hard-codes `data/onet`.
+- **Python:** the `.venv` is 3.11.9, but CLAUDE.md says 3.12. There's no `.python-version`, and
+  `scipy` is imported but not in `requirements.txt`.
+
+**Files changed** (commit `3ae2c65`): `README.md` and `docs/cleanup_plan_sprint4.md`. The
+later README update (`a3cb247`, 2026-11-18) isn't covered by these prompts.
+
+**Lessons:**
+- **Inspect before cleaning up.** The loader's path mismatch and `onet_eval.py`'s hard-coded
+  path would both have broken in a blind `git rm` and move.
+- **Parking a plan is cheap if it is written down** with its findings, and re-checked before it
+  runs (see #24).
+
+**Next:** the cleanup is still parked (status re-checked in #24).
+
+## 2026-11-18/19 — #30 Sprint 4: topic-label hyphen fix (Vish)
+_Written retrospectively on 2026-12-03 from the Claude Code transcript. The prompts are verbatim._
+
+**Tool:** Claude Code. **LLM:** none (the LLM name drafts in the labels CSV were not touched).
+**Tokens:** none; the work was done in a Claude Code session (usage not metered per prompt).
+
+**Goal:** check that the reviewed topic names and verdicts reached `topic_nodes`, then remove
+the Unicode hyphens and no-break spaces from the names written to the DB.
+
+**Prompts (verbatim):**
+> list the topic_nodes by level. I want to see the reviewed topics carrying names and verdicts, the vague or mixed leaves and no empty names in topic_nodes
+
+> In src/topics/label_topics.py, make --apply normalize text before writing it to the database. Replace U+2010 and U+2011 (hyphens) with a plain -, and U+00A0 and U+202F (non-breaking spaces) with a plain space. Apply it to every name and description that --apply writes, to both topics and topic_nodes, including the parent and provisional labels. Don’t modify the labels CSVs: the LLM drafts stay as recorded. Keep the change small, put the character mapping in one place, and show me the diff before running anything.
+
+**Follow-up (verbatim):**
+> update def db_text(s): return s.translate(DB_TEXT_MAP) if isinstance(s, str) else s. After this edit then run --apply and the verification you suggested.
+
+**What was done:**
+- **Read-only check:** all 63 nodes (5 L3, 12 L2, 46 leaves) are named, with no empty names.
+  - The 43 persistent leaves have verdicts in `reports/sprint4_topic_labels.csv`: 31 clean,
+    7 vague, 5 mixed. `topic_nodes` has no verdict column.
+  - Leaf 002's name contained a non-breaking hyphen (U+2011, "non‑citizens").
+- **`src/topics/label_topics.py`:**
+  - one mapping, `DB_TEXT_MAP` (U+2010/U+2011 → "-", U+00A0/U+202F → " ");
+  - `db_text()`, applied to every name and description `--apply` writes (to `topics` and
+    `topic_nodes`, including parent and provisional labels);
+  - non-string values are left alone. The labels CSVs are unchanged.
+- **Ran `--apply`.**
+
+**Results:**
+- 0 of the four characters remain in `topics.name`, `topics.description` and
+  `topic_nodes.name`. Leaf 002 now reads "…detained non-citizens".
+- Both labels CSVs are byte-identical to before. Every other column and table matches its
+  pre-run checksum.
+
+**Files changed** (commit `6c1884f`, PR #13): `src/topics/label_topics.py` (+9 lines).
+
+**Lessons:**
+- **Invisible Unicode in names breaks Windows consoles (cp1252) and plain-text search.**
+  Normalise at the DB boundary and keep the recorded drafts as they are.
+- **The same character caused trouble downstream:** U+2011 in `demo/data/taxonomy.json`, read
+  with the Windows default encoding, broke the LLM cache lookup until it was fixed in #25.
+
+**Next:** none for the labels. The `taxonomy.json` reads were fixed in #25.
+
+## 2026-11-06 — #31 Sprint 4 task 1: seed-stability refit, seeds10 run (Vish)
+_Written retrospectively on 2026-12-03 from the Claude Code transcript. The prompts are verbatim.
+This step came before #26–#28 and produced the run they build on._
+
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls, so no tokens; the work was done in
+a Claude Code session (usage not metered per prompt).
+
+**Goal:** find which Sprint 3 topics are stable across UMAP random seeds, without overwriting
+the Sprint 3 rows, and record a per-topic persistence score.
+
+**Prompt (verbatim):**
+> Goal: Sprint 4 seed-stability refit. Read the existing clustering code and config
+> first, then propose a plan before writing anything.
+>
+> Requirements:
+> - Reuse the Sprint 3 UMAP + HDBSCAN parameters from config; vary only the UMAP
+>   random_state across N seeds (config: stability.n_seeds, default 10).
+> - Use the current statements table and the stored MiniLM embeddings; do not
+>   re-embed if embeddings already exist.
+> - Pick a reference run (the run whose topics best match all the other runs).
+>   For each reference topic, find its best match in every other run by Jaccard
+>   overlap of statement IDs.
+> - A topic is persistent if its best-match Jaccard >= stability.min_jaccard
+>   (default 0.5) in at least stability.min_frac (default 0.7) of runs.
+> - Write results under a new run_id; do not overwrite the Sprint 3 topics or
+>   topic_membership rows. Store a per-topic persistence score.
+> - Save a summary CSV and one plot (persistence score distribution) to
+>   reports/ and reports/figures/.
+> - Add an option for the agency stoplist (default off) so we can rerun later.
+>
+> Before coding: list the files you'll touch, the new tables or columns, and
+> anything in the existing code that conflicts with this plan.
+
+The plan was approved in plan mode before the dry run.
+
+**Follow-up (verbatim):**
+> Use seed 4 as the reference. Rationale to record in topics.params and the CSV header:
+> reference selection by size-weighted mean best-match Jaccard (seed 4 = 0.672 vs
+> seed 1 = 0.669, effectively tied); unweighted selection picked seed 1 (0.674) but
+> favors the coarsest run, and finer leaves are preferred because the hierarchy can
+> merge but not split. Add reference_rule and both scores per seed to the stdout
+> table and the CSV.
+>
+> Then proceed with the write, verify Sprint 3 row counts/checksums are unchanged,
+> and confirm finalize --scores still runs. Report the final counts for the
+> persistent_topics view and the number of statements left for the noise fallback
+> (noise + non-persistent topics).
+
+**What was done:**
+- **New `src/topics/seed_stability.py`:**
+  - It refits the Sprint 3 UMAP + HDBSCAN settings over 10 seeds (42 and 0–8), using the stored
+    MiniLM embeddings (2,655 unique texts, 2,983 statements).
+  - Each reference topic is matched in the other runs by Jaccard overlap of statement IDs.
+  - A topic is persistent if its best match has Jaccard ≥ 0.5 in ≥ 70% of the runs.
+- **Sprint 3 check:** the seed-42 refit reproduces the stored Sprint 3 labels exactly
+  (ARI 1.0, same noise points).
+- **Reference seed:**
+  - The dry run picked seed 1 by unweighted mean best-match Jaccard (0.674). But seed 1 is the
+    coarsest run (65 topics).
+  - On the follow-up, the rule became **size-weighted**, which picks seed 4 (0.672 vs seed 1's
+    0.669, effectively tied). Finer leaves are preferred because the hierarchy can merge but
+    not split.
+  - The rule and both scores per seed are recorded in `topics.params`, in the CSV header and
+    in the stdout table.
+- **Written:** run `rules-v2_hdbscan_u10n30_mcs10_ms1_seeds10` (73 topics, 2,264 membership
+  rows), per-topic persistence, and a `persistent_topics` view.
+  - The labels of each seed and seed 4's soft-membership matrix are cached for the fallback
+    step.
+- **Checks:**
+  - row counts and per-column MD5s of both Sprint 3 runs are unchanged (HDBSCAN 76 topics /
+    2,585 rows, K-means 80 / 3,371);
+  - `finalize --scores` exits 0 with the same Sprint 3 numbers.
+
+**Results:**
+- **43 of 73 topics persist** (mean persistence 0.91). They cover 1,561 of 2,983 statements
+  (52.3%), or 68.9% of the statements the reference run put in a topic.
+- **Left for the noise fallback (#26):** 1,422 statements (47.7%). Of these, 719 are HDBSCAN
+  noise in seed 4 and 703 are in the 30 non-persistent topics.
+- **Sensitivity:** at min_jaccard 0.3 / min_frac 0.7, 54 topics persist and cover 65.9%. The
+  full 3×3 grid is in `reports/sprint4_seed_sensitivity.csv`.
+
+**Files changed** (commit `bb18726`, PR #7):
+- new `src/topics/seed_stability.py`;
+- `src/topics/common.py`, `src/db.py`, `config.yaml` and `docs/data_contract.md`;
+- `reports/sprint4_seed_stability.csv` (it has a comment header, so read it with
+  `comment='#'`), `reports/sprint4_seed_sensitivity.csv` and
+  `reports/figures/seed_persistence.png`.
+- The label cache is in `data/cache/topics/seed_stability/0c66fc76bdfcaf50/` (git-ignored).
+
+**Lessons:**
+- **How the reference is chosen decides the grain.** An unweighted mean favours the coarsest
+  run. Weight by topic size, and prefer finer leaves when the scores tie, because the
+  hierarchy can merge but not split.
+- **Reproduce the old result before refitting.** ARI 1.0 on seed 42 showed the refit uses the
+  same settings, so the differences between seeds are real.
+- **Persistence keeps only about half the statements.** Plan the fallback (#26) from the start.
+
+**Next:** the noise fallback for the 1,422 pool statements (#26).

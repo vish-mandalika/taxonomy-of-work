@@ -75,7 +75,7 @@ SCHEMA = {
 # ---------- taxonomy + embeddings ----------
 
 def load_taxonomy():
-    d = json.loads(TAXONOMY.read_text())
+    d = json.loads(TAXONOMY.read_text(encoding="utf-8"))
     leaves = pd.DataFrame(d["leaves"])
     cen = np.array(leaves.centroid.tolist(), dtype=np.float32)
     return d, leaves, cen

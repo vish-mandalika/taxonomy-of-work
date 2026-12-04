@@ -48,7 +48,7 @@ as they are. New text still needs a key. Other cache files stay git-ignored; to 
 2. **Candidates:** each activity is embedded (MiniLM) and matched to the 46 tasks (top 5).
 3. **Pick:** the LLM keeps 0–2 candidates per activity, or none if nothing fits (`task-pick-v1`).
 4. **Skills:** affinity from Vish's `demo/data/task_skill_map.csv`, summed over the chosen tasks,
-   top `live.top_skills` (7).
+   cut by `mapping.selection` (`src/mapping/selection.py`; default top 7).
 5. **Supporting postings:** for each chosen task, the `live.supporting_postings` (3) duty lines of
    that task, one per posting, closest (MiniLM cosine) to the activities that chose it, with the
    posting title and agency. Lines the clustering placed in a task only as a fallback are used
@@ -65,7 +65,7 @@ The matcher is the one chosen on dev (`reports/sprint5_task_params.json`, `llm_p
 |---|---|
 | `llm.provider`, `llm.model`, `llm.effort` | LLM used (Claude Opus 5.5 now; Groq still works) |
 | `live.matcher` | `null` = chosen on dev, or `centroid` / `statements` / `llm_pick` |
-| `live.top_skills` | skills per initiative |
+| `mapping.selection` | skills per initiative: `top_n` (n), `relative` (alpha), or `absolute` (tau), with `min_k`/`max_k` (Vish's block) |
 | `live.supporting_postings` | posting lines shown as evidence per task |
 | `live.min_activities_matched` | below this share of matched activities -> "outside taxonomy" |
 | `live.max_chars` | longer text is rejected with a message, not silently cut |

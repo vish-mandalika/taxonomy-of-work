@@ -94,7 +94,7 @@ def main():
     emb = np.vstack(st.embedding.map(np.asarray)).astype(np.float32)
     emb /= np.linalg.norm(emb, axis=1, keepdims=True)
     np.save(STATEMENT_EMB, emb.astype(np.float16))
-    OUT.write_text(json.dumps(data, ensure_ascii=False))
+    OUT.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     print(f"wrote {OUT}: {len(out_leaves)} leaves, {len(data['l2'])} L2, {len(data['l3'])} L3, "
           f"{data['totals']['statements']} statements, {OUT.stat().st_size // 1024} KB")
 

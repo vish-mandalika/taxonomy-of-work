@@ -16,6 +16,12 @@ combination; normalize global vs per_leaf; semantic_center per_skill vs none (ea
 own grid, plus its F1 at the chosen cell). Oracle-task diagnostic: each labeler's own task labels
 fed to skill_predictions at the chosen n, scored against the same labeler's skills, averaged; nothing
 is tuned on it. Each setting's table is built in memory by src.mapping.affinity.score_table.
+
+Sprint 6, skill selection (src.mapping.selection), on the committed tuned-v1 table:
+  python -m src.mapping.tune --selection        # dev: relative alpha grid + absolute tau ablation vs top-7
+  python -m src.mapping.tune --selection-test   # test ONCE with mapping.selection (refuses top_n 7 and a 2nd run)
+Same tasks (matcher chosen on dev) and scoring (micro P/R/F1 per labeler, averaged); min_k / max_k fixed
+from mapping.selection_tune. Writes reports only; the DB is opened read-only.
 """
 import argparse
 import hashlib
@@ -35,6 +41,7 @@ from src.initiatives import common as c
 from src.initiatives import evaluate_mapping as em
 from src.initiatives import map_tasks as mt
 from src.mapping.affinity import current_hierarchy, score_table
+from src.mapping.selection import rank_skills, select_skills, selection_settings
 from src.topics.common import ROOT
 from src.topics.hierarchy import md_table
 
@@ -341,12 +348,252 @@ def report(cfg, res, test=None):
     (ROOT / tu["report"]).write_text("\n".join(md), encoding="utf-8")
 
 
+# ---------- Sprint 6: skill selection (--selection, --selection-test) ----------
+
+TOP7 = {"mode": "top_n", "n": 7}
+
+
+def sel_table(ctx):
+    """The committed affinity table; it must be the exact file scored on test as tuned-v1 (Sprint 5)."""
+    mp = ctx.cfg["mapping"]
+    path = ROOT / mp["affinity"]["map_csv"]
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    s5 = json.loads((ROOT / mp["tune"]["test_results"]).read_text(encoding="utf-8"))
+    if digest != s5["csv_sha256_16"]:
+        raise SystemExit(f"{mp['affinity']['map_csv']} sha256 {digest} is not the tuned-v1 table scored in "
+                         f"Sprint 5 ({s5['csv_sha256_16']})")
+    t = pd.read_csv(path, dtype={"task_id": str})
+    t["task_id"] = t.task_id.str.zfill(3)
+    return t, digest, s5
+
+
+def sel_predict(ctx, table, setting):
+    return {i: set(select_skills(sorted(ts), table, selection=setting).skill) for i, ts in ctx.decomp.items()}
+
+
+def sel_scores(ctx, preds, ids):
+    """micro (P, R, F1) per labeler, their average (the headline, as mean_prf), strict and lenient."""
+    out = {g: mt.micro_prf(preds, gs, ids) for g, gs in ctx.sgolds.items()}
+    out["average"] = mt.mean_prf(preds, ctx.sgolds, ids)
+    out.update({g: mt.micro_prf(preds, gs, ids) for g, gs in em.brackets(ctx.sgolds).items()})
+    return {k: [float(x) for x in v] for k, v in out.items()}
+
+
+def count_stats(counts):
+    c = np.array(counts)
+    return {"mean": float(c.mean()), "median": float(np.median(c)), "min": int(c.min()), "max": int(c.max()),
+            "hist": {int(k): int((c == k).sum()) for k in np.unique(c)}}
+
+
+def sel_row(ctx, table, setting, ids, label, raw=None):
+    preds = sel_predict(ctx, table, setting)
+    counts = [len(preds.get(i, set())) for i in ids]
+    row = {"label": label, "setting": setting, "scores": sel_scores(ctx, preds, ids), "counts": count_stats(counts)}
+    if raw is not None:      # the same cut without bounds: how often min_k / max_k changed the count
+        rp = sel_predict(ctx, table, raw)
+        rc = [len(rp.get(i, set())) for i in ids]
+        row["padded_to_min_k"] = int(sum(r < setting["min_k"] for r in rc))
+        row["trimmed_to_max_k"] = int(sum(r > setting["max_k"] for r in rc))
+    return row
+
+
+def selection_dev(ctx):
+    st, tu = ctx.cfg["mapping"]["selection_tune"], ctx.cfg["mapping"]["tune"]
+    table, digest, s5 = sel_table(ctx)
+    ids = ctx.dev
+    bounds = {"min_k": int(st["min_k"]), "max_k": int(st["max_k"])}
+    unbounded = {"min_k": 0, "max_k": 10 ** 6}
+
+    # gates: top_n 7 through select_skills == Abhi's skill_predictions (all 30, sets only), and dev F1 as tuned-v1
+    abhi = em.skill_predictions(ctx.decomp, 7, ROOT / ctx.cfg["mapping"]["affinity"]["map_csv"])
+    mine = sel_predict(ctx, table, TOP7)
+    same = sorted(i for i in abhi if abhi[i] == mine.get(i)) == sorted(abhi) and set(mine) == set(abhi)
+    if not same:
+        raise SystemExit("select_skills top_n 7 does not reproduce evaluate_mapping.skill_predictions(n=7)")
+    base = sel_row(ctx, table, TOP7, ids, "top_n 7 (tuned-v1)")
+    s5dev = json.loads((ROOT / tu["dev_results"]).read_text(encoding="utf-8"))["chosen"]["f1"]
+    if abs(base["scores"]["average"][2] - s5dev) > 1e-9:
+        raise SystemExit(f"top-7 dev F1 {base['scores']['average'][2]:.6f} != Sprint 5 tuned-v1 dev {s5dev:.6f}")
+
+    a = st["alphas"]
+    alphas = [round(x, 2) for x in np.arange(a["start"], a["stop"] + 1e-9, a["step"])]
+    rel = [sel_row(ctx, table, {"mode": "relative", "alpha": al, **bounds}, ids, f"relative alpha {al:.2f}",
+                   raw={"mode": "relative", "alpha": al, **unbounded}) for al in alphas]
+
+    means = np.concatenate([rank_skills(sorted(ctx.decomp[i]), table)["mean"].to_numpy() for i in ids if i in ctx.decomp])
+    p = st["tau_percentiles"]
+    pcts = [int(x) for x in np.arange(p["start"], p["stop"] + 1e-9, p["step"])]
+    taus = {q: float(np.percentile(means, q)) for q in pcts}
+    ab = [sel_row(ctx, table, {"mode": "absolute", "tau": round(taus[q], 4), **bounds}, ids,
+                  f"absolute tau {taus[q]:.3f} (p{q})", raw={"mode": "absolute", "tau": round(taus[q], 4), **unbounded})
+          for q in pcts]
+
+    best = max(r["scores"]["average"][2] for r in rel)
+    cands = [r for r in rel if r["scores"]["average"][2] >= best - TOL]
+    chosen = sorted(cands, key=lambda r: (r["counts"]["mean"], -r["setting"]["alpha"]))[0]
+    ab_best = max(ab, key=lambda r: r["scores"]["average"][2])
+    return {"table": ctx.cfg["mapping"]["affinity"]["map_csv"], "table_sha256_16": digest,
+            "weights_version_s5": s5.get("weights_version"), "matcher": ctx.matcher, "gold": ctx.source,
+            "dev_ids": ids, "bounds": bounds, "gate_top7_equals_skill_predictions": True,
+            "sprint5_dev_f1_top7": s5dev, "baseline": base, "relative": rel, "absolute": ab,
+            "absolute_pooled_means": {"n": int(len(means)), "taus": {str(q): v for q, v in taus.items()}},
+            "chosen": chosen, "absolute_best": ab_best,
+            "gold_counts_dev": {g: count_stats([len(gs[i]) for i in ids]) for g, gs in ctx.sgolds.items()},
+            "human_agreement_dev": human_agreement(ctx, "dev")}
+
+
+def selection_test(ctx, dev):
+    st = ctx.cfg["mapping"]["selection_tune"]
+    out_path = ROOT / st["test_results"]
+    if out_path.exists():
+        raise SystemExit(f"{st['test_results']} exists: this selection has already been scored on test")
+    setting = selection_settings(ctx.cfg)
+    setting = {k: setting[k] for k in (["mode", "n"] if setting["mode"] == "top_n" else ["mode", "alpha" if
+               setting["mode"] == "relative" else "tau", "min_k", "max_k"])}
+    if setting["mode"] == "top_n" and int(setting["n"]) == 7:
+        raise SystemExit("mapping.selection is top_n 7, already scored on test as tuned-v1 "
+                         "(reports/sprint5_tuning_test.json); set the chosen selection first")
+    table, digest, s5 = sel_table(ctx)
+    dev_row = sel_row(ctx, table, setting, ctx.dev, "configured (dev)")
+    test_row = sel_row(ctx, table, setting, ctx.test, "configured (test)")
+    top7 = sel_row(ctx, table, TOP7, ctx.test, "top_n 7 (tuned-v1, test)")
+    s5f1 = s5["tuned_average"]["micro_f1"]
+    out = {"setting": setting, "equals_dev_chosen": setting == dev["chosen"]["setting"],
+           "table": dev["table"], "table_sha256_16": digest,
+           "dev_results_sha256_16": hashlib.sha256((ROOT / st["dev_results"]).read_bytes()).hexdigest()[:16],
+           "note": ("Second use of the 20 test initiatives: they were scored once already for tuned-v1 "
+                    "(reports/sprint5_tuning_test.json, top-7). This is the first and only test run of the "
+                    "Sprint 6 selection rule."),
+           "dev": dev_row, "test": test_row, "top7_test": top7,
+           "top7_test_matches_sprint5": abs(top7["scores"]["average"][2] - s5f1) < 1e-9,
+           "sprint5_top7_test_f1": s5f1,
+           "gold_counts_test": {g: count_stats([len(gs[i]) for i in ctx.test]) for g, gs in ctx.sgolds.items()},
+           "human_agreement_test": human_agreement(ctx, "test")}
+    out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
+
+
+def prf_cell(v):
+    return " / ".join(f3(x) for x in v)
+
+
+def sel_md_rows(rows, golds):
+    out = []
+    for r in rows:
+        s, c = r["scores"], r["counts"]
+        d = {"setting": r["label"], "avg P / R / F1": prf_cell(s["average"])}
+        d.update({g.replace("_", " ") + " F1": f3(s[g][2]) for g in golds})
+        d["strict F1"] = f3(s["strict (both chose)"][2])
+        d["lenient F1"] = f3(s["lenient (either chose)"][2])
+        d["skills mean (min-max)"] = f"{c['mean']:.1f} ({c['min']}-{c['max']})"
+        d["padded / trimmed"] = (f"{r['padded_to_min_k']} / {r['trimmed_to_max_k']}"
+                                 if "padded_to_min_k" in r else "n/a")
+        out.append(d)
+    return pd.DataFrame(out)
+
+
+def selection_report(cfg, dev, test=None):
+    st = cfg["mapping"]["selection_tune"]
+    golds = list(dev["gold_counts_dev"])
+    ch, base = dev["chosen"], dev["baseline"]
+    rel = dev["relative"]
+    i = [r["label"] for r in rel].index(ch["label"])
+    neigh = rel[max(0, i - 2): i + 3]
+    nb = pd.DataFrame([{"alpha": f"{r['setting']['alpha']:.2f}" + (" (chosen)" if r is ch else ""),
+                        "dev F1": f3(r["scores"]["average"][2]),
+                        "minus chosen": f"{r['scores']['average'][2] - ch['scores']['average'][2]:+.3f}",
+                        "skills mean": f"{r['counts']['mean']:.1f}"} for r in neigh])
+    near = [r for r in rel if r["scores"]["average"][2] >= ch["scores"]["average"][2] - 0.01]
+    gc = pd.DataFrame([{"gold": g.replace("_", " "), "mean": f"{v['mean']:.1f}", "median": f"{v['median']:g}",
+                        "min-max": f"{v['min']}-{v['max']}",
+                        "per-initiative counts": ", ".join(f"{k}: {n}" for k, n in v["hist"].items())}
+                       for g, v in dev["gold_counts_dev"].items()])
+    hist = pd.DataFrame([{"setting": r["label"],
+                          **{str(k): r["counts"]["hist"].get(str(k), r["counts"]["hist"].get(k, 0))
+                             for k in range(dev["bounds"]["min_k"], dev["bounds"]["max_k"] + 1)}}
+                         for r in [base, ch, dev["absolute_best"]]])
+    d_ch = ch["scores"]["average"][2] - base["scores"]["average"][2]
+    md = ["# Sprint 6: skill selection (how many skills per initiative)", "",
+          f"- Table `{dev['table']}` (sha256 {dev['table_sha256_16']}, the tuned-v1 table scored in Sprint 5); "
+          f"tasks from the matcher chosen on dev (`{dev['matcher']}`); gold: {dev['gold']}.",
+          "- Scoring as Sprint 5: micro P/R/F1 against each labeler, averaged (the headline); strict = skills "
+          "both labelers chose, lenient = either.",
+          f"- Dev only ({len(dev['dev_ids'])} initiatives). min_k {dev['bounds']['min_k']} and max_k "
+          f"{dev['bounds']['max_k']} fixed; only alpha is tuned. Ties -> fewer predicted skills, then higher alpha.",
+          f"- Gates passed: `select_skills` top_n 7 gives exactly `evaluate_mapping.skill_predictions(n=7)` on all "
+          f"30 initiatives (sets only; nothing scored on test), and its dev F1 reproduces Sprint 5 tuned-v1 "
+          f"({dev['sprint5_dev_f1_top7']:.4f}).",
+          "- **With 10 dev initiatives, F1 differences of about 0.01 are noise.**", "",
+          "## Chosen (relative)", "",
+          f"- **{ch['label']}** (min_k {dev['bounds']['min_k']}, max_k {dev['bounds']['max_k']}): dev F1 "
+          f"**{ch['scores']['average'][2]:.3f}** vs top-7 {base['scores']['average'][2]:.3f} ({d_ch:+.3f}); "
+          f"{ch['counts']['mean']:.1f} skills per initiative on average vs 7.",
+          f"- Neighbouring alphas ({len(near)} of {len(rel)} alphas are within 0.01 of the chosen F1):", "",
+          md_table(nb), "",
+          f"- **Relative {'beats' if d_ch > TOL else 'does not beat'} top-7 on dev.** Best absolute (ablation): "
+          f"{dev['absolute_best']['label']}, dev F1 {dev['absolute_best']['scores']['average'][2]:.3f} "
+          f"({dev['absolute_best']['scores']['average'][2] - base['scores']['average'][2]:+.3f} vs top-7).",
+          "- Config still says `mapping.selection: top_n 7`; nothing switches until you choose.", "",
+          "## Dev: relative (alpha), with top-7 for comparison", "",
+          "padded / trimmed = initiatives whose count min_k raised / max_k cut.", "",
+          md_table(sel_md_rows([base] + rel, golds)), "",
+          "## Dev: absolute (tau) ablation", "",
+          f"tau = percentiles of the {dev['absolute_pooled_means']['n']} dev (initiative, skill) mean scores.", "",
+          md_table(sel_md_rows([base] + dev["absolute"], golds)), "",
+          "## Predicted skill counts vs the labelers (dev)", "",
+          "Labelers' skills per initiative:", "", md_table(gc), "",
+          "Predicted skills per initiative (number of initiatives with k skills):", "", md_table(hist), "",
+          f"Human agreement on skills (labeler vs labeler), dev: {dev['human_agreement_dev']:.3f}.", ""]
+    if test:
+        t = test
+        rows = sel_md_rows([dict(t["test"], label=f"configured: {t['setting']}"), t["top7_test"]], golds)
+        gct = pd.DataFrame([{"gold": g.replace("_", " "), "mean": f"{v['mean']:.1f}", "min-max": f"{v['min']}-{v['max']}"}
+                            for g, v in t["gold_counts_test"].items()])
+        md += ["## Test (scored once)", "",
+               f"- **{t['note']}**",
+               f"- Setting `{t['setting']}`; equals the dev-chosen setting: {'yes' if t['equals_dev_chosen'] else 'no'}. "
+               f"Dev F1 of this setting {t['dev']['scores']['average'][2]:.3f}.",
+               f"- top-7 re-scored here {t['top7_test']['scores']['average'][2]:.3f}; matches Sprint 5 "
+               f"({t['sprint5_top7_test_f1']:.3f}): {'yes' if t['top7_test_matches_sprint5'] else 'NO'}.", "",
+               md_table(rows), "", "Labelers' skills per initiative (test):", "", md_table(gct), "",
+               f"Human agreement on skills (labeler vs labeler), test: {t['human_agreement_test']:.3f}.", ""]
+    (ROOT / st["report"]).write_text("\n".join(md), encoding="utf-8")
+
+
+def main_selection(cfg, test):
+    st = cfg["mapping"]["selection_tune"]
+    ctx = Ctx(cfg)
+    dev = selection_dev(ctx)
+    (ROOT / st["dev_results"]).write_text(json.dumps(dev, indent=2, default=float), encoding="utf-8")
+    b, ch = dev["baseline"], dev["chosen"]
+    print(f"gates ok; top-7 dev F1 {b['scores']['average'][2]:.4f}")
+    print(sel_md_rows([b] + dev["relative"], list(ctx.sgolds)).to_string(index=False))
+    print(sel_md_rows([b] + dev["absolute"], list(ctx.sgolds)).to_string(index=False))
+    print(f"chosen: {ch['label']} dev F1 {ch['scores']['average'][2]:.4f}, mean skills {ch['counts']['mean']:.1f}")
+    t = None
+    if test:
+        t = selection_test(ctx, dev)
+        print(f"test: {t['setting']} F1 {t['test']['scores']['average'][2]:.4f} | top-7 "
+              f"{t['top7_test']['scores']['average'][2]:.4f}")
+    elif (ROOT / st["test_results"]).exists():
+        t = json.loads((ROOT / st["test_results"]).read_text(encoding="utf-8"))
+    selection_report(cfg, dev, t)
+    print(f"report -> {st['report']}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="write tuned weights to config and regenerate the table")
     ap.add_argument("--test", action="store_true", help="score the test set once (after --apply)")
+    ap.add_argument("--selection", action="store_true", help="Sprint 6: tune the skill selection rule on dev")
+    ap.add_argument("--selection-test", action="store_true",
+                    help="Sprint 6: score mapping.selection on test once (after choosing it)")
     args = ap.parse_args()
     cfg = load_config()
+    if args.selection or args.selection_test:
+        if args.apply or args.test:
+            ap.error("--selection/--selection-test cannot be combined with --apply/--test")
+        return main_selection(cfg, args.selection_test)
     tu = cfg["mapping"]["tune"]
     ctx = Ctx(cfg)
     res = dev_run(ctx)

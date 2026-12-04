@@ -3,7 +3,7 @@
     python -m src.topics.onet_eval --describe   # check files/tables are found, then exit
     python -m src.topics.onet_eval              # run the evaluation for both final runs
 
-Reads the DuckDB file read-only and the O*NET text files in data/onet/. Never writes
+Reads the DuckDB file read-only and the O*NET files in config reference.onet_dir (src/reference.py). Never writes
 to the database. O*NET task embeddings are cached in data/cache/ so re-runs are fast.
 
 How each O*NET task gets a Generalized Work Activity (GWA):
@@ -32,9 +32,9 @@ import numpy as np
 import pandas as pd
 
 from ..config import load_config
+from ..reference import DOWNLOADS, ENV, reference_dir
 from .plots import chosen_runs, load_embeddings, load_primary, load_topics
 
-ONET_DIR = Path("data/onet")
 CACHE = Path("data/cache")
 OUT = Path("reports")
 FIG = OUT / "figures"
@@ -45,14 +45,15 @@ def find_file(*keywords):
     """Find an O*NET file by any of several names (O*NET renames files between releases),
     e.g. 'DWA Reference' (older) or 'GWAs to IWAs to DWAs' (31.0)."""
     norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
-    files = [p for p in ONET_DIR.rglob("*") if p.suffix.lower() in (".txt", ".csv", ".xlsx", ".tsv")]
+    onet_dir = reference_dir(load_config(), "onet")
+    files = [p for p in onet_dir.rglob("*") if p.suffix.lower() in (".txt", ".csv", ".xlsx", ".tsv")]
     for keyword in keywords:
         key = norm(keyword)
         hits = [p for p in files if norm(p.stem) == key] or [p for p in files if key in norm(p.stem)]
         if hits:
             return sorted(hits, key=lambda p: (p.suffix.lower() != ".txt", len(p.name)))[0]
-    raise SystemExit(f"No O*NET file matching {keywords} under {ONET_DIR}/. "
-                     "Check where the O*NET files are, or run with --describe.")
+    raise SystemExit(f"No O*NET file matching {keywords} under {onet_dir}/.\nDownload: {DOWNLOADS['onet']}\n"
+                     f"Put the files there or set {ENV['onet']} (README: 'Get the reference data').")
 
 
 def read_any(path):

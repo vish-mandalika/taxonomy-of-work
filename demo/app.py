@@ -39,6 +39,8 @@ sys.path.insert(0, str(ROOT))      # so the app can import the pipeline (src.ini
 from src.initiatives import map_tasks as mt  # noqa: E402
 from src.initiatives.live import (OUTSIDE, PARTLY, LiveError, Pipeline,  # noqa: E402
                                   read_initiatives, run_many, supporting_postings)
+from src.config import load_config  # noqa: E402
+from src.mapping.selection import select_skills  # noqa: E402
 DATA = ROOT / "demo/data"
 INIT_DIR = ROOT / "data/initiatives"
 INITIATIVE_TASKS = DATA / "initiative_tasks.csv"
@@ -74,7 +76,7 @@ st.set_page_config(page_title="Taxonomy of Work", page_icon=":material/account_t
 
 @st.cache_data
 def load_taxonomy():
-    d = json.loads((DATA / "taxonomy.json").read_text())
+    d = json.loads((DATA / "taxonomy.json").read_text(encoding="utf-8"))
     l3 = {n["id"]: n for n in d["l3"]}
     l2 = {n["id"]: n for n in d["l2"]}
     leaves = pd.DataFrame(d["leaves"])
@@ -395,20 +397,23 @@ def load_section_b():
     return pd.read_csv(SECTION_B_MAP, dtype={"task_id": str})
 
 
-def section_b_view(task_ids, top=8):
-    """Section B's skill topics for a set of tasks (meaning similarity, centred per topic)."""
+def section_b_view(task_ids):   # how many topics: mapping.sectionb.selection in config.yaml
+    """Section B's skill topics for a set of tasks: dense table (src.mapping.sectionb), chosen by select_skills."""
     sb = load_section_b()
     if sb is None:
         return
     hit = sb[sb.task_id.isin(task_ids)]
     if hit.empty:
         return
+    sel = select_skills(task_ids, hit, selection=load_config()["mapping"]["sectionb"]["selection"],
+                        skill_col="sb_name", score_col="score")
     agg = (hit.groupby(["sb_name", "sb_l2"])
-           .agg(score=("semantic_centred", "sum"), tasks=("task_id", "nunique"),
+           .agg(score=("score", "sum"), tasks=("rank", lambda r: int((r <= 5).sum())),
                 similarity=("semantic", "max"), status=("sb_status", "first"))
-           .sort_values("score", ascending=False).head(top).reset_index())
+           .reset_index().set_index("sb_name").loc[sel.sb_name].reset_index())
     st.markdown("**Section B's skill taxonomy**")
-    st.caption("Section B's 87 skill topics, matched to each task by meaning similarity. "
+    st.caption(f"Section B's {sb.sb_topic.nunique()} skill topics (their mixed_unresolved topics left out), "
+               "matched to each task by meaning similarity. From tasks = tasks with the topic in their top 5. "
                "Co-occurrence is added once Section B shares which postings each topic comes from.")
     st.dataframe(agg.rename(columns={"sb_name": "Section B skill", "sb_l2": "Their group",
                                      "tasks": "From tasks", "similarity": "Similarity",
@@ -425,7 +430,7 @@ def section_b_view(task_ids, top=8):
                             unsafe_allow_html=True)
 
 
-def skills_view(task_ids, top=7):   # top 7, as tuned on dev (src/mapping/tune.py)
+def skills_view(task_ids):   # how many skills: mapping.selection in config.yaml
     """Skills for a set of tasks: summed affinity, the three signals, and the evidence behind each."""
     m, sample = load_skill_map()
     if m is None:
@@ -441,10 +446,11 @@ def skills_view(task_ids, top=7):   # top 7, as tuned on dev (src/mapping/tune.p
     if hit.empty:
         st.caption("No skills mapped to these tasks.")
         return
+    sel = select_skills(task_ids, hit, load_config())
     agg = (hit.groupby("skill")
            .agg(score=("score", "sum"), tasks=("task_id", "nunique"),
                 **{c: (c, "mean") for c in SIGNALS})
-           .sort_values("score", ascending=False).head(top))
+           .loc[sel.skill])
     shown = [c for c in SIGNALS if agg[c].notna().any()]
     table = agg.reset_index()[["skill", "score", "tasks"] + shown].rename(
         columns={"skill": "Skill", "score": "Affinity", "tasks": "From tasks", **SIGNALS})

@@ -143,7 +143,7 @@ def run(skill_map=TASK_SKILL):
     dev = inits[inits.split == "dev"].initiative_id.tolist()
     golds, source = mt.load_golds()
     extra = brackets(golds)
-    params = json.loads(mt.PARAMS.read_text())
+    params = json.loads(mt.PARAMS.read_text(encoding="utf-8"))
 
     # baseline: tune k on dev (mean F1 over the gold sets)
     best_k = max(range(1, 9), key=lambda k: (

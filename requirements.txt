@@ -11,6 +11,7 @@ groq
 anthropic
 pyyaml
 scikit-learn
+scipy             # imported directly: src/topics/hierarchy.py, src/mapping/signals.py
 umap-learn
 hdbscan
 sentence-transformers

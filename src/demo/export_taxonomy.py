@@ -65,7 +65,8 @@ def main():
             "l2": r.l2_id, "l3": r.l3_id, "provisional": r.provisional == "True",
             "statements": int(len(m)), "postings": int(m.posting_id.nunique()),
             "agencies": int(m.agency.nunique()),
-            "families": {k: int(v) for k, v in m.job_family.value_counts().items()},
+            "families": {k: int(v) for k, v in sorted(m.job_family.value_counts().items(),
+                                                      key=lambda kv: (-kv[1], kv[0]))},   # ties by name
             "examples": examples,
             "onet": {"top_gwa": r.topic_gwa_all, "purity": round(float(r.purity_all), 3),
                      "nearest_task": r.centroid_nn_task,
@@ -94,7 +95,7 @@ def main():
     emb = np.vstack(st.embedding.map(np.asarray)).astype(np.float32)
     emb /= np.linalg.norm(emb, axis=1, keepdims=True)
     np.save(STATEMENT_EMB, emb.astype(np.float16))
-    OUT.write_text(json.dumps(data, ensure_ascii=False))
+    OUT.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     print(f"wrote {OUT}: {len(out_leaves)} leaves, {len(data['l2'])} L2, {len(data['l3'])} L3, "
           f"{data['totals']['statements']} statements, {OUT.stat().st_size // 1024} KB")
 

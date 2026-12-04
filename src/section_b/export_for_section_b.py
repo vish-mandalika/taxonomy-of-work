@@ -55,7 +55,7 @@ Questions: Abhisek (Section A, Team 2).
 
 
 def main():
-    d = json.loads(TAXONOMY.read_text())
+    d = json.loads(TAXONOMY.read_text(encoding="utf-8"))
     l2 = {n["id"]: n for n in d["l2"]}
     l3 = {n["id"]: n for n in d["l3"]}
     st = pd.read_csv(STATEMENTS, dtype={"leaf": str})
@@ -92,7 +92,7 @@ def main():
 
     (OUT / "README.md").write_text(README.format(
         statements=d["totals"]["statements"], postings=d["totals"]["postings"],
-        n_tasks=len(tax), n_l2=len(l2), n_l3=len(l3), n_pt=len(pt)))
+        n_tasks=len(tax), n_l2=len(l2), n_l3=len(l3), n_pt=len(pt)), encoding="utf-8")
     print(f"wrote {OUT}/: {len(tax)} tasks, {len(stm)} statements, {len(pt)} posting-task rows")
 
 

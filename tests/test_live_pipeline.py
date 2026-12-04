@@ -28,7 +28,8 @@ def test_ta_example(pipe):
     assert r.api_calls == 0 and r.cost_usd == 0.0
     assert "042" in set(r.tasks.task_id)            # training programs
     assert r.status in (IN_TAXONOMY, PARTLY)
-    assert 0 < len(r.skills) <= pipe.live.get("top_skills", 7)
+    sel = pipe.cfg["mapping"]["selection"]
+    assert 0 < len(r.skills) <= (sel["n"] if sel["mode"] == "top_n" else sel["max_k"])
     assert set(r.tasks.task_id) <= set(pipe.leaves.id)
 
 

@@ -29,7 +29,7 @@ def main():
     d, leaves, cen = mt.load_taxonomy()
     stmts = mt.load_statements()
     client = mt.make_client(cfg)
-    params = json.loads(mt.PARAMS.read_text())
+    params = json.loads(mt.PARAMS.read_text(encoding="utf-8"))
     matcher = params["matcher"]
     p = params["matchers"][matcher]
     extra = pd.read_csv(EXTRA, dtype=str)

@@ -31,6 +31,7 @@ import pandas as pd
 from src.config import load_config
 from src.initiatives import map_tasks as mt
 from src.llm_client import LLMClient, MissingKeyError
+from src.mapping.selection import select_skills
 
 log = logging.getLogger("taxonomy.live")
 
@@ -85,7 +86,7 @@ class Pipeline:
     def __init__(self, cfg=None, matcher=None, cache_only=False):
         self.cfg = cfg or load_config()
         self.live = self.cfg.get("live", {})
-        params = json.loads(mt.PARAMS.read_text())
+        params = json.loads(mt.PARAMS.read_text(encoding="utf-8"))
         self.matcher = matcher or self.live.get("matcher") or params["matcher"]
         if self.matcher not in mt.MATCHERS:
             raise LiveError(f"unknown matcher {self.matcher!r}; use one of {mt.MATCHERS}")
@@ -169,14 +170,12 @@ class Pipeline:
                                    k or self.live.get("supporting_postings", 3))
 
     def rank_skills(self, task_ids):
-        """Skills for a set of tasks: affinity summed over the tasks, top N (as the demo)."""
+        """Skills for a set of tasks: affinity summed over the tasks, chosen by mapping.selection."""
         cols = ["skill", "score", "tasks"]
         if self.skill_map is None or not task_ids:
             return pd.DataFrame(columns=cols)
-        hit = self.skill_map[self.skill_map.task_id.isin(task_ids)]
-        agg = (hit.groupby("skill").agg(score=("score", "sum"), tasks=("task_id", "nunique"))
-               .sort_values("score", ascending=False).head(self.live.get("top_skills", 7)))
-        return agg.reset_index()[cols].round({"score": 4})
+        sel = select_skills(task_ids, self.skill_map, self.cfg).rename(columns={"total": "score"})
+        return sel[cols].round({"score": 4})
 
     # ---------- accounting ----------
 

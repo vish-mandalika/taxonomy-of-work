@@ -75,7 +75,7 @@ SCHEMA = {
 # ---------- taxonomy + embeddings ----------
 
 def load_taxonomy():
-    d = json.loads(TAXONOMY.read_text())
+    d = json.loads(TAXONOMY.read_text(encoding="utf-8"))
     leaves = pd.DataFrame(d["leaves"])
     cen = np.array(leaves.centroid.tolist(), dtype=np.float32)
     return d, leaves, cen
@@ -321,7 +321,7 @@ def run(tune_params=False):
         for k, v in tuned.items():
             print(f"  {k:<11} dev F1 {v['dev_f1']:.3f}  {v}")
         print(f"chosen matcher: {chosen}")
-    saved = json.loads(PARAMS.read_text())
+    saved = json.loads(PARAMS.read_text(encoding="utf-8"))
 
     variants = []
     for matcher, m in by_matcher.items():

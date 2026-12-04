@@ -1,6 +1,9 @@
 # Sprint 2 extraction config. Change `kind` once your section is confirmed.
 kind: task                  # task (Section A) | skill (Section B)
 db_path: data/taxonomy.duckdb
+reference:                  # raw reference files, not in git (README "Get the reference data"); resolver: src/reference.py
+  onet_dir: data/raw/onet   # O*NET 31.0 (Excel); environment override TAXONOMY_ONET_DIR
+  esco_dir: data/raw/esco   # ESCO v1.2.1 (CSV, English); environment override TAXONOMY_ESCO_DIR
 sprint: sprint2
 prompt_version: v2          # bump this whenever you edit a prompt
 
@@ -165,7 +168,7 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
     eval_summary: reports/sprint4_onet_final_summary.csv   # recognised_share the 2,983-statement figure must reproduce
     check_report: reports/sprint5_onet_match_check.md
   signals:                  # python -m src.mapping.signals: per (leaf, skill) semantic + O*NET prior
-    content_model: data/onet/Content Model Reference.xlsx   # skill definitions for the semantic signal
+    content_model: Content Model Reference.xlsx   # skill definitions for the semantic signal; file in reference.onet_dir
     check_report: reports/sprint5_signals_check.md
   weights: {semantic: 0.5, prior: 0.5, cooc: 0.0}   # tuned-v1: tuned on the 10 dev initiatives (python -m src.mapping.tune); untuned-v0 was 0.5 / 0.5
   weights_label: tuned-v1 # first part of task_skill_map.weights_version
@@ -236,10 +239,56 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
   affinity:                 # python -m src.mapping.affinity: task-skill affinity table
     map_csv: demo/data/task_skill_map.csv           # hand-off file read by demo/app.py and src.initiatives.evaluate_mapping
     check_report: reports/sprint5_affinity_check.md
+  selection:                # src/mapping/selection.py: skills per initiative (src.initiatives.live, demo/app.py, tune --selection)
+    mode: top_n             # top_n | relative | absolute
+    n: 7                    # top_n: the n highest summed affinities (tuned-v1 on dev)
+    alpha: null             # relative: keep skills with total >= alpha * best total
+    tau: null               # absolute: keep skills with mean (total / tasks) >= tau
+    min_k: 3                # relative / absolute: at least this many skills ...
+    max_k: 8                # ... and at most this many
+  selection_tune:           # python -m src.mapping.tune --selection (dev) / --selection-test (test, once)
+    alphas: {start: 0.50, stop: 0.95, step: 0.05}
+    tau_percentiles: {start: 50, stop: 95, step: 5}   # of the dev (initiative, skill) means; absolute is an ablation
+    min_k: 3                # fixed, not tuned (labelers chose 3-5 skills)
+    max_k: 8
+    report: reports/sprint6_selection.md
+    dev_results: reports/sprint6_selection_dev.json
+    test_results: reports/sprint6_selection_test.json   # written once by --selection-test; its existence blocks a second run
+  sectionb:                 # python -m src.mapping.sectionb: Section B skill topics per task (Sprint 6 step 3)
+    topics: data/section_b/hierarchy_k100_reviewed.csv   # branch == skill rows only (87)
+    abhi_map: demo/data/task_sectionb_map.csv             # gate: Abhi's 368 rows must be reproduced (read before any write)
+    prior_top_k: 3          # variant B: each topic's top-3 O*NET skills by sim, positive sims only, renormalised
+    prior_top_k_rationale: "chosen on the concentration diagnostic before any judging: all-positive weights gave a median top-1 share of 6.4% (uniform 2.9%)"
+    weights: {semantic: 0.5, prior: 0.5}                 # variant B; A = semantic only
+    variant: A              # chosen by the decision rule below: B - A = -7.0 points (reports/sprint6_sectionb_eval.md)
+    decision_rule: "adopt B only if its precision@5 beats A's by >= 5 points; otherwise A"
+    exclude_status: [mixed_unresolved]                   # left out of the ranking (post-hoc: 0 of their 55 judged top-5 slots were needed)
+    abhi_map_v0: reports/sprint6_sectionb_abhi_map_v0.csv   # Abhi's original CSV, saved by --write-map before it is replaced
+    selection: {mode: top_n, n: 8}                       # initiative-level Section B topics (demo section_b_view)
+    map_csv: demo/data/task_sectionb_map.csv             # dense 46 x 87, written only by --write-map
+    signals_csv: reports/sprint6_sectionb_signals.csv
+    signals_report: reports/sprint6_sectionb_signals.md
+    judge:                  # python -m src.mapping.sectionb_judge make-copy | pick-human | merge
+      top_k: 5              # each variant's top 5 topics per task; the union is judged
+      shuffle_seed: 42
+      human_seed: 11
+      human_n: 20
+      examples: 3           # task example statements shown (taxonomy.json, closest to the centroid first)
+      judging_copy: reports/sprint6_sectionb_judging.csv
+      judging_key: reports/sprint6_sectionb_judging_key.csv
+      judged: reports/sprint6_sectionb_judged.csv         # written by the judge (row_id, needed, reason)
+      human_ids: reports/sprint6_sectionb_human20_ids.csv
+      human_labels: reports/sprint6_sectionb_human20_labels.csv
+      merged: reports/sprint6_sectionb_judged_merged.csv
+      report: reports/sprint6_sectionb_eval.md
+      excl:                 # follow-up: only the top-5 pairs that exclude_status brings into A, judged blind (no human check)
+        shuffle_seed: 43
+        judging_copy: reports/sprint6_sectionb_excl_judging.csv
+        judging_key: reports/sprint6_sectionb_excl_judging_key.csv
+        judged: reports/sprint6_sectionb_excl_judged.csv
 
 live:                       # Sprint 6 live pipeline: python -m src.run (and the demo's "write your own"). Owner: Abhi
   matcher: null             # null = the matcher chosen on dev (reports/sprint5_task_params.json); or centroid | statements | llm_pick
-  top_skills: 7             # skills shown per initiative (as tuned on dev, src/mapping/tune.py)
   supporting_postings: 3    # job-posting lines shown as evidence for each task
   min_activities_matched: 0.25   # share of activities with a task below this -> "outside taxonomy" (T20-style)
   max_chars: 4000           # longer initiative text is rejected, not truncated

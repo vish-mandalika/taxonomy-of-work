@@ -2,6 +2,10 @@
 
   HF_HUB_OFFLINE=1 python -m src.section_b.map_skills
 
+Superseded for demo/data/task_sectionb_map.csv by src.mapping.sectionb (Sprint 6: dense, every
+task x topic, judged variant). Kept for reference and for the crosswalk/coverage reports; it skips writing
+task_sectionb_map.csv if that file was written by src.mapping.sectionb (has a `variant` column).
+
 Input: data/section_b/hierarchy_k100_reviewed.csv (from the Section B team; 98 topics, of which
 the 87 with branch = skill are used; requirement and generic topics are left out).
 
@@ -26,14 +30,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.config import load_config
 from src.initiatives import common as c
 from src.initiatives import map_tasks as mt
+from src.reference import reference_file
 
 SECTION_B = Path("data/section_b/hierarchy_k100_reviewed.csv")
 OUT = Path("demo/data/task_sectionb_map.csv")
 CROSSWALK = Path("reports/sprint5_sectionb_crosswalk.csv")
 COVERAGE = Path("reports/sprint5_sectionb_coverage.md")
-ONET_REF = Path("data/onet/Content Model Reference.xlsx")
+ONET_REF = "Content Model Reference.xlsx"   # in config reference.onet_dir (src/reference.py)
 TOP = 8
 WEAK = 0.40   # best raw cosine below this = no Section B skill really describes the task
 
@@ -67,10 +73,13 @@ def main():
                          "semantic_centred": round(float(centred[i, j]), 4),
                          "evidence": f"{ev.text} ({ev.posting_title}, {ev.agency})"})
     m = pd.DataFrame(rows)
-    m.to_csv(OUT, index=False)
+    if OUT.exists() and "variant" in pd.read_csv(OUT, nrows=0).columns:
+        print(f"{OUT} was written by src.mapping.sectionb (supersedes this script): not overwritten")
+    else:
+        m.to_csv(OUT, index=False)
 
     # O*NET skill -> closest Section B topics
-    ref = pd.read_excel(ONET_REF, dtype=str)
+    ref = pd.read_excel(reference_file(load_config(), "onet", ONET_REF), dtype=str)
     ref = ref[ref["Element ID"].isin(c.ONET_SKILLS)]
     o_emb = mt.embed(ref["Element Name"] + ": " + ref["Description"], model)
     cw = o_emb @ b_emb.T
@@ -108,7 +117,7 @@ def main():
         "Reading: Section B's corpus looks private-sector (banking, SaaS, retail), ours is federal "
         "(USAJobs). Gaps are where federal work has no matching skill topic on their side.",
     ]
-    COVERAGE.write_text("\n".join(lines) + "\n")
+    COVERAGE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(m)} rows), {CROSSWALK}, {COVERAGE}")
     print(f"best match median {np.median(best):.2f}; weak tasks: {len(weak)}; topics used {used}/{len(b)}")
 

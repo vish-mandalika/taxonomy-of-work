@@ -2,7 +2,10 @@
 .env
 data/raw/
 data/cache/
+# answers for the gold set and demo examples are committed with git add -f
 data/llm_cache/
 *.duckdb
 __pycache__/
 .ipynb_checkpoints/
+# Sprint 6 live runs (python -m src.run): local outputs and run log
+reports/live/

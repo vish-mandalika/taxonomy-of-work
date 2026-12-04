@@ -8,9 +8,14 @@ Groq models:    python -m src.llm_client --models
 import csv
 import hashlib
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+
+class MissingKeyError(RuntimeError):
+    """The provider's API key is not set (and the answer is not in the cache)."""
 
 
 class LLMClient:
@@ -29,7 +34,19 @@ class LLMClient:
         self.token_log.parent.mkdir(parents=True, exist_ok=True)
         self.cache_hits = 0
         self.api_calls = 0
-        if self.provider == "anthropic":
+        self.input_tokens = 0     # tokens of the uncached (paid) calls made by this client
+        self.output_tokens = 0
+        self._client = None
+        key = {"anthropic": "ANTHROPIC_API_KEY", "groq": "GROQ_API_KEY"}.get(self.provider)
+        if self.provider not in ("anthropic", "groq"):
+            # Add other backends here (e.g. Gemini) with the same extract_json contract.
+            raise ValueError(f"Unsupported provider: {self.provider}")
+        if cfg.get("cache_only"):
+            pass   # never call the API: cached answers work, a new prompt raises MissingKeyError
+        elif key and not os.environ.get(key):
+            raise MissingKeyError(f"{key} is not set: add it to .env (provider "
+                                  f"'{self.provider}' in config.yaml)")
+        elif self.provider == "anthropic":
             import anthropic
             self._client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from env
             self._retryable = (anthropic.RateLimitError, anthropic.APIConnectionError,
@@ -39,27 +56,32 @@ class LLMClient:
             self._client = groq.Groq()  # reads GROQ_API_KEY from env
             self._retryable = (groq.RateLimitError, groq.APIConnectionError,
                                groq.InternalServerError)
-        else:
-            # Add other backends here (e.g. Gemini) with the same extract_json contract.
-            raise ValueError(f"Unsupported provider: {self.provider}")
 
     # ---------- public ----------
     def extract_json(self, system, user, tool_name, schema):
         """Return a dict matching `schema`. Cached on disk."""
-        key = hashlib.sha256(json.dumps(
-            {"p": self.provider, "m": self.model, "t": self.temperature,
-             "s": system, "u": user, "schema": schema}, sort_keys=True).encode()).hexdigest()
-        path = self.cache_dir / f"{key}.json"
+        path = self.cache_path(system, user, schema)
         if path.exists():
             self.cache_hits += 1
             return json.loads(path.read_text(encoding="utf-8"))["result"]
 
+        if self._client is None:
+            raise MissingKeyError("this prompt is not in the cache and API calls are off "
+                                  "(cache-only mode or no API key)")
         result, usage = self._with_retry(system, user, tool_name, schema)
         self.api_calls += 1
+        self.input_tokens += usage["input_tokens"]
+        self.output_tokens += usage["output_tokens"]
         path.write_text(json.dumps({"result": result, "model": self.model, "usage": usage}),
                         encoding="utf-8")
         self._log_tokens(usage)
         return result
+
+    def cache_path(self, system, user, schema):
+        key = hashlib.sha256(json.dumps(
+            {"p": self.provider, "m": self.model, "t": self.temperature,
+             "s": system, "u": user, "schema": schema}, sort_keys=True).encode()).hexdigest()
+        return self.cache_dir / f"{key}.json"
 
     # ---------- internals ----------
     def _with_retry(self, system, user, tool_name, schema, attempts=6):

@@ -321,7 +321,7 @@ def run(tune_params=False):
         for k, v in tuned.items():
             print(f"  {k:<11} dev F1 {v['dev_f1']:.3f}  {v}")
         print(f"chosen matcher: {chosen}")
-    saved = json.loads(PARAMS.read_text())
+    saved = json.loads(PARAMS.read_text(encoding="utf-8"))
 
     variants = []
     for matcher, m in by_matcher.items():

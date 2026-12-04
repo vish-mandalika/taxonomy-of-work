@@ -30,14 +30,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.config import load_config
 from src.initiatives import common as c
 from src.initiatives import map_tasks as mt
+from src.reference import reference_file
 
 SECTION_B = Path("data/section_b/hierarchy_k100_reviewed.csv")
 OUT = Path("demo/data/task_sectionb_map.csv")
 CROSSWALK = Path("reports/sprint5_sectionb_crosswalk.csv")
 COVERAGE = Path("reports/sprint5_sectionb_coverage.md")
-ONET_REF = Path("data/onet/Content Model Reference.xlsx")
+ONET_REF = "Content Model Reference.xlsx"   # in config reference.onet_dir (src/reference.py)
 TOP = 8
 WEAK = 0.40   # best raw cosine below this = no Section B skill really describes the task
 
@@ -77,7 +79,7 @@ def main():
         m.to_csv(OUT, index=False)
 
     # O*NET skill -> closest Section B topics
-    ref = pd.read_excel(ONET_REF, dtype=str)
+    ref = pd.read_excel(reference_file(load_config(), "onet", ONET_REF), dtype=str)
     ref = ref[ref["Element ID"].isin(c.ONET_SKILLS)]
     o_emb = mt.embed(ref["Element Name"] + ": " + ref["Description"], model)
     cw = o_emb @ b_emb.T
@@ -115,7 +117,7 @@ def main():
         "Reading: Section B's corpus looks private-sector (banking, SaaS, retail), ours is federal "
         "(USAJobs). Gaps are where federal work has no matching skill topic on their side.",
     ]
-    COVERAGE.write_text("\n".join(lines) + "\n")
+    COVERAGE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(m)} rows), {CROSSWALK}, {COVERAGE}")
     print(f"best match median {np.median(best):.2f}; weak tasks: {len(weak)}; topics used {used}/{len(b)}")
 

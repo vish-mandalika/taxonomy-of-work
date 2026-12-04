@@ -62,7 +62,7 @@ class Ctx:
         self.inits = c.load_initiatives()
         self.dev = self.inits[self.inits.split == "dev"].initiative_id.tolist()
         self.test = self.inits[self.inits.split == "test"].initiative_id.tolist()
-        self.matcher = json.loads(mt.PARAMS.read_text())["matcher"]
+        self.matcher = json.loads(mt.PARAMS.read_text(encoding="utf-8"))["matcher"]
         v = pd.read_csv(mt.VARIANTS, dtype={"task_id": str, "initiative_id": str})
         self.decomp = {i: set(g.task_id) for i, g in v[v.matcher == self.matcher].groupby("initiative_id")}
         self.sgolds, self.source = mt.load_golds("skills")

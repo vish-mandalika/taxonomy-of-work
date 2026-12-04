@@ -1,6 +1,9 @@
 # Sprint 2 extraction config. Change `kind` once your section is confirmed.
 kind: task                  # task (Section A) | skill (Section B)
 db_path: data/taxonomy.duckdb
+reference:                  # raw reference files, not in git (README "Get the reference data"); resolver: src/reference.py
+  onet_dir: data/raw/onet   # O*NET 31.0 (Excel); environment override TAXONOMY_ONET_DIR
+  esco_dir: data/raw/esco   # ESCO v1.2.1 (CSV, English); environment override TAXONOMY_ESCO_DIR
 sprint: sprint2
 prompt_version: v2          # bump this whenever you edit a prompt
 
@@ -165,7 +168,7 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
     eval_summary: reports/sprint4_onet_final_summary.csv   # recognised_share the 2,983-statement figure must reproduce
     check_report: reports/sprint5_onet_match_check.md
   signals:                  # python -m src.mapping.signals: per (leaf, skill) semantic + O*NET prior
-    content_model: data/onet/Content Model Reference.xlsx   # skill definitions for the semantic signal
+    content_model: Content Model Reference.xlsx   # skill definitions for the semantic signal; file in reference.onet_dir
     check_report: reports/sprint5_signals_check.md
   weights: {semantic: 0.5, prior: 0.5, cooc: 0.0}   # tuned-v1: tuned on the 10 dev initiatives (python -m src.mapping.tune); untuned-v0 was 0.5 / 0.5
   weights_label: tuned-v1 # first part of task_skill_map.weights_version

@@ -18,14 +18,49 @@ for the skills side (Section B).
   - `GROQ_API_KEY`: LLM extractor with the default provider (`llm.provider: groq`).
   - `ANTHROPIC_API_KEY`: only if `llm.provider` is set to `anthropic`.
   - The USAJobs Historic JOA and codelist APIs need no key.
-- **Reference files** currently live in the repo at `data/onet/` (O*NET 31.0, Excel) and
-  `data/esco/` (ESCO v1.2.1, CSV).
-  - `src/topics/onet_eval.py` reads `data/onet/` directly.
-  - `src/ingest/load_reference.py` currently expects `data/raw/onet/` and `data/raw/esco/`.
-    To reload the reference tables, copy the two folders there first.
-  - A parked fix is in [docs/cleanup_plan_sprint4.md](docs/cleanup_plan_sprint4.md).
+- **Reference files** (O*NET 31.0, ESCO v1.2.1) are **not in git**; see
+  [Get the reference data](#get-the-reference-data) below.
 - Everything is built into `data/taxonomy.duckdb`, which is not in git. Run every command
   from the repo root. Settings are in `config.yaml`.
+
+### Before you pull the Sprint 6 cleanup (if you have an older checkout)
+
+The cleanup removes `data/onet/` and `data/esco/` from git, so **pulling deletes those folders
+from your working copy**. Your `taxonomy.duckdb` is not affected (the reference tables are already
+loaded); you only need the files to reload them or to run the O*NET evaluation and mapping steps.
+
+1. **Before pulling**, copy the folders to their new place (PowerShell, from the repo root):
+   ```
+   New-Item -ItemType Directory -Force data/raw
+   Copy-Item -Recurse data/onet data/raw/onet
+   Copy-Item -Recurse data/esco data/raw/esco
+   ```
+2. Then pull. `data/onet/` and `data/esco/` disappear; `data/raw/` is git-ignored, so your copies stay.
+3. **Already pulled?** Restore them from the last commit that tracked them, then move them:
+   ```
+   git restore --source=284bd06 --worktree -- data/onet data/esco
+   Move-Item data/onet data/raw/onet
+   Move-Item data/esco data/raw/esco
+   ```
+   Or download them again (next section).
+
+### Get the reference data
+
+| Data | Download | Put the files in | Override |
+|---|---|---|---|
+| O*NET 31.0 database, Excel | https://www.onetcenter.org/database.html | `data/raw/onet/` | `TAXONOMY_ONET_DIR` |
+| ESCO v1.2.1 classification, CSV, English | https://esco.ec.europa.eu/en/use-esco/download | `data/raw/esco/` | `TAXONOMY_ESCO_DIR` |
+
+- Unzip so the files sit directly in those folders (e.g. `data/raw/onet/Task Statements.xlsx`,
+  `data/raw/esco/skills_en.csv`). The folders are set in `config.yaml` (`reference:`); the
+  environment variables (also read from `.env`) point elsewhere without editing config.
+- Files the code reads: O*NET `Occupation Data`, `Task Statements`, `Work Activities`,
+  `Tasks to DWAs`, `GWAs to IWAs to DWAs`, `Essential Skills`, `Transferable Skills`,
+  `Transferable Skills to Work Activities`, `Content Model Reference` (all `.xlsx`); ESCO
+  `skills_en.csv`, `occupations_en.csv`, `occupationSkillRelations_en.csv`.
+- Every reader goes through `src/reference.py`; a missing file stops with its name, the folder
+  searched and the download link. Check with `python -m src.ingest.load_reference --dry-run`
+  (reads every file and compares it with the database; writes nothing).
 
 ## Pipeline
 
@@ -36,7 +71,7 @@ label_topics --apply writes the reviewed names from reports/sprint4_topic_labels
 ```
 python -m src.ingest.load_usajobs_codelist                                  # occupational series names
 python -m src.ingest.load_usajobs                                           # USAJobs postings (responses cached in data/raw/usajobs)
-python -m src.ingest.load_reference                                         # O*NET + ESCO reference tables (see Setup)
+python -m src.ingest.load_reference --dry-run                               # O*NET + ESCO files (data/raw/{onet,esco}) vs the DB; drop --dry-run to reload
 python -m src.sample_extraction                                             # extraction sample (committed: data/samples/extraction_sample_v1.csv)
 python -m src.extract_rules --ids-file data/samples/extraction_sample_v1.csv  # rule-based task statements (rules-v2)
 python -m src.topics.embed                                                  # MiniLM embeddings

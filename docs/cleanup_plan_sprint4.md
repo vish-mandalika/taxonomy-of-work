@@ -1,6 +1,13 @@
-# Sprint 4 repo cleanup plan (parked)
+# Sprint 4 repo cleanup plan (executed in Sprint 6)
 
-Status: **parked, not started.** Nothing below has been changed. This records the
+Status: **executed in Sprint 6** on `sprint6-skill-quality` (docs/prompt_log.md #33), with the
+decisions: Python 3.11.9 in `.python-version`; reference data in `data/raw/{onet,esco}`; one
+resolver, `src/reference.py`, used by every reader; `load_reference.py --dry-run` for verification
+instead of a reload. The original plan is kept below as it was written in Sprint 4.
+
+---
+
+Original status: **parked, not started.** Nothing below has been changed. This records the
 inspection findings and the plan, so the cleanup can be run later. Re-check the findings
 before starting, because the repo may have moved on.
 

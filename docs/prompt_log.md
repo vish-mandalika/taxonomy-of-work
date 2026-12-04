@@ -2473,3 +2473,158 @@ _Then re-sent with the rules:_
 - If precision matters for the demo, consider a minimum-score cut for Section B topics.
 - `docs/sprint5_runbook.md:129` still describes the sparse top-8 CSV. It's Abhi's Sprint 5
   runbook and was left as a historical record.
+
+## 2026-12-03 — #33 Sprint 6 step 4: repo cleanup (reference data out of git, one resolver) (Vish)
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls, so no tokens; the work was done in
+a Claude Code session (usage not metered per prompt).
+
+**Goal:** run the parked Sprint 4 cleanup plan (`docs/cleanup_plan_sprint4.md`):
+- take the O\*NET and ESCO files out of git;
+- give every reader one path resolver;
+- pin the Python version;
+- finish the encoding leftovers from #25;
+- bring CLAUDE.md and the README up to date.
+
+**Before this step, a doc note (verbatim):**
+> Also: in docs/sprint6_live_pipeline.md (or a new docs/sprint6_skill_quality.md if that fits
+> better), add a short "Co-occurrence: blocked" note: Section B hasn't sent statement -> topic
+> assignments; what's needed (statement -> topic with posting IDs, posting source, duties text);
+> the Sprint 5 result (39% / 24% tagging precision) and that the method in
+> src/mapping/posting_skills*.py is ready to rerun once the data arrives.
+
+That request was done as the new `docs/sprint6_skill_quality.md` ("Co-occurrence: blocked"),
+committed separately (`284bd06`).
+
+**Prompt (verbatim):**
+> Step 4: repo cleanup per docs/cleanup_plan_sprint4.md, on sprint6-skill-quality. Plan first,
+> wait for my OK.
+> Decisions: Python 3.11 (.python-version 3.11.9); reference data in data/raw/{onet,esco};
+> commit on this branch.
+> 1. Untrack data/onet and data/esco (git rm --cached, no history rewrite); move them to
+>    data/raw/; add .gitignore rules. Keep data/llm_cache/ tracked (it's on master now).
+> 2. A reference: {onet_dir, esco_dir} config block with env overrides and one resolver function.
+>    Point every reader at it: load_reference.py, onet_eval.py, signals.py,
+>    posting_skills_judge.py, sectionb.py, and Abhi's src/section_b/map_skills.py (path only).
+>    A missing-file check that prints the download links.
+> 3. Encoding leftovers from prompt-log #25: add encoding="utf-8" to the five "later" reads and
+>    the writers in map_skills.py and export_for_section_b.py. Fix the leaf 049 tie order in
+>    src/demo/export_taxonomy.py with a deterministic tie-break, but DON'T regenerate
+>    demo/data/taxonomy.json (the committed LLM cache depends on its text).
+> 4. Add scipy to requirements.txt; rewrite CLAUDE.md (about 50 lines, current state).
+> 5. README: a "Get the reference data" section, plus the steps teammates must follow BEFORE
+>    pulling (copy data/onet and data/esco to data/raw/).
+> 6. Verify: checksums of the reference files before and after the move; every reader loads its
+>    files through the resolver; src.run --cache-only maps 30/30; AppTest on T17; pytest
+>    (expect the one known failure only).
+> 7. Prompt-log entry for this step, verbatim prompts. Stage everything, show git status, don't
+>    commit.
+
+**Follow-up (verbatim):**
+> OK with the plan. Decisions: (1) yes, src/reference.py as the shared resolver; don't touch
+> Sid's config.py; (2) yes, add --dry-run to load_reference.py and use it for verification, no
+> real reload; report any table/column differences instead of forcing a match; (3) I'll tell
+> Abhi and Sid myself: in the report, list the changed lines per owner (Sid: onet_eval.py;
+> Abhi: map_skills.py, export_taxonomy.py, export_for_section_b.py, precompute_examples.py,
+> evaluate_mapping.py, map_tasks.py), each with a one-line reason.
+> Go ahead. Stop after step 7 with git status; don't commit.
+
+**What was done:**
+1. **Reference data out of git:**
+   - Recorded the md5 of all 65 files, then ran `git rm -r --cached data/onet data/esco` (no
+     history rewrite) and moved the folders to `data/raw/onet` and `data/raw/esco`.
+   - `.gitignore` gets `data/onet/` and `data/esco/`; `data/raw/` was already ignored.
+   - `data/llm_cache/` stays tracked (62 files).
+2. **One resolver:** new `src/reference.py`, with `reference_dir`, `reference_file` and
+   `require`.
+   - Config `reference: {onet_dir: data/raw/onet, esco_dir: data/raw/esco}`, with
+     `TAXONOMY_ONET_DIR` / `TAXONOMY_ESCO_DIR` overrides.
+   - A missing file stops the run with its name, the folder searched and the download link.
+   - `mapping.signals.content_model` is now just the file name.
+   - Readers switched: `load_reference.py`, `onet_eval.py` (and through its `load_onet`, also
+     `onet_eval_final.py` and `onet_match.py`), `signals.py` (and through `skill_vectors`, also
+     `sectionb.py`), `posting_skills_judge.py`, and `map_skills.py`.
+   - `load_reference.py` now uses `db_path`, checks every file first, and has a read-only
+     `--dry-run` that compares each table's rows, columns and per-column checksums with the DB.
+3. **Encoding:** `encoding="utf-8"` added to the five reads listed in #25 and to the two writers
+   in `map_skills.py` and `export_for_section_b.py`. `export_taxonomy.py` now breaks ties in
+   the job-family order by name. `demo/data/taxonomy.json` was not regenerated.
+4. **Other files:**
+   - `scipy` added to `requirements.txt`;
+   - `.python-version` 3.11.9;
+   - `CLAUDE.md` rewritten (about 50 lines, Sprint 6 state);
+   - the cleanup plan marked as executed.
+5. **README:** "Before you pull the Sprint 6 cleanup" (copy the folders first, or restore them
+   from `284bd06`) and "Get the reference data" (links, folders, overrides, the files the code
+   needs, the `--dry-run` check).
+
+**Changed lines in teammates' files** (for Vish to pass on):
+- **Sid, `src/topics/onet_eval.py`:** docstring line 6 (where the files are); an added
+  `from ..reference import DOWNLOADS, ENV, reference_dir`; `ONET_DIR = Path("data/onet")`
+  removed; in `find_file`, `onet_dir = reference_dir(load_config(), "onet")` replaces
+  `ONET_DIR`, and the not-found message adds the download link and override. *Reason: the files
+  moved to `data/raw/onet`; one resolver for all readers.*
+- **Abhi:**
+  - **`src/section_b/map_skills.py`:** imports `load_config` and `reference_file`;
+    `ONET_REF = "Content Model Reference.xlsx"` (a file name instead of a path); `read_excel`
+    goes through `reference_file`; `COVERAGE.write_text(..., encoding="utf-8")`. *Reason: the
+    path moved, and the report must be written as UTF-8 on Windows.*
+  - **`src/demo/export_taxonomy.py:68`:** families sorted by (−count, name). *Reason: tied
+    counts came out in a different order between runs.*
+  - **`src/section_b/export_for_section_b.py`:** line 58 `read_text(encoding="utf-8")` and line
+    93 `write_text(..., encoding="utf-8")`. *Reason: `taxonomy.json` contains non-ASCII
+    characters; cp1252 misreads it.*
+  - **`src/demo/precompute_examples.py:32`**, **`src/initiatives/evaluate_mapping.py:146`**,
+    **`src/initiatives/map_tasks.py:324`:** `read_text(encoding="utf-8")` for the params JSON.
+    *Reason: the same safeguard as the live path (#25); the file is ASCII today.*
+
+**Results:**
+- **Move:** all 65 md5s are identical after the move. Nothing is left tracked under
+  `data/onet` or `data/esco`, and `git check-ignore` covers both new locations.
+- **Every reader goes through the resolver.**
+  - No `data/onet` or `data/esco` literals remain in `src/`, `demo/` or `tests/`.
+  - `load_reference --dry-run`: **all 9 tables identical** to the DB (rows, columns and
+    per-column checksums), so the feared pandas / openpyxl differences did not appear.
+  - `onet_eval --describe` finds its 3 files.
+  - The Sprint 5 judge's `make-copy` regenerates its copy identically.
+  - `sectionb` regenerates its reports byte-identically.
+  - `map_skills` reads the content model from `data/raw/onet`.
+  - With `TAXONOMY_ONET_DIR` set to an empty folder, the run stops with the file list and the
+    download link.
+  - The DB file's md5 is unchanged.
+- **The tie-break doesn't reproduce the committed `taxonomy.json` byte for byte.**
+  - The committed file's tied families follow pandas' order on Abhi's machine, not names.
+    Leaf 049 happened to match by name, but 23 leaves list tied families differently.
+  - The data is equal, and the file is not regenerated now.
+  - A future re-export would reorder only tied families. They are not in the LLM prompts (the
+    pick prompt uses leaf names and descriptions), so the cache warning is still only about the
+    U+2011 hyphens (#25).
+- **End to end:**
+  - `src.run --cache-only` maps 30/30 with 0 API calls, and the tasks equal the committed
+    output;
+  - AppTest T17: no exception, the skills table is identical to the pre-step-2 baseline, and
+    the Section B table has 8 rows;
+  - pytest: 34 passed, 1 failed (the known `test_csv_upload_runs_the_pipeline`).
+
+**Files changed:**
+- **Removed from git (moved to `data/raw/`):** 65 files under `data/onet/` and `data/esco/`.
+- **New:** `src/reference.py`, `.python-version`.
+- **Modified:**
+  - `.gitignore`, `config.yaml`, `requirements.txt`, `CLAUDE.md`, `README.md`,
+    `docs/cleanup_plan_sprint4.md`, `docs/prompt_log.md`;
+  - our code: `src/ingest/load_reference.py`, `src/mapping/signals.py`,
+    `src/mapping/posting_skills_judge.py`, `src/mapping/tune.py`;
+  - teammates' files, as listed above.
+
+**Lessons:**
+- **Check an "ordering is already X" assumption on every row, not on one example.** The tie
+  order looked alphabetical on leaf 049 and wasn't elsewhere. The temporary export caught it
+  before anything was regenerated.
+- **A read-only dry run that compares with the DB verifies a loader** without rewriting
+  reference tables. Per-column checksums show which column changed, if any.
+- **Moving files out of git is cheap but breaks teammates on pull.** Put the "before you pull"
+  steps in the README next to the change, with a commit that still has the files.
+
+**Next:**
+- Vish tells Abhi and Sid about their files.
+- After merging, teammates follow the README before pulling.
+- Section B co-occurrence is still blocked (`docs/sprint6_skill_quality.md`).

@@ -1,6 +1,10 @@
 .venv/
 .env
 data/raw/
+# reference data lives outside git in data/raw/{onet,esco} (README: "Get the reference data");
+# the old in-repo locations stay ignored so an old copy can't be re-added
+data/onet/
+data/esco/
 data/cache/
 # answers for the gold set and demo examples are committed with git add -f
 data/llm_cache/

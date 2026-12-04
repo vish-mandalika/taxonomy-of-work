@@ -34,6 +34,7 @@ from scipy.stats import spearmanr
 from src.config import load_config
 from src.db import connect, ensure_task_skill_signals_table
 from src.initiatives.common import ONET_SKILLS
+from src.reference import reference_file
 from src.topics.common import ROOT
 from src.topics.hierarchy import md_table
 
@@ -55,7 +56,7 @@ def current_hierarchy(con):
 
 
 def skill_vectors(cfg, model_name):
-    cm = pd.read_excel(ROOT / cfg["mapping"]["signals"]["content_model"], dtype=str).set_index("Element ID")
+    cm = pd.read_excel(reference_file(cfg, "onet", cfg["mapping"]["signals"]["content_model"]), dtype=str).set_index("Element ID")
     missing = [e for e in ONET_SKILLS if e not in cm.index]
     if missing:
         raise SystemExit(f"skills missing from the Content Model Reference: {missing}")

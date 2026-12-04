@@ -23,6 +23,7 @@ import pandas as pd
 from src.config import load_config
 from src.initiatives.common import ONET_SKILLS
 from src.mapping.posting_skills import cooc_settings_hash
+from src.reference import reference_file
 from src.topics.common import ROOT
 from src.topics.hierarchy import md_table
 
@@ -72,7 +73,7 @@ def make_copy(cfg, force):
     s = load_sample(cfg)
     if s.duplicated(["posting_id", "skill"]).any():
         raise SystemExit("sample has duplicate (posting_id, skill) rows")
-    cm = pd.read_excel(ROOT / cfg["mapping"]["signals"]["content_model"], dtype=str).set_index("Element ID")
+    cm = pd.read_excel(reference_file(cfg, "onet", cfg["mapping"]["signals"]["content_model"]), dtype=str).set_index("Element ID")
     definition = {n: cm.loc[e, "Description"].strip() for e, n in ONET_SKILLS.items()}
     sh = s.iloc[np.random.default_rng(int(jd["shuffle_seed"])).permutation(len(s))].reset_index(drop=True)
     sh.insert(0, "row_id", [f"r{i + 1:03d}" for i in range(len(sh))])

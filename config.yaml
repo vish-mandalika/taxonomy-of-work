@@ -240,6 +240,7 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
 live:                       # Sprint 6 live pipeline: python -m src.run (and the demo's "write your own"). Owner: Abhi
   matcher: null             # null = the matcher chosen on dev (reports/sprint5_task_params.json); or centroid | statements | llm_pick
   top_skills: 7             # skills shown per initiative (as tuned on dev, src/mapping/tune.py)
+  supporting_postings: 3    # job-posting lines shown as evidence for each task
   min_activities_matched: 0.25   # share of activities with a task below this -> "outside taxonomy" (T20-style)
   max_chars: 4000           # longer initiative text is rejected, not truncated
   max_batch: 50             # most initiatives per CSV upload in the demo (about $0.02 each when new)

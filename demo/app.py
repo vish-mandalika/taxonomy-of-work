@@ -5,7 +5,8 @@
 Tabs:
   1. Explore the taxonomy  - sunburst of the 46 task leaves (L3 > L2 > leaf), filter by job family
   2. Find tasks            - type any work description, get the closest task leaves
-  3. Initiatives           - an initiative -> its activities, tasks and skills ("Why this skill?");
+  3. Initiatives           - an initiative -> its activities, tasks (with the job-posting lines
+                             behind each) and skills ("Why this skill?");
                              typed text runs the full pipeline live on request (Sprint 6)
   4. How good is it?       - test scores per method (reports/sprint5_eval_summary.csv), LLM use
 
@@ -35,8 +36,9 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))      # so the app can import the pipeline (src.initiatives.live)
+from src.initiatives import map_tasks as mt  # noqa: E402
 from src.initiatives.live import (OUTSIDE, PARTLY, LiveError, Pipeline,  # noqa: E402
-                                  read_initiatives, run_many)
+                                  read_initiatives, run_many, supporting_postings)
 DATA = ROOT / "demo/data"
 INIT_DIR = ROOT / "data/initiatives"
 INITIATIVE_TASKS = DATA / "initiative_tasks.csv"
@@ -222,6 +224,10 @@ button[data-baseweb="tab"] {{padding-bottom:.55rem}}
 .tw-card .bar i {{display:block; height:100%; border-radius:3px; background:var(--c)}}
 .tw-card .meta {{display:flex; justify-content:space-between; font-size:.76rem; opacity:.62;
   font-variant-numeric:tabular-nums}}
+.tw-ev {{display:flex; flex-direction:column; gap:.55rem; margin:.35rem 0 .2rem}}
+.tw-ev div {{border-left:3px solid var(--c); padding:.1rem 0 .1rem .8rem}}
+.tw-ev q {{display:block; font-size:.93rem; line-height:1.45;}}
+.tw-ev span {{display:block; font-size:.78rem; opacity:.62; margin-top:.15rem}}
 @media (max-width: 760px) {{
   .tw-flow {{grid-template-columns:1fr}} .tw-arrow {{display:none}}
   .tw-tasks {{padding:0 0 .5rem 1.6rem}}
@@ -633,6 +639,51 @@ def tasks_view(task_ids, scores, activities=None):
     return task_ids
 
 
+@st.cache_resource(show_spinner=False)
+def statement_vectors():
+    meta = pd.read_csv(ROOT / mt.STATEMENTS, dtype={"leaf": str})
+    return meta, np.load(ROOT / mt.STATEMENT_EMB).astype(np.float32)
+
+
+@st.cache_data(show_spinner=False)
+def find_postings(queries, k=3):
+    """queries: ((task_id, (text, ...)), ...), hashable for the cache."""
+    return supporting_postings(statement_vectors(), d["embedding_model"],
+                               {t: list(qs) for t, qs in queries}, k)
+
+
+def activity_queries(task_ids, task_activities, acts):
+    """(task_id, (activity text, ...)) for the activities that chose each task."""
+    text = {int(n): a for n, a in zip(acts.activity_no, acts.activity)}
+    return tuple((t, tuple(text[int(n)] for n in str(nos).split(";") if n and int(n) in text))
+                 for t, nos in zip(task_ids, task_activities))
+
+
+def postings_view(posts, task_ids, key, why="the activities that chose it"):
+    """Supporting postings: the real posting lines behind each task, one task at a time."""
+    task_ids = [t for t in task_ids if t in set(posts.task_id)] if len(posts) else []
+    if not task_ids:
+        return
+    info = leaves.set_index("id")
+    with st.container(border=True):
+        st.markdown("**Supporting postings**")
+        st.caption(f"Lines from real job postings in each task, closest to {why}.")
+        t = st.segmented_control(
+            "Task", task_ids, default=task_ids[0], key=f"ev_{key}", label_visibility="collapsed",
+            format_func=lambda x: f"{x} · {info.loc[x, 'name'][:34]}"
+                                  + ("…" if len(info.loc[x, "name"]) > 34 else ""))
+        t = t or task_ids[0]
+        r = info.loc[t]
+        items = "".join(
+            f'<div><q>{html.escape(p.text)}</q><span>{html.escape(p.posting_title)} · '
+            f'{html.escape(p.agency)} · match {p.similarity:.2f}</span></div>'
+            for p in posts[posts.task_id == t].sort_values("rank").itertuples())
+        st.markdown(f'<div class="tw-ev" style="--c:{COLORS[r.l3_name]}">{items}</div>',
+                    unsafe_allow_html=True)
+        st.caption(f"Task {t} is built from {r.statements} statements in {r.postings} postings "
+                   f"from {r.agencies} agenc{'y' if r.agencies == 1 else 'ies'}.")
+
+
 def batch_view():
     """Upload a CSV of initiatives, run them all through the live pipeline, download results."""
     st.subheader("Many initiatives at once", anchor=False)
@@ -697,7 +748,8 @@ def batch_view():
                        "Unmatched": st.column_config.NumberColumn(width=90),
                        "Cost ($)": st.column_config.NumberColumn(format="%.3f", width=80)})
     stem = Path(up.name).stem
-    for col, part in zip(st.columns(4), ("summary", "tasks", "skills", "activities")):
+    for col, part in zip(st.columns(5), ("summary", "tasks", "skills", "postings",
+                                         "activities")):
         col.download_button(f"{part.capitalize()} CSV", res[part].to_csv(index=False),
                             file_name=f"{stem}_{part}.csv", mime="text/csv", width="stretch",
                             icon=":material/download:")
@@ -795,11 +847,17 @@ with tab_init:
         if pipeline is not None and iid in set(pipeline.initiative_id):
             got = pipeline[pipeline.initiative_id == iid].sort_values("score", ascending=False)
             acts = optional_csv(INITIATIVE_ACTIVITIES, EXTRA_ACTIVITIES)
+            a = None
             if acts is not None:
                 a = acts[acts.initiative_id == iid]
                 hits = (a[a.picked] if "picked" in a else a[a["rank"] == 1])
                 activities_view(a, {no: list(g.task_id) for no, g in hits.groupby("activity_no")})
             task_ids = tasks_view(got.task_id, got.score, got.get("activities"))
+            if a is not None and len(a) and "activities" in got:
+                q = activity_queries(got.task_id, got.activities, a)
+            else:
+                q = tuple((t, (text,)) for t in task_ids)
+            postings_view(find_postings(q), task_ids, iid)
         elif live_res is not None:
             live_status(live_res)
             activities_view(live_res.activities,
@@ -809,6 +867,7 @@ with tab_init:
                              for n in live_res.activities.activity_no.unique()})
             task_ids = tasks_view(live_res.tasks.task_id, live_res.tasks.score,
                                   live_res.tasks.activities)
+            postings_view(live_res.postings, task_ids, f"live_{live_res.run_id}")
         else:
             with st.container(horizontal=True, vertical_alignment="center"):
                 st.badge("Baseline preview", color="gray", icon=":material/bolt:")
@@ -831,6 +890,8 @@ with tab_init:
             table = task_table(rank_tasks(text, d["embedding_model"], centroids), top=6)
             task_cards(table.Task, table.Similarity)
             task_ids = list(table.Task)
+            postings_view(find_postings(tuple((t, (text,)) for t in task_ids)), task_ids,
+                          "baseline", why="the whole text")
 
         step(3, "Skills", "affinity of each skill to the chosen tasks, with the evidence")
         skills_view(task_ids)

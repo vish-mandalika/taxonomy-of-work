@@ -10,6 +10,7 @@ initiative is mapped exactly like the 30 gold-set ones. Every LLM answer is cach
     pipe = live.Pipeline()                  # loads config, taxonomy, statements, skill table once
     res = pipe.run("Help people adopt AI")  # a LiveResult
     res.tasks, res.skills, res.status, res.cost_usd
+    res.postings                            # the job-posting lines behind each task
 
 Errors are raised as LiveError with a message meant for the user (missing key, empty or too long
 text, LLM failure). "No match" is not an error: res.status says whether the initiative is inside
@@ -24,6 +25,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.config import load_config
@@ -62,6 +64,7 @@ class LiveResult:
     tasks: pd.DataFrame           # task_id, name, l2_name, l3_name, score, activities
     skills: pd.DataFrame          # skill, score, tasks (summed affinity over the chosen tasks)
     status: str                   # IN_TAXONOMY | PARTLY | OUTSIDE
+    postings: pd.DataFrame = field(default_factory=pd.DataFrame)   # see supporting_postings()
     unmatched: list = field(default_factory=list)   # activities with no task
     api_calls: int = 0
     cache_hits: int = 0
@@ -140,7 +143,8 @@ class Pipeline:
         status = classify(n_acts, len(matched), self.live.get("min_activities_matched", 0.25))
         res = LiveResult(text=text, run_id=run_id, matcher=self.matcher, activities=acts,
                          tasks=tasks, skills=self.rank_skills(list(tasks.task_id)),
-                         status=status, unmatched=unmatched)
+                         status=status, unmatched=unmatched,
+                         postings=self.supporting_postings(tasks, acts))
         self._usage(res, before, t0)
         self._log_run(run_id, text, before, t0, res=res, n_acts=n_acts, n_matched=len(matched))
         log.info("run %s: %s", run_id, res.summary())
@@ -155,6 +159,14 @@ class Pipeline:
         cols = ["task_id", "name", "l2_name", "l3_name", "score", "activities"]
         return pd.DataFrame(rows, columns=cols).sort_values("score", ascending=False,
                                                              ignore_index=True)
+
+    def supporting_postings(self, tasks, acts, k=None):
+        """The posting lines behind each chosen task, closest to the activities that chose it."""
+        text = dict(zip(acts.activity_no, acts.activity))
+        queries = {t: [text[int(n)] for n in str(nos).split(";") if n and int(n) in text]
+                   for t, nos in zip(tasks.task_id, tasks.activities)}
+        return supporting_postings(self.stmts, self.d["embedding_model"], queries,
+                                   k or self.live.get("supporting_postings", 3))
 
     def rank_skills(self, task_ids):
         """Skills for a set of tasks: affinity summed over the tasks, top N (as the demo)."""
@@ -217,6 +229,43 @@ def load_skill_map(path=SKILL_MAP):
 
 # ---------- many initiatives (src.run --csv and the demo's CSV upload) ----------
 
+POSTING_COLUMNS = ["task_id", "rank", "text", "posting_title", "agency", "posting_id", "similarity"]
+
+
+def supporting_postings(stmts, model_name, queries, k=3):
+    """Evidence for each task: the k job-posting lines of that task (one per posting, no repeated
+    text) that are closest to its queries.
+
+    stmts: (meta, emb) from map_tasks.load_statements(); queries: {task_id: [text, ...]}, usually
+    the activities that chose the task (or the whole initiative text for the baseline).
+    Lines the clustering only placed in the task as a fallback are used only if the task has too
+    few others. Returns POSTING_COLUMNS; similarity is the cosine to the closest query."""
+    meta, emb = stmts
+    queries = {t: [q for q in qs if q and q.strip()] for t, qs in queries.items()}
+    queries = {t: qs for t, qs in queries.items() if qs}
+    if not queries or k <= 0:
+        return pd.DataFrame(columns=POSTING_COLUMNS)
+    texts = sorted({q for qs in queries.values() for q in qs})
+    q_emb = dict(zip(texts, mt.embed(texts, model_name)))
+    rows = []
+    for t, qs in queries.items():
+        idx = np.flatnonzero(meta.leaf.to_numpy() == t)
+        if not len(idx):
+            continue
+        sims = (emb[idx] @ np.stack([q_emb[q] for q in qs]).T).max(axis=1)
+        cand = meta.iloc[idx].assign(similarity=sims)
+        strong = cand[cand.membership != "fallback"]
+        if strong.posting_id.nunique() >= k:
+            cand = strong
+        best = (cand.sort_values("similarity", ascending=False)
+                .drop_duplicates("posting_id").drop_duplicates("text").head(k))
+        for rank, r in enumerate(best.itertuples(), 1):
+            rows.append({"task_id": t, "rank": rank, "text": r.text,
+                         "posting_title": r.posting_title, "agency": r.agency,
+                         "posting_id": r.posting_id, "similarity": round(float(r.similarity), 4)})
+    return pd.DataFrame(rows, columns=POSTING_COLUMNS)
+
+
 def read_initiatives(df, max_rows=None):
     """[(initiative_id, description)] from a DataFrame with a `description` column (an
     `initiative_id` column is optional; missing ids become U01, U02, ...). Blank rows are dropped."""
@@ -244,9 +293,9 @@ def read_initiatives(df, max_rows=None):
 
 def run_many(pipe, items, on_result=None):
     """Run every (initiative_id, text); one failure doesn't stop the rest.
-    Returns {"tasks", "skills", "activities", "summary"} DataFrames, each with initiative_id first.
+    Returns {"tasks", "skills", "activities", "postings", "summary"} DataFrames, each with initiative_id first.
     on_result(i, iid, result_or_None, error_or_None) is called after each one (progress)."""
-    parts = {"tasks": [], "skills": [], "activities": []}
+    parts = {"tasks": [], "skills": [], "activities": [], "postings": []}
     summary = []
     for n, (iid, text) in enumerate(items):
         try:
@@ -259,6 +308,7 @@ def run_many(pipe, items, on_result=None):
         parts["tasks"].append(r.tasks.assign(initiative_id=iid))
         parts["skills"].append(r.skills.assign(initiative_id=iid))
         parts["activities"].append(r.activities.assign(initiative_id=iid))
+        parts["postings"].append(r.postings.assign(initiative_id=iid))
         summary.append({"initiative_id": iid, "status": r.status,
                         "activities": r.activities.activity_no.nunique(),
                         "unmatched_activities": len(r.unmatched), "tasks": len(r.tasks),

@@ -111,6 +111,8 @@ Any initiative, not only the 30 gold-set ones, goes through the same pipeline. D
 - **Demo:** typed text gets a "Map it with the full pipeline (Claude)" button; the fast baseline
   stays as the no-LLM fallback. A CSV upload maps many initiatives at once, with downloads.
 - **Tests:** `HF_HUB_OFFLINE=1 python -m pytest` (no API calls, ~10 s).
+- **Supporting postings:** each task comes with the real job-posting lines behind it (title and
+  agency), closest to the activities that chose it; also written to `<name>_postings.csv`.
 - **No match:** each result says *in taxonomy*, *partly outside* (some activities have no task) or
   *outside taxonomy* (no tasks claimed).
 - **Reproducible and costed:** answers cached in `data/llm_cache`; `--cache-only` never calls the

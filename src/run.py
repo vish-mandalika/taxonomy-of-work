@@ -12,6 +12,8 @@ data/llm_cache, so a re-run is free and gives the same output; --cache-only neve
 Writes to live.out_dir (default reports/live/):
   <name>_tasks.csv        initiative_id, task_id, name, area, group, score, activities
   <name>_skills.csv       initiative_id, skill, score, tasks
+  <name>_postings.csv     initiative_id, task_id, rank, text, posting_title, agency, posting_id,
+                          similarity: the job-posting lines behind each task (supporting evidence)
   <name>_activities.csv   the LLM's activities and their candidate tasks (picked = chosen)
   <name>_summary.csv      one row per initiative: status, counts, calls, tokens, cost, error
 and appends one row per initiative to live.run_log. Exit code 1 if any initiative failed.
@@ -67,7 +69,7 @@ def main(argv=None):
     res = run_many(pipe, items, on_result=progress)
     out = Path(cfg.get("live", {}).get("out_dir", "reports/live"))
     out.mkdir(parents=True, exist_ok=True)
-    for part in ("tasks", "skills", "activities", "summary"):
+    for part in ("tasks", "skills", "postings", "activities", "summary"):
         res[part].to_csv(out / f"{name}_{part}.csv", index=False)
     s = res["summary"]
     ok = s[s.status != "error"]
@@ -91,6 +93,8 @@ def show(r):
     print("\nTasks")
     for t in r.tasks.itertuples():
         print(f"  {t.task_id} {t.name} ({t.l3_name} > {t.l2_name})  {t.score:.2f}")
+        for p in r.postings[r.postings.task_id == t.task_id].itertuples():
+            print(f"      \"{p.text}\"\n        - {p.posting_title}, {p.agency}")
     print("\nSkills")
     for s in r.skills.itertuples():
         print(f"  {s.skill}  {s.score:.2f}  (from {s.tasks} task{'s' * (s.tasks != 1)})")

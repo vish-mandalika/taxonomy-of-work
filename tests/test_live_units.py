@@ -42,6 +42,7 @@ class FakeResult:
         self.tasks = pd.DataFrame({"task_id": ["042"], "name": ["Train"], "score": [0.5],
                                    "activities": ["1"]})
         self.skills = pd.DataFrame({"skill": ["Instructing"], "score": [1.0], "tasks": [1]})
+        self.postings = pd.DataFrame({"task_id": ["042"], "rank": [1], "text": ["Teach"]})
         self.api_calls = self.cache_hits = self.input_tokens = self.output_tokens = 0
         self.cost_usd = 0.0
 

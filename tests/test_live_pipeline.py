@@ -54,3 +54,32 @@ def test_cli_exit_code_and_outputs(cfg, tmp_path, monkeypatch):
     assert run.main(["--csv", str(csv), "--cache-only"]) == 1      # failed row -> exit 1
     s = pd.read_csv(tmp_path / "in_summary.csv")
     assert list(s.status) == ["error"]
+
+
+def test_supporting_postings(pipe):
+    """Evidence for each task: k lines from that task, one per posting, best match first."""
+    from src.initiatives.live import POSTING_COLUMNS, supporting_postings
+    q = {"032": ["Interview witnesses and build criminal cases for prosecutors"],
+         "019": ["Audit flagged payments"], "999": ["not a task"], "042": ["  "]}
+    p = supporting_postings(pipe.stmts, pipe.d["embedding_model"], q, k=3)
+    assert list(p.columns) == POSTING_COLUMNS
+    assert set(p.task_id) == {"032", "019"}          # unknown task and blank query skipped
+    meta = pipe.stmts[0]
+    for t, g in p.groupby("task_id"):
+        assert len(g) == 3 and g.posting_id.is_unique and g.text.is_unique
+        assert list(g["rank"]) == [1, 2, 3] and g.similarity.is_monotonic_decreasing
+        own = meta[meta.leaf == t]
+        assert set(g.text) <= set(own.text)          # lines really belong to that task
+    assert supporting_postings(pipe.stmts, "unused", {}, k=3).empty
+
+
+def test_live_result_has_postings(pipe):
+    items = read_initiatives(pd.read_csv("data/initiatives/initiatives.csv", dtype=str))
+    text = dict(items)["T17"]
+    if not cached(pipe, text):
+        pytest.skip("T17 not in the local LLM cache")
+    r = pipe.run(text)
+    assert set(r.postings.task_id) == set(r.tasks.task_id)
+    assert (r.postings.groupby("task_id").size() <= pipe.live.get("supporting_postings", 3)).all()
+    out = run_many(pipe, [("T17", text)])
+    assert len(out["postings"]) == len(r.postings) and set(out["postings"].initiative_id) == {"T17"}

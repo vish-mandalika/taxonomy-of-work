@@ -21,6 +21,18 @@ def test_typed_text_shows_baseline_and_live_button(at):
     at.text_area[0].input("Repair bridges and inspect them every year").run()
     assert not at.exception
     assert any("full pipeline" in b.label for b in at.button)
+    assert any("Supporting postings" in m.value for m in at.markdown)
+
+
+def test_gold_initiative_shows_supporting_postings():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(APP, default_timeout=300)
+    at.query_params["view"] = "Initiatives"
+    at.query_params["initiative"] = "T17"
+    at.run()
+    assert not at.exception
+    assert any("Supporting postings" in m.value for m in at.markdown)
+    assert any("tw-ev" in m.value for m in at.markdown)
 
 
 def test_csv_upload_runs_the_pipeline(pipe):
@@ -40,4 +52,4 @@ def test_csv_upload_runs_the_pipeline(pipe):
     table = [d.value for d in at.dataframe if "Initiative" in d.value.columns][0]
     assert list(table.Initiative) == list(inits.initiative_id)
     assert {m.label: m.value for m in at.metric}["New LLM calls"] == "0"
-    assert len(at.get("download_button")) == 4
+    assert len(at.get("download_button")) == 5

@@ -16,7 +16,7 @@ HF_HUB_OFFLINE=1 python -m src.run --csv my_initiatives.csv
 HF_HUB_OFFLINE=1 python -m src.run --csv data/initiatives/initiatives.csv --cache-only
 
 # demo app: type text in "Initiatives" -> "Map it with the full pipeline (Claude)",
-# or upload a CSV under "Many initiatives at once" (results table + 4 CSV downloads)
+# or upload a CSV under "Many initiatives at once" (results table + 5 CSV downloads)
 HF_HUB_OFFLINE=1 streamlit run demo/app.py
 
 # tests (no API calls; ~10 s)
@@ -27,8 +27,17 @@ CSV format (command line and upload): a `description` column; `initiative_id` is
 ids become U01, U02, ...). Blank rows are skipped; duplicate ids and files over `live.max_batch` (50)
 rows are rejected with a message. One failing row doesn't stop the others.
 
-Outputs go to `reports/live/` (git-ignored): `<name>_tasks.csv`, `_skills.csv`, `_activities.csv`,
-`_summary.csv`, plus one row per run in `run_log.csv`. Exit code 1 if any initiative failed.
+Outputs go to `reports/live/` (git-ignored): `<name>_tasks.csv`, `_skills.csv`, `_postings.csv`,
+`_activities.csv`, `_summary.csv`, plus one row per run in `run_log.csv`. Exit code 1 if any initiative failed.
+
+## Running without an API key
+
+The LLM answers for the 30 gold initiatives, the extra demo example (X01) and the TA example are
+committed in `data/llm_cache/` (62 files, ~40 KB; answers, model name and token counts only, no
+prompts or keys). With them, `--cache-only` and the demo map those initiatives with no key and no
+cost. Answers are keyed by `llm.provider`, `llm.model` and temperature, so keep the `llm:` settings
+as they are. New text still needs a key. Other cache files stay git-ignored; to add more:
+`git add -f data/llm_cache/<file>.json`.
 
 ## How it works
 
@@ -40,6 +49,12 @@ Outputs go to `reports/live/` (git-ignored): `<name>_tasks.csv`, `_skills.csv`, 
 3. **Pick:** the LLM keeps 0–2 candidates per activity, or none if nothing fits (`task-pick-v1`).
 4. **Skills:** affinity from Vish's `demo/data/task_skill_map.csv`, summed over the chosen tasks,
    top `live.top_skills` (7).
+5. **Supporting postings:** for each chosen task, the `live.supporting_postings` (3) duty lines of
+   that task, one per posting, closest (MiniLM cosine) to the activities that chose it, with the
+   posting title and agency. Lines the clustering placed in a task only as a fallback are used
+   only when the task has too few others. No LLM call. The demo shows them under the task cards
+   ("Supporting postings"); for gold-set examples they come from the stored activities, for the
+   baseline from the whole text.
 
 The matcher is the one chosen on dev (`reports/sprint5_task_params.json`, `llm_pick`); override with
 `live.matcher` or `--matcher`.
@@ -51,6 +66,7 @@ The matcher is the one chosen on dev (`reports/sprint5_task_params.json`, `llm_p
 | `llm.provider`, `llm.model`, `llm.effort` | LLM used (Claude Opus 5.5 now; Groq still works) |
 | `live.matcher` | `null` = chosen on dev, or `centroid` / `statements` / `llm_pick` |
 | `live.top_skills` | skills per initiative |
+| `live.supporting_postings` | posting lines shown as evidence per task |
 | `live.min_activities_matched` | below this share of matched activities -> "outside taxonomy" |
 | `live.max_chars` | longer text is rejected with a message, not silently cut |
 | `live.max_batch` | most initiatives per CSV upload in the demo |

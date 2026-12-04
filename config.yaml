@@ -251,6 +251,38 @@ mapping:                    # Sprint 5 task-skill affinity (src/mapping/). Owner
     report: reports/sprint6_selection.md
     dev_results: reports/sprint6_selection_dev.json
     test_results: reports/sprint6_selection_test.json   # written once by --selection-test; its existence blocks a second run
+  sectionb:                 # python -m src.mapping.sectionb: Section B skill topics per task (Sprint 6 step 3)
+    topics: data/section_b/hierarchy_k100_reviewed.csv   # branch == skill rows only (87)
+    abhi_map: demo/data/task_sectionb_map.csv             # gate: Abhi's 368 rows must be reproduced (read before any write)
+    prior_top_k: 3          # variant B: each topic's top-3 O*NET skills by sim, positive sims only, renormalised
+    prior_top_k_rationale: "chosen on the concentration diagnostic before any judging: all-positive weights gave a median top-1 share of 6.4% (uniform 2.9%)"
+    weights: {semantic: 0.5, prior: 0.5}                 # variant B; A = semantic only
+    variant: A              # chosen by the decision rule below: B - A = -7.0 points (reports/sprint6_sectionb_eval.md)
+    decision_rule: "adopt B only if its precision@5 beats A's by >= 5 points; otherwise A"
+    exclude_status: [mixed_unresolved]                   # left out of the ranking (post-hoc: 0 of their 55 judged top-5 slots were needed)
+    abhi_map_v0: reports/sprint6_sectionb_abhi_map_v0.csv   # Abhi's original CSV, saved by --write-map before it is replaced
+    selection: {mode: top_n, n: 8}                       # initiative-level Section B topics (demo section_b_view)
+    map_csv: demo/data/task_sectionb_map.csv             # dense 46 x 87, written only by --write-map
+    signals_csv: reports/sprint6_sectionb_signals.csv
+    signals_report: reports/sprint6_sectionb_signals.md
+    judge:                  # python -m src.mapping.sectionb_judge make-copy | pick-human | merge
+      top_k: 5              # each variant's top 5 topics per task; the union is judged
+      shuffle_seed: 42
+      human_seed: 11
+      human_n: 20
+      examples: 3           # task example statements shown (taxonomy.json, closest to the centroid first)
+      judging_copy: reports/sprint6_sectionb_judging.csv
+      judging_key: reports/sprint6_sectionb_judging_key.csv
+      judged: reports/sprint6_sectionb_judged.csv         # written by the judge (row_id, needed, reason)
+      human_ids: reports/sprint6_sectionb_human20_ids.csv
+      human_labels: reports/sprint6_sectionb_human20_labels.csv
+      merged: reports/sprint6_sectionb_judged_merged.csv
+      report: reports/sprint6_sectionb_eval.md
+      excl:                 # follow-up: only the top-5 pairs that exclude_status brings into A, judged blind (no human check)
+        shuffle_seed: 43
+        judging_copy: reports/sprint6_sectionb_excl_judging.csv
+        judging_key: reports/sprint6_sectionb_excl_judging_key.csv
+        judged: reports/sprint6_sectionb_excl_judged.csv
 
 live:                       # Sprint 6 live pipeline: python -m src.run (and the demo's "write your own"). Owner: Abhi
   matcher: null             # null = the matcher chosen on dev (reports/sprint5_task_params.json); or centroid | statements | llm_pick

@@ -2253,3 +2253,223 @@ The plan was approved in plan mode before the dry run.
 - **Persistence keeps only about half the statements.** Plan the fallback (#26) from the start.
 
 **Next:** the noise fallback for the 1,422 pool statements (#26).
+
+## 2026-12-03 — #32 Sprint 6 step 3: Section B skill table, judged A vs B, dense map (Vish)
+**Tool:** Claude Code. **Pipeline LLM calls:** none. **LLM as judge:** yes. Claude, in the Claude
+Code session, judged the topic pairs blind, as in #22; this was not an API call from the pipeline.
+**Tokens:** not logged; the work was done in a Claude Code session (usage not metered per prompt).
+
+**Goal:** map our 46 tasks to Section B's 87 skill topics with a tested method, by comparing:
+- **A:** meaning similarity only (Abhi's approach, made dense over all task × topic pairs);
+- **B:** A plus an O\*NET prior transferred from each task's O\*NET skills to the topics.
+
+The method is chosen by a decision rule fixed before judging. The demo's Section B view then goes
+through `select_skills`.
+
+**Standing rules:** the same as #24/#25. Plan first, new code in `src/mapping/`, and tell Vish
+about edits to Abhi's files. There were no DB writes in this step.
+
+**Prompt (verbatim):**
+> Step 3: Section B skill table, on sprint6-skill-quality. Plan first, wait for my OK. Same
+> standing rules; new code in src/mapping/.
+>
+> Inputs: data/section_b/hierarchy_k100_reviewed.csv, the 87 rows with skill topics only (exclude
+> the 8 requirement and 3 generic rows); our leaf centroids (as in signals.py); task_skill_signals.
+>
+> 1. Signals per (task, topic), 46 x 87, dense:
+>    - semantic: leaf centroid vs the MiniLM embedding of "name: description", centred per topic.
+>      Gate: reproduce the semantic and semantic_centred values in Abhi's
+>      demo/data/task_sectionb_map.csv for all 368 of its rows before going further.
+>    - transferred prior: prior_sb(task, topic) = sum over O*NET skills s of
+>      max(0, sim(topic, s)) * prior(task, s) / sum of the weights, where sim uses the same
+>      "name: definition" skill vectors as signals.py. NULL where the task's prior is NULL
+>      (leaf 000). Report how concentrated each topic's weights are (top-1 share, number of
+>      skills with positive weight).
+>    - global percentile normalisation of each signal, as in affinity.py
+> 2. Variants: A = semantic only (Abhi's approach, made dense); B = 0.5 semantic + 0.5 transferred
+>    prior, falling back to semantic alone where the prior is NULL.
+> 3. Keep each topic's status (keep / low_specificity / mixed_unresolved), plus l2/l3 names, as
+>    columns; don't filter on status yet.
+> 4. Evaluation (no gold exists for these topics), reusing the blind-judging approach and code
+>    style of src/mapping/posting_skills_judge.py:
+>    - take each variant's top 5 topics per task; judge the union of pairs blind (no variant,
+>      score or rank shown): "Is this skill topic genuinely needed to do this task?", y/n plus a
+>      reason of at most 15 words, shown the task name, description and 3 example statements, and
+>      the topic name and description
+>    - first, a fresh human check: 20 random pairs from the union (seed 11) for me to label before
+>      I see the judge's answers; then report agreement and kappa
+>    - report precision@5 for each variant, overall and by topic status, with 95% intervals
+>    - decision rule, fixed now: adopt B only if its precision@5 beats A's by >= 5 points;
+>      otherwise A
+> 5. Output: check how demo/app.py (section_b_view, the task card), live.py and anything else read
+>    demo/data/task_sectionb_map.csv, and propose a replacement that keeps their columns working
+>    and routes initiative-level Section B skills through select_skills. Say what to do with Abhi's
+>    src/section_b/map_skills.py (superseded, but don't delete it). Don't write the CSV until I
+>    choose the variant.
+> Reports under reports/sprint6_sectionb_*.
+
+**Follow-ups (verbatim):**
+> OK with the plan, with one change to variant B, made now before any judging:
+> - transferred prior weights = each topic's top 3 O*NET skills by sim(topic, s), weights
+>   renormalised over those 3 (negative sims excluded). This is the B that gets judged. Keep the
+>   "all positive weights" and "centred" versions in the signals report as diagnostics only, and
+>   report B's new overlap with A and its concentration. Record in the report that B was changed
+>   on the concentration diagnostic, before any judging.
+> Decisions: (1) yes, separate mapping.sectionb.selection with top_n 8; (2) yes, add the guard and
+> docstring note to src/section_b/map_skills.py and list the lines; (3) no DB table.
+> Run the gate first and stop if it fails. Then build the judging copy and give me my 20 pairs
+> before you judge anything, so my labels come first.
+
+> Amend the gate as you proposed: exact 368/368 at 4 decimals from the float32 replica of Abhi's
+> computation, plus our float64 values within 1e-4 and identical top 5s for all 46 tasks. Keep
+> everything else in float64. Record in the signals report why the strict float64 check missed
+> 3 rows per column (rounding boundaries; example 068 x topic 82). Then carry on: signals and the
+> top-3 diagnostics, the map_skills.py guard, the judging copy, and my 20 pairs before you judge
+> anything.
+
+_Labels, first sent without the rules and interrupted:_
+> s009 y, s023 n, s040 y, s041 y, s042 n, s047 y, s127 n, s152 y, s154 y, s173 y,
+> s174 n, s182 n, s186 y, s201 y, s221 n, s242 y, s244 y, s293 n, s305 y, s316 y
+
+_Then re-sent with the rules:_
+> s009 y, s023 n, s040 y, s041 y, s042 n, s047 y, s127 n, s152 y, s154 y, s173 y,
+> s174 n, s182 n, s186 y, s201 y, s221 n, s242 y, s244 y, s293 n, s305 y, s316 y
+>
+> Rules: broad soft skills count only if central; boilerplate tasks need no specific topic.
+
+> Go with variant A (set mapping.sectionb.variant: A). Also:
+> 1. Exclude status == mixed_unresolved topics from the ranking (add mapping.sectionb.exclude_status:
+>    [mixed_unresolved]); justification in the report: Section B's own status label, with 0/55
+>    judged needed across both variants, recorded as a post-hoc follow-up.
+> 2. Judge ONLY the new top-5 pairs that the exclusion brings in, blind, in a fresh judging copy
+>    (same question, same two rules). I won't send any labels into this session for it. Report
+>    precision@5 for A with the exclusion, next to plain A's 35%.
+> 3. In the eval report, present the 35% as a conservative lower bound (judge stricter than the
+>    human; 13/20, kappa 0.38), keep the note that the judge saw my 20 labels before judging, and
+>    state that the A vs B comparison is unaffected.
+> 4. Then write the dense task_sectionb_map.csv (save Abhi's original first), switch section_b_view
+>    to select_skills with top_n 8, check the task card and section_b_view with AppTest on 3
+>    tasks, and list every app.py edit for Abhi.
+> 5. Draft the prompt-log entry for step 3 (verbatim prompts, including my label message), then
+>    stage everything and show me git status. Don't commit.
+
+**What was done:**
+- **New `src/mapping/sectionb.py`** (reports only; the DB is opened read-only):
+  - **Signals:** a dense 46 × 87 table of `semantic` (leaf centroid as in `signals.py` · the
+    topic's "name: description"), `semantic_centred` (centred per topic), `prior_sb`, and the
+    global percentiles of each.
+  - **Gate first.** It initially **failed**: in float64, with Abhi's centroids, 365/368 rows
+    matched exactly instead of 368.
+    - All 6 misses sat on a 4th-decimal rounding boundary. Example: 068 × topic 82 is 0.534549
+      in float64 but 0.5346 in his float32.
+    - **Amended with Vish's OK** to three conditions:
+      - an exact float32 replica of his computation reproduces 368/368;
+      - our float64 values are within 1e-4 (max 5.5e-5);
+      - identical top 5s for all 46 tasks.
+    - All three pass. Everything else stays float64.
+  - **Variant B changed before any judging, on the concentration diagnostic.**
+    - With all positive weights, each topic's prior was nearly uniform over the 35 O\*NET skills
+      (median top-1 weight share 6.4%).
+    - B now uses each topic's top 3 skills, renormalised (median top-1 share 37%; top-5
+      overlap with A 60%).
+    - The all-positive and centred weightings are kept as diagnostics only.
+  - **`--write-map`** writes the dense demo CSV for the chosen variant. Abhi's original is saved
+    first to `reports/sprint6_sectionb_abhi_map_v0.csv` (byte-identical copy).
+- **New `src/mapping/sectionb_judge.py`**, in the style of `posting_skills_judge.py`:
+  - `make-copy`: the union of A's and B's top-5 pairs, 323 in all, shuffled with seed 42. The
+    copy shows no variant, score or rank.
+  - `pick-human`: 20 pairs with seed 11, which Vish labelled **before any judging**.
+  - `make-copy-excl`: the exclusion follow-up.
+  - `merge`: precision@5 with Wilson intervals, a bootstrap over tasks for B − A, and the
+    decision rule.
+- **Judging:** Claude judged all 323 pairs blind ("Is this skill topic genuinely needed to do
+  this task?", y/n with a reason of at most 15 words), applying Vish's two rules.
+- **Follow-up (post-hoc):** `mapping.sectionb.exclude_status: [mixed_unresolved]`. The exclusion
+  brings 24 pairs into A's top 5:
+  - 7 had already been judged blind (they were in B's top 5) and are reused;
+  - 17 were judged blind in a fresh copy (seed 43), with no human labels.
+- **Demo CSV:** `demo/data/task_sectionb_map.csv`, written for variant A with the exclusion.
+  - Dense: 46 × 80 = 3,680 rows, `rank` 1–80 per task.
+  - Abhi's columns are kept, and his evidence text is identical on the 331 shared rows.
+  - New columns: `prior_sb`, `semantic_pct`, `prior_pct`, `score`, `variant`.
+- **Edits to Abhi's files:**
+  - **`src/section_b/map_skills.py`:**
+    - the docstring now says it is superseded by `src.mapping.sectionb` for the demo CSV;
+    - `m.to_csv(OUT, …)` is now guarded so it never overwrites a CSV that has a `variant`
+      column. The crosswalk and coverage reports are still written.
+  - **`demo/app.py`, `section_b_view` (the only function changed):**
+    - `def section_b_view(task_ids, top=8)` → `def section_b_view(task_ids)`, with a config
+      comment;
+    - the docstring is updated;
+    - new: `sel = select_skills(task_ids, hit, selection=load_config()["mapping"]["sectionb"]["selection"], skill_col="sb_name", score_col="score")`;
+    - the aggregation sums `score` instead of `semantic_centred`;
+    - "From tasks" now counts the tasks with the topic in their top 5 (rank ≤ 5);
+    - `.sort_values("score", ascending=False).head(top)` → `.loc[sel.sb_name]` (top_n 8 from
+      `mapping.sectionb.selection`);
+    - the caption now gives the topic count, notes that mixed_unresolved topics are left out,
+      and defines "From tasks".
+    - The task card (`.sort_values("rank").head(5)`) is unchanged and works with the dense
+      ranks.
+- **Small shared fix:** `posting_skills_judge.pct` clamps the Wilson lower bound at 0 (display
+  only).
+- **Checks:**
+  - AppTest: the task cards for 050, 020 and 042 show the CSV's top 5. `section_b_view` for
+    T17, T09 and T20 shows exactly `select_skills`' top 8, with matching "From tasks" counts.
+  - pytest: 34 passed, 1 failed (`test_csv_upload_runs_the_pipeline`, which fails the same way
+    on master).
+
+**Results:**
+- **Precision@5:**
+
+  | Ranking | Precision@5 | keep | low_specificity | mixed_unresolved |
+  |---|---|---|---|---|
+  | A (meaning similarity) | **81/230 = 35%** (29–42%) | 36% | 45% | 0/24 |
+  | B (+ top-3 transferred prior) | 65/230 = 28% (23–34%) | 29% | 40% | 0/31 |
+  | A without mixed_unresolved (post-hoc) | **88/230 = 38%** (32–45%) | 34% | 45% | n/a |
+
+- **B − A = −7.0 points** (95% bootstrap over tasks −11.7 to −2.2).
+  - **Decision rule (fixed before judging): B only if it beats A by ≥ 5 points → A.**
+  - B's own additions to the top 5 were weak: only 16% were needed, against 33% for A's.
+- **Human check:** 13/20 agreement, kappa 0.38. All 7 disagreements are human y / judge n.
+  - **The judge is stricter than the human, so 35% is a conservative lower bound.** The A vs B
+    comparison is unaffected, because one judge scored both on the same pairs.
+  - **Caveat:** the human labels came first, so the judge had seen them before judging. The
+    agreement is not a fully independent check.
+- **Exclusion:** none of the 55 mixed_unresolved slots was judged needed (34 distinct pairs).
+  Excluding them gives +3 points, but because it was chosen after seeing that result it is
+  optimistic.
+
+**Files changed:**
+- **New:**
+  - `src/mapping/sectionb.py` and `src/mapping/sectionb_judge.py`;
+  - `reports/sprint6_sectionb_*`: signals (csv, md), judging copy and key, judged, human ids
+    and labels, merged, eval, the exclusion copy, key and judged, and `abhi_map_v0`.
+- **Modified:**
+  - `config.yaml` (`mapping.sectionb`);
+  - `demo/data/task_sectionb_map.csv`;
+  - `demo/app.py` (`section_b_view`);
+  - `src/section_b/map_skills.py` (docstring and guard);
+  - `src/mapping/posting_skills_judge.py` (Wilson clamp).
+
+**Lessons:**
+- **Make a reproduction gate match the original's arithmetic.** Requiring exact 4-decimal
+  equality across float32 and float64 failed on rounding boundaries alone, while the method was
+  identical. A float32 replica plus a tolerance separates "same method" from "same bits".
+- **Check how concentrated a transferred signal's weights are before judging it.** With MiniLM
+  cosines almost never negative, positive-only weights spread across every skill, and the prior
+  became a per-task constant.
+- **Transferring the O\*NET prior hurt.** B's new pairs were mostly wrong. Skills that a task's
+  occupations rate highly don't carry over to Section B's private-sector topics through text
+  similarity.
+- **Get the human labels in before the judge's answers exist.** In this sequence the judge saw
+  them first, which weakens the agreement number. Next time: judge, then pick the human sample,
+  as in #22.
+- **Absolute precision is low (35–38%) even under a strict judge.** Section B's topics are
+  private-sector (SaaS, banking, retail), and many federal tasks have no close topic.
+
+**Next:**
+- Tell Abhi about the `section_b_view` and `map_skills.py` edits.
+- Section B co-occurrence still needs their posting → topic assignments.
+- If precision matters for the demo, consider a minimum-score cut for Section B topics.
+- `docs/sprint5_runbook.md:129` still describes the sparse top-8 CSV. It's Abhi's Sprint 5
+  runbook and was left as a historical record.

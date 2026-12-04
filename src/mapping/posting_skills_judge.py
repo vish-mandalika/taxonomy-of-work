@@ -118,6 +118,7 @@ def wilson(k, n, z=1.96):
 
 def pct(k, n):
     lo, hi = wilson(k, n)
+    lo = max(lo, 0.0)
     return f"{k}/{n} = {100 * k / n:.0f}% (95% Wilson {100 * lo:.0f}-{100 * hi:.0f}%)" if n else "n/a"
 
 

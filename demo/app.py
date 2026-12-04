@@ -397,20 +397,23 @@ def load_section_b():
     return pd.read_csv(SECTION_B_MAP, dtype={"task_id": str})
 
 
-def section_b_view(task_ids, top=8):
-    """Section B's skill topics for a set of tasks (meaning similarity, centred per topic)."""
+def section_b_view(task_ids):   # how many topics: mapping.sectionb.selection in config.yaml
+    """Section B's skill topics for a set of tasks: dense table (src.mapping.sectionb), chosen by select_skills."""
     sb = load_section_b()
     if sb is None:
         return
     hit = sb[sb.task_id.isin(task_ids)]
     if hit.empty:
         return
+    sel = select_skills(task_ids, hit, selection=load_config()["mapping"]["sectionb"]["selection"],
+                        skill_col="sb_name", score_col="score")
     agg = (hit.groupby(["sb_name", "sb_l2"])
-           .agg(score=("semantic_centred", "sum"), tasks=("task_id", "nunique"),
+           .agg(score=("score", "sum"), tasks=("rank", lambda r: int((r <= 5).sum())),
                 similarity=("semantic", "max"), status=("sb_status", "first"))
-           .sort_values("score", ascending=False).head(top).reset_index())
+           .reset_index().set_index("sb_name").loc[sel.sb_name].reset_index())
     st.markdown("**Section B's skill taxonomy**")
-    st.caption("Section B's 87 skill topics, matched to each task by meaning similarity. "
+    st.caption(f"Section B's {sb.sb_topic.nunique()} skill topics (their mixed_unresolved topics left out), "
+               "matched to each task by meaning similarity. From tasks = tasks with the topic in their top 5. "
                "Co-occurrence is added once Section B shares which postings each topic comes from.")
     st.dataframe(agg.rename(columns={"sb_name": "Section B skill", "sb_l2": "Their group",
                                      "tasks": "From tasks", "similarity": "Similarity",

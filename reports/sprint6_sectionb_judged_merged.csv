@@ -1,0 +1,324 @@
+﻿row_id,task_id,sb_topic,sb_status,in_A,in_B,rank_A,rank_B,needed,reason
+s001,004,9,keep,y,n,4,17,n,"Patient safety, not occupational hazard protection."
+s002,015,88,keep,y,y,2,4,n,Cloud skills are not central to portfolio management.
+s003,019,70,keep,y,n,5,8,n,No CRM platform involved.
+s004,053,114,mixed_unresolved,n,y,19,4,n,No web development involved.
+s005,051,70,keep,y,y,5,2,n,Specific SaaS platforms are not required for IT policy work.
+s006,019,37,keep,y,y,1,2,y,Audits require accounting and financial knowledge.
+s007,015,115,low_specificity,y,y,1,1,n,"Portfolio here means programs, not commercial product offerings."
+s008,020,37,keep,y,y,1,2,y,Accounting records are the task.
+s009,061,93,low_specificity,y,y,1,1,y,Setting and reviewing performance standards is performance management.
+s010,032,99,keep,y,n,4,21,n,Unrelated to environmental regulation.
+s011,049,14,keep,n,y,10,5,n,Boilerplate task needs no specific topic.
+s012,006,48,low_specificity,y,n,2,28,n,"Broad soft skill, not central."
+s013,069,85,keep,y,n,1,9,y,Procurement actions and contract types are central.
+s014,072,65,low_specificity,n,y,7,4,n,"HR processing, not leading people."
+s015,068,78,keep,y,y,5,5,y,Civilian federal HR requires public sector rules knowledge.
+s016,000,4,low_specificity,y,y,5,5,n,Reviewing exam files is not data analysis work.
+s017,003,0,keep,n,y,7,5,n,"Anesthesia is clinical care, not regulatory compliance work."
+s018,056,114,mixed_unresolved,y,y,3,1,n,No web development involved.
+s019,057,79,keep,y,n,5,7,y,Planning and scheduling work is central.
+s020,019,93,low_specificity,y,y,4,3,n,Performance metrics are not central to auditing.
+s021,056,112,keep,n,y,10,5,n,Scripting is not central to troubleshooting as described.
+s022,072,6,low_specificity,y,n,3,6,n,Generic employment phrases are too vague.
+s023,049,72,keep,y,n,5,30,n,Boilerplate task needs no specific topic.
+s024,003,81,keep,y,y,4,4,n,Patient satisfaction is peripheral; the task is delivering anesthesia.
+s025,037,53,keep,y,y,1,1,y,Leading and coordinating teams is central.
+s026,066,6,low_specificity,y,y,3,4,y,Employee relations cases rely on labor and employment law.
+s027,042,40,low_specificity,y,y,1,1,y,Designing and delivering workplace training is the task.
+s028,045,37,keep,n,y,9,5,n,No accounting involved.
+s029,036,107,mixed_unresolved,y,y,3,3,n,"Agency liaison, not community outreach or advocacy."
+s030,051,66,low_specificity,y,n,1,31,y,"IT governance covers systems, lifecycle and configuration management."
+s031,061,82,low_specificity,n,y,12,5,y,Evaluating employees is a supervisory function.
+s032,042,83,keep,y,y,5,5,n,Not K-12 education.
+s033,010,72,keep,y,n,2,22,y,"Physical therapy involves moving, lifting and transferring patients."
+s034,037,63,keep,n,y,10,4,y,Strategic initiatives require strategic thinking.
+s035,044,40,low_specificity,n,y,10,2,n,Writes guidance and SOPs; training delivery is not central.
+s036,068,82,low_specificity,y,y,2,3,n,Advisory role; does not supervise staff.
+s037,011,13,low_specificity,y,y,2,3,y,Medical records are kept in clinical patient care settings.
+s038,000,41,keep,y,y,3,3,n,Coordinating foreign requests does not require language proficiency.
+s039,061,40,low_specificity,y,y,2,2,n,"Coaching is feedback, not designing or delivering training."
+s040,040,50,keep,n,y,9,3,n,Meeting monthly deadlines is not central to the task.
+s041,006,104,mixed_unresolved,y,y,5,3,n,Training crews does not require operating vehicles or forklifts.
+s042,053,28,keep,y,y,5,1,n,"Support work, not selling."
+s043,010,81,keep,n,y,6,2,n,Patient experience is peripheral.
+s044,043,65,low_specificity,y,y,2,1,y,Leading the division is central.
+s045,014,9,keep,y,y,5,2,y,Safety checks and safe work environment are central.
+s046,032,0,keep,y,n,5,18,n,"Criminal enforcement, not regulatory compliance work."
+s047,060,79,keep,y,n,2,8,y,Program planning and execution are project and program management.
+s048,034,78,keep,n,y,12,2,n,Government experience is not required to evaluate compliance.
+s049,033,32,keep,n,y,6,2,y,Presenting results to management is central.
+s050,034,99,keep,y,n,2,17,n,"General regulatory compliance, not environmental."
+s051,058,105,mixed_unresolved,y,y,3,5,n,Generic design topic is too vague.
+s052,004,78,keep,n,y,10,5,n,Government experience is not required for patient care.
+s053,068,65,low_specificity,y,y,4,4,n,Advises leaders; does not lead people.
+s054,013,13,low_specificity,y,n,1,7,y,Treatment planning happens in clinical patient care settings.
+s055,002,9,keep,y,n,4,30,n,Not occupational safety.
+s056,052,34,low_specificity,n,y,6,3,n,Generic industry knowledge is not specific enough.
+s057,000,69,keep,y,y,1,1,n,No chemistry involved in polygraph examinations.
+s058,008,107,mixed_unresolved,y,y,3,1,n,Not community outreach.
+s059,052,66,low_specificity,y,n,1,21,y,Security programs depend on system and network administration knowledge.
+s060,053,81,keep,y,y,2,5,n,Designing customer experiences is not the task.
+s061,015,25,keep,n,y,10,3,y,Stakeholder coordination is central to the task.
+s062,013,86,keep,y,y,4,3,n,Classroom teaching is not part of treatment planning.
+s063,033,98,keep,n,y,7,1,y,Writing reports is central.
+s064,040,12,keep,y,n,5,6,n,Office tools are not central.
+s065,056,84,keep,n,y,8,4,n,Email tools are not central.
+s066,069,87,low_specificity,y,n,5,11,n,Corporate growth strategy is not procurement policy work.
+s067,059,44,keep,y,n,2,6,n,Cost estimating does not need econometric or statistical modelling.
+s068,055,90,low_specificity,y,n,2,10,n,"Server administration, not electronic assemblies or instrumentation."
+s069,003,96,keep,n,y,10,3,n,No food service involved.
+s070,036,30,keep,n,y,9,5,n,HR is unrelated.
+s071,056,105,mixed_unresolved,n,y,6,3,n,Generic design topic is too vague.
+s072,008,31,low_specificity,n,y,13,3,n,"Knowledge sharing, not research methods."
+s073,053,55,low_specificity,y,n,3,37,y,Troubleshooting and resolving issues is central.
+s074,066,111,low_specificity,y,n,4,13,n,"Broad soft skill, not central to advising on personnel matters."
+s075,072,82,low_specificity,y,y,4,3,y,Personnel management and staffing actions are central.
+s076,015,15,keep,y,n,4,29,n,No marketing involved.
+s077,037,68,low_specificity,n,y,7,3,n,Events are not part of the task.
+s078,042,86,keep,y,y,2,2,y,Curriculum creation and instruction are central.
+s079,031,6,low_specificity,y,y,3,5,n,Generic employment phrases are irrelevant.
+s080,016,101,mixed_unresolved,y,y,1,1,n,Insurance and private equity structuring are not central.
+s081,056,79,keep,y,n,5,21,n,Project management is not central to troubleshooting.
+s082,031,101,mixed_unresolved,y,n,5,14,n,Insurance is unrelated.
+s083,032,47,keep,y,n,1,11,y,Criminal investigations need legal knowledge of laws and evidence.
+s084,021,71,keep,n,y,16,4,n,"Broad soft skill, not central."
+s085,069,54,low_specificity,y,n,3,49,n,Sales operations are unrelated.
+s086,034,47,keep,y,n,4,12,n,"Compliance oversight, not legal practice or litigation."
+s087,034,71,keep,y,y,5,1,n,"Broad soft skill, not central."
+s088,020,93,low_specificity,n,y,6,5,n,Performance metrics are not central to accounting records.
+s089,014,58,keep,n,y,6,3,n,No laboratory work.
+s090,032,71,keep,y,y,2,1,n,Broad professional conduct is not central to the described task.
+s091,047,90,low_specificity,y,y,1,5,y,Weapon and electronic warfare systems require electronics hardware knowledge.
+s092,056,55,low_specificity,y,n,1,6,y,Identifying and resolving problems is the task.
+s093,011,4,low_specificity,y,n,1,9,n,"Clinical documentation, not data analysis."
+s094,037,107,mixed_unresolved,y,y,4,5,n,Not community outreach.
+s095,013,41,keep,y,y,2,2,n,Language skills not required.
+s096,044,58,keep,y,n,5,53,n,No laboratory work.
+s097,034,93,low_specificity,n,y,27,4,n,Performance metrics are not central to compliance oversight.
+s098,010,107,mixed_unresolved,y,y,3,1,n,Not community outreach.
+s099,033,4,low_specificity,y,n,1,30,y,Compiling and processing survey data is central.
+s100,019,0,keep,y,n,3,17,y,Audits and inspections are regulatory compliance work.
+s101,034,9,keep,y,n,3,28,n,"Task covers federal regulations generally, not occupational safety."
+s102,041,99,keep,y,n,3,7,n,One example mentions environmental records; no environmental science needed.
+s103,047,104,mixed_unresolved,y,y,3,4,n,Operating forklifts or vehicles is not part of the task.
+s104,060,51,keep,y,y,5,3,n,No graphic design involved.
+s105,055,70,keep,n,y,7,5,n,No CRM or ERP platforms involved.
+s106,004,81,keep,y,y,3,3,n,Patient experience is peripheral to delivering care.
+s107,001,92,keep,n,y,7,5,n,"Personal attribute, not central."
+s108,060,114,mixed_unresolved,n,y,10,4,n,No web development involved.
+s109,018,110,keep,y,y,2,5,n,Weather exposure is not central.
+s110,036,99,keep,y,n,5,38,n,Environmental regulation is unrelated.
+s111,018,99,keep,y,y,4,1,n,Environmental regulation is not central to accident investigation.
+s112,050,104,mixed_unresolved,y,y,4,4,n,Vehicle operation is not described in the task.
+s113,010,13,low_specificity,y,y,1,5,y,Physical therapy is delivered in healthcare settings.
+s114,060,44,keep,y,n,1,13,n,Program analysis rarely needs regression or econometric methods.
+s115,036,78,keep,y,y,1,2,y,Liaison with government agencies is central.
+s116,011,80,keep,y,y,5,1,n,Not pharmaceutical work.
+s117,058,17,keep,y,n,2,12,y,Code compliance reviews connect to building permitting and facilities.
+s118,069,25,keep,n,y,8,2,n,"Broad soft skill, not central."
+s119,001,80,keep,y,y,4,2,n,Not pharmaceutical work.
+s120,004,13,low_specificity,y,y,1,2,y,Patient care is the task.
+s121,061,12,keep,y,n,4,13,n,Office tools are not central.
+s122,037,87,low_specificity,n,y,6,2,y,Strategic planning of initiatives is central.
+s123,011,98,keep,y,y,3,2,y,Writing accurate documentation is the task.
+s124,053,84,keep,y,y,4,2,n,Email tools are not central.
+s125,016,32,keep,y,y,3,3,y,Advising on complex securities issues requires clear explanation to stakeholders.
+s126,061,50,keep,y,y,5,4,n,"Broad soft skill, not central."
+s127,016,99,keep,y,n,4,34,n,Environmental regulation is unrelated to securities law.
+s128,044,65,low_specificity,y,y,4,3,n,Advises commanders; does not lead or manage people.
+s129,055,114,mixed_unresolved,y,y,3,1,n,No web development involved.
+s130,034,0,keep,y,n,1,9,y,Regulatory compliance is the task.
+s131,052,84,keep,n,y,9,4,n,Email tools are not central.
+s132,050,58,keep,y,y,5,3,n,No laboratory work.
+s133,006,103,mixed_unresolved,n,y,18,5,n,Driving is not part of assigning and training crews.
+s134,052,97,keep,y,n,4,46,n,Power systems are not central to cybersecurity programs.
+s135,043,82,low_specificity,y,y,4,3,y,Supervising staff is the task.
+s136,047,20,low_specificity,y,y,5,3,n,"Engineering readiness assessment, not operations management."
+s137,003,9,keep,y,n,5,15,n,Patient safety in anesthesia is not occupational hazard protection.
+s138,072,93,low_specificity,n,y,8,5,n,Performance evaluation is a minor part.
+s139,036,25,keep,y,y,2,1,y,Building and maintaining external relationships is the task.
+s140,021,14,keep,y,n,3,8,y,Collaborating in meetings and project groups is central.
+s141,052,90,low_specificity,y,n,2,42,n,Electronics hardware is not central.
+s142,049,50,keep,y,y,4,2,n,Boilerplate task needs no specific topic.
+s143,040,44,keep,y,y,2,2,n,Compiling statistics is not econometric analysis.
+s144,015,84,keep,n,y,7,2,n,Email tools are not central.
+s145,050,90,low_specificity,y,y,2,2,n,"Electrical distribution, not electronic assemblies."
+s146,013,107,mixed_unresolved,n,y,11,5,n,Not community outreach.
+s147,001,96,keep,y,n,1,21,y,Food service operations are the core of the task.
+s148,045,82,low_specificity,y,y,1,3,y,Supervising subordinates is the task.
+s149,045,65,low_specificity,y,y,2,1,y,Leading and managing people is central.
+s150,011,91,keep,n,y,9,4,n,No AI involved.
+s151,069,28,keep,y,y,2,3,n,Selling is the opposite side of procurement.
+s152,040,57,keep,y,y,4,5,y,Monitoring progress data for management review is central.
+s153,000,99,keep,y,y,2,2,n,Unrelated to environmental regulation.
+s154,058,23,low_specificity,n,y,8,3,n,Building plan review is not technology solution architecture.
+s155,010,39,keep,y,n,5,14,n,Customer service is not central.
+s156,013,109,mixed_unresolved,y,n,5,9,n,"Broad soft skill, not central."
+s157,049,111,low_specificity,y,n,2,14,n,Boilerplate task needs no specific topic.
+s158,018,109,mixed_unresolved,y,y,3,2,n,"Broad soft skill, not central."
+s159,055,35,keep,n,y,9,4,n,Database design is not part of server maintenance.
+s160,045,48,low_specificity,y,n,4,13,n,"Broad soft skill, not central."
+s161,031,98,keep,n,y,12,2,y,Writing memoranda and briefs is central.
+s162,014,73,keep,y,n,2,8,n,Not manufacturing.
+s163,032,91,keep,n,y,13,5,n,No AI involved.
+s164,072,30,keep,y,y,1,2,y,"Classification, recruitment and staffing are HR functions."
+s165,041,57,keep,y,y,5,4,n,"Records maintenance, not data analysis."
+s166,006,9,keep,n,y,11,4,y,Instructing crews in safety practices is central.
+s167,040,93,low_specificity,y,y,1,1,y,Performance monitoring is central to the reports.
+s168,040,119,keep,y,n,3,16,n,Google tools are not central.
+s169,036,70,keep,n,y,11,4,n,No CRM platform required.
+s170,057,48,low_specificity,y,n,3,9,n,"Broad soft skill, not central."
+s171,072,40,low_specificity,y,y,2,1,n,Training is a minor part.
+s172,031,32,keep,n,y,11,1,y,Presenting legal analysis orally and in writing is central.
+s173,069,115,low_specificity,y,y,4,1,n,"Seller-side product and pricing management, not procurement policy."
+s174,032,41,keep,n,y,12,3,n,Language skills are not required by the task as described.
+s175,020,98,keep,n,y,18,4,n,Writing is not central to accounting records.
+s176,066,82,low_specificity,y,y,2,2,n,Advises supervisors; does not supervise staff.
+s177,015,114,mixed_unresolved,n,y,13,5,n,No web development involved.
+s178,041,93,low_specificity,y,y,4,5,n,Performance metrics are not central.
+s179,042,48,low_specificity,y,n,4,9,n,"Broad soft skill, not central."
+s180,049,53,keep,n,y,13,3,n,Boilerplate task needs no specific topic.
+s181,051,84,keep,y,y,4,1,n,Email tools are not central.
+s182,011,12,keep,y,n,4,18,n,Office tools are not central to medical record documentation.
+s183,066,40,low_specificity,y,y,5,3,n,Training is not part of employee relations advice.
+s184,010,86,keep,n,y,8,4,n,Classroom teaching is not central.
+s185,057,87,low_specificity,n,y,9,4,n,Business growth strategy is unrelated.
+s186,016,57,keep,n,y,16,5,n,"Legal and accounting interpretation, not data analysis."
+s187,004,39,keep,y,y,2,4,n,Customer service is not central to clinical care.
+s188,001,115,low_specificity,n,y,8,4,n,Product pricing is unrelated.
+s189,020,70,keep,y,n,4,7,n,Specific ERP platforms are not required by the task.
+s190,058,110,keep,y,y,4,4,n,Weather exposure is not central.
+s191,031,31,low_specificity,y,n,4,13,y,Legal research is central.
+s192,033,57,keep,y,n,3,6,y,Analyzing survey data into findings is central.
+s193,072,26,keep,y,n,5,7,n,"Broad soft skill, not central."
+s194,055,84,keep,y,y,4,3,n,Email tools are not central.
+s195,032,2,keep,n,y,20,4,n,Broad soft skill; briefings are a minor part.
+s196,059,105,mixed_unresolved,n,y,9,4,n,Generic design topic is unrelated to cost estimating.
+s197,059,115,low_specificity,y,y,1,1,y,Cost and price analysis of proposals is central.
+s198,018,9,keep,y,y,1,4,y,"Hazards, injuries and occupational safety are the core."
+s199,059,79,keep,y,y,4,2,y,Estimates feed project planning and schedule impact assessment.
+s200,061,53,keep,n,y,8,3,y,Coaching staff to improve performance is central.
+s201,056,23,low_specificity,y,y,2,2,n,Troubleshooting is not architecting technology solutions.
+s202,045,40,low_specificity,y,y,3,4,n,Training is not central to directing work.
+s203,008,13,low_specificity,y,n,1,6,y,Nursing care in healthcare settings is central.
+s204,051,114,mixed_unresolved,n,y,8,4,n,No web development involved.
+s205,044,20,low_specificity,y,n,1,29,n,"Personnel administration, not operations management."
+s206,043,20,low_specificity,y,n,3,53,y,Overseeing unit operations is operations management.
+s207,034,70,keep,n,y,28,5,n,No CRM or ERP platforms involved.
+s208,002,13,low_specificity,y,y,1,3,y,Medical oversight of detainee health care is central.
+s209,043,50,keep,n,y,8,4,n,"Broad soft skill, not central."
+s210,057,53,keep,n,y,8,3,n,"Planning work, not motivating teams."
+s211,053,25,keep,n,y,14,3,n,"Broad soft skill, not central."
+s212,001,15,keep,y,y,2,1,n,No marketing involved.
+s213,016,37,keep,y,y,2,2,y,Accounting standards and financial reporting are central.
+s214,056,74,keep,y,n,4,9,y,Troubleshooting is the task.
+s215,041,4,low_specificity,y,y,1,1,y,Maintaining records involves data entry and processing.
+s216,042,92,keep,y,y,3,3,n,"Personal attribute, not central."
+s217,055,66,low_specificity,y,n,1,19,y,System and network administration is the task.
+s218,055,112,keep,y,y,5,2,y,Server administration relies on scripting on Linux and Windows servers.
+s219,057,26,keep,y,y,4,1,y,Organizing and planning work is the task.
+s220,059,101,mixed_unresolved,n,y,7,3,n,Insurance and asset finance are unrelated.
+s221,059,55,low_specificity,y,n,5,8,n,Generic problem solving is not specific to cost estimating.
+s222,057,64,keep,y,y,2,5,y,Setting and adjusting priorities is central.
+s223,052,52,keep,n,y,10,5,n,No UX design involved.
+s224,015,66,low_specificity,y,n,3,15,n,"Portfolio management, not system administration."
+s225,008,81,keep,y,n,2,7,n,Patient experience is peripheral.
+s226,031,28,keep,n,y,8,3,n,No selling involved.
+s227,066,25,keep,n,y,11,5,n,"Broad soft skill, not central to the advisory task."
+s228,021,68,low_specificity,y,y,2,5,y,Participating in meetings and conferences is the task.
+s229,040,48,low_specificity,n,y,7,4,n,"Broad soft skill, not central."
+s230,016,0,keep,y,n,5,27,y,Interpreting SEC regulations is regulatory compliance work.
+s231,031,47,keep,y,n,1,10,y,Legal practice and litigation support are the task.
+s232,008,86,keep,n,y,11,5,n,"Informal knowledge sharing, not instructional design."
+s233,020,1,keep,y,n,3,10,n,Banking products are unrelated.
+s234,018,0,keep,n,y,8,3,y,Checking compliance with safety and health standards is central.
+s235,044,78,keep,y,y,2,5,y,Military personnel administration is government sector work.
+s236,002,107,mixed_unresolved,y,y,3,2,n,Not community outreach.
+s237,058,75,keep,y,n,1,10,y,Construction practices and codes are central.
+s238,047,9,keep,y,y,2,1,y,Certifying safety of weapon systems and drydock facilities is central.
+s239,016,63,keep,n,y,10,4,n,"Broad soft skill, not central."
+s240,050,97,keep,y,y,1,1,y,Electrical power distribution equipment is the core of the task.
+s241,052,23,low_specificity,y,y,3,1,y,Security architecture and system design are central.
+s242,045,30,keep,y,y,5,2,n,Supervision is not an HR or recruiting function.
+s243,033,93,low_specificity,y,n,5,10,n,Performance metrics are not central.
+s244,021,2,keep,n,y,7,1,y,Interpersonal communication is central to meeting participation.
+s245,050,62,keep,y,y,3,5,n,Basic computer use is not central.
+s246,051,105,mixed_unresolved,n,y,7,3,n,Generic design topic is too vague here.
+s247,014,104,mixed_unresolved,y,y,1,1,n,Vehicle operation is not described.
+s248,060,115,low_specificity,n,y,8,5,n,Product pricing is unrelated to program operations analysis.
+s249,003,13,low_specificity,y,y,1,1,y,Anesthesia is delivered in hospital and surgical patient care settings.
+s250,034,98,keep,n,y,18,3,y,Writing policies and procedures is central.
+s251,018,101,mixed_unresolved,y,n,5,8,n,Insurance and finance are unrelated.
+s252,058,79,keep,n,y,10,2,y,Monitoring projects through completion and schedules is central.
+s253,049,64,keep,y,y,3,1,n,Boilerplate task needs no specific topic.
+s254,061,48,low_specificity,y,n,3,11,n,"Broad soft skill, not central."
+s255,043,14,keep,y,y,5,5,n,"Broad soft skill, not central."
+s256,013,92,keep,y,y,3,1,n,"Personal attribute, not central."
+s257,068,40,low_specificity,y,y,3,2,n,Training is not central.
+s258,019,57,keep,n,y,12,5,n,Broad data analysis is not specific to audit programs.
+s259,014,72,keep,n,y,10,4,n,Physical lifting is not described as part of the task.
+s260,014,17,keep,y,y,4,5,n,"Supply control and equipment upkeep, not facilities or property management."
+s261,057,50,keep,y,y,1,2,y,Priorities and schedules for completion are central.
+s262,031,99,keep,y,n,2,17,n,Environmental regulation is unrelated.
+s263,041,44,keep,n,y,6,3,n,No statistical methods involved.
+s264,051,35,keep,y,y,3,5,n,Database skills are not central to IT policy work.
+s265,069,37,keep,n,y,22,5,n,Budgeting is not central to procurement policy.
+s266,021,107,mixed_unresolved,y,y,1,3,n,Not community outreach.
+s267,014,110,keep,y,n,3,15,n,Weather exposure is not central.
+s268,001,107,mixed_unresolved,y,y,5,3,n,Not community outreach or advocacy.
+s269,021,78,keep,y,n,5,9,n,Government experience is not required to participate.
+s270,036,85,keep,y,n,4,18,n,Negotiation is incidental; contracts are not involved.
+s271,013,80,keep,n,y,7,4,n,Not pharmaceutical industry knowledge.
+s272,051,23,low_specificity,y,n,2,6,y,Defining business and technical requirements for system design is central.
+s273,000,6,low_specificity,y,y,4,4,n,Generic employment phrases are irrelevant to polygraph work.
+s274,008,71,keep,n,y,6,4,n,"Broad soft skill, not central."
+s275,031,41,keep,n,y,23,4,n,Language skills not required.
+s276,002,88,keep,n,y,10,4,n,No cloud technology involved.
+s277,037,118,keep,y,n,3,13,n,Social media tools are unrelated.
+s278,015,23,low_specificity,y,n,5,7,n,Not designing technical solutions.
+s279,047,60,keep,y,y,4,2,n,Supply chain is not central to system assessment.
+s280,004,107,mixed_unresolved,y,y,5,1,n,"Home care, not community outreach or advocacy."
+s281,032,6,low_specificity,y,y,3,2,n,Generic employment phrases are irrelevant.
+s282,020,54,low_specificity,y,n,5,19,n,Sales operations are unrelated.
+s283,058,9,keep,y,n,5,18,y,Occupational safety codes are central.
+s284,049,48,low_specificity,y,y,1,4,n,Boilerplate task needs no specific topic.
+s285,008,80,keep,y,y,5,2,n,Not pharmaceutical work.
+s286,066,71,keep,y,y,1,1,y,Disciplinary and conduct cases require confidentiality and ethical conduct.
+s287,037,25,keep,y,n,5,8,n,"Broad soft skill, not central."
+s288,011,41,keep,n,y,11,5,n,Language skills not required.
+s289,059,85,keep,y,n,3,10,y,Supports contract negotiations and evaluates contractor proposals.
+s290,003,80,keep,y,y,2,2,n,"Needs clinical pharmacology, not pharma industry or drug development knowledge."
+s291,058,99,keep,n,y,7,1,n,Environmental review is not central.
+s292,002,47,keep,y,n,5,12,n,"Complaints and reviews are medical, not legal practice."
+s293,020,101,mixed_unresolved,y,y,2,1,n,Insurance and asset finance are unrelated.
+s294,033,31,low_specificity,y,y,4,3,y,Administrative studies and surveys require research methods.
+s295,043,53,keep,y,y,1,2,y,Directing and motivating team members is central.
+s296,060,105,mixed_unresolved,y,y,3,1,n,Generic design topic does not fit program analysis.
+s297,002,80,keep,y,y,2,1,n,Medication acquisition does not need pharma industry knowledge.
+s298,053,39,keep,y,n,1,31,y,Customer support is the task.
+s299,020,115,low_specificity,n,y,8,3,n,Product pricing is unrelated.
+s300,044,37,keep,n,y,8,4,n,No accounting or budgeting involved.
+s301,006,53,keep,y,n,4,19,y,Leading and coaching the crew is central.
+s302,060,93,low_specificity,y,y,4,2,y,Assessing performance measures is central to the task.
+s303,006,58,keep,y,y,1,1,n,No laboratory work.
+s304,042,41,keep,n,y,10,4,n,Language skills not required.
+s305,010,40,low_specificity,y,y,4,3,y,Examples include in-service training for therapy staff.
+s306,001,41,keep,y,n,3,6,n,Language skills not required.
+s307,019,101,mixed_unresolved,y,y,2,1,n,Insurance products are unrelated.
+s308,041,0,keep,y,y,2,2,y,Records support compliance; reports cite violations and penalties.
+s309,033,44,keep,y,n,2,26,n,Statistical modelling is not required for these reports.
+s310,069,30,keep,n,y,17,4,n,HR is unrelated.
+s311,008,39,keep,y,n,4,24,n,Customer service is not central.
+s312,003,20,low_specificity,y,n,3,10,n,"Operations efficiency is a side mention, not the core of anesthesia."
+s313,059,23,low_specificity,n,y,8,5,n,Not about designing technology or business solutions.
+s314,037,65,low_specificity,y,n,2,12,y,Leading teams and initiatives is central.
+s315,068,30,keep,y,y,1,1,y,HR advisory services are the task.
+s316,021,32,keep,y,y,4,2,y,Presentations at meetings and conferences require clear explanation.
+s317,052,105,mixed_unresolved,y,y,5,2,n,Generic design topic is too vague.
+s318,002,31,low_specificity,n,y,22,5,y,Serves as the subject-matter expert.
+s319,033,83,keep,n,y,31,4,n,Not K-12 education.
+s320,044,30,keep,y,y,3,1,y,Military personnel administration is an HR function.
+s321,006,72,keep,y,y,3,2,n,Supervisory instruction task; physical lifting is not described.
+s322,019,8,low_specificity,n,y,15,4,n,"Broad soft skill, not central."
+s323,033,28,keep,n,y,10,5,n,No selling involved.

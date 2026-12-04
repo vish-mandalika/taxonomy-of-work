@@ -2,6 +2,10 @@
 
   HF_HUB_OFFLINE=1 python -m src.section_b.map_skills
 
+Superseded for demo/data/task_sectionb_map.csv by src.mapping.sectionb (Sprint 6: dense, every
+task x topic, judged variant). Kept for reference and for the crosswalk/coverage reports; it skips writing
+task_sectionb_map.csv if that file was written by src.mapping.sectionb (has a `variant` column).
+
 Input: data/section_b/hierarchy_k100_reviewed.csv (from the Section B team; 98 topics, of which
 the 87 with branch = skill are used; requirement and generic topics are left out).
 
@@ -67,7 +71,10 @@ def main():
                          "semantic_centred": round(float(centred[i, j]), 4),
                          "evidence": f"{ev.text} ({ev.posting_title}, {ev.agency})"})
     m = pd.DataFrame(rows)
-    m.to_csv(OUT, index=False)
+    if OUT.exists() and "variant" in pd.read_csv(OUT, nrows=0).columns:
+        print(f"{OUT} was written by src.mapping.sectionb (supersedes this script): not overwritten")
+    else:
+        m.to_csv(OUT, index=False)
 
     # O*NET skill -> closest Section B topics
     ref = pd.read_excel(ONET_REF, dtype=str)

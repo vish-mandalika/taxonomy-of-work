@@ -2,7 +2,7 @@
 .env
 data/raw/
 data/cache/
-data/llm_cache/
+data/llm_cache/          # answers for the gold set and demo examples are committed with git add -f
 *.duckdb
 __pycache__/
 .ipynb_checkpoints/

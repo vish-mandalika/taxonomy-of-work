@@ -36,7 +36,7 @@ The LLM answers for the 30 gold initiatives, the extra demo example (X01) and th
 committed in `data/llm_cache/` (62 files, ~40 KB; answers, model name and token counts only, no
 prompts or keys). With them, `--cache-only` and the demo map those initiatives with no key and no
 cost. Answers are keyed by `llm.provider`, `llm.model` and temperature, so keep the `llm:` settings
-as they are. New text still needs a key. Other cache files stay git-ignored; to add more:
+as they are. New text still needs a key. The demo does this by itself: with no key, the live button and CSV upload run cache-only (a note says so) and only new text asks for the key (`live.open_pipeline()`). Other cache files stay git-ignored; to add more:
 `git add -f data/llm_cache/<file>.json`.
 
 ## How it works

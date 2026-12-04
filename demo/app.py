@@ -37,7 +37,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))      # so the app can import the pipeline (src.initiatives.live)
 from src.initiatives import map_tasks as mt  # noqa: E402
-from src.initiatives.live import (OUTSIDE, PARTLY, LiveError, Pipeline,  # noqa: E402
+from src.initiatives.live import (OUTSIDE, PARTLY, LiveError, open_pipeline,  # noqa: E402
                                   read_initiatives, run_many, supporting_postings)
 from src.config import load_config  # noqa: E402
 from src.mapping.selection import select_skills  # noqa: E402
@@ -594,9 +594,14 @@ with st.container(horizontal=True):
 
 @st.cache_resource(show_spinner="Loading the pipeline…")
 def live_pipeline():
-    """The same pipeline as python -m src.run; raises LiveError (e.g. no API key)."""
+    """The same pipeline as python -m src.run. Without an API key it is cache-only: text in the
+    committed cache (gold set, examples) still maps, new text gets a LiveError asking for the key."""
     os.chdir(ROOT)                 # the pipeline reads repo-relative paths
-    return Pipeline()
+    return open_pipeline()
+
+
+NO_KEY = ("No API key, so only cached text can be mapped: the 30 gold-set initiatives and the "
+          "demo examples. Add the key to `.env` to map new text.")
 
 
 def live_status(res):
@@ -701,14 +706,16 @@ def batch_view():
         return
     try:
         df = pd.read_csv(up, dtype=str)
-        cfg_live = live_pipeline().live
-        items = read_initiatives(df, max_rows=cfg_live.get("max_batch", 50))
+        pipe = live_pipeline()
+        items = read_initiatives(df, max_rows=pipe.live.get("max_batch", 50))
     except LiveError as e:
         st.error(str(e), icon=":material/error:")
         return
     except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as e:
         st.error(f"Could not read the CSV: {e}", icon=":material/error:")
         return
+    if pipe.cache_only:
+        st.info(NO_KEY, icon=":material/key_off:")
     key = (up.name, up.size, tuple(items))
     st.write(f"{len(items)} initiatives in **{up.name}**")
     done = st.session_state.get("batch")

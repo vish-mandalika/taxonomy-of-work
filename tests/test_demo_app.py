@@ -35,10 +35,14 @@ def test_gold_initiative_shows_supporting_postings():
     assert any("tw-ev" in m.value for m in at.markdown)
 
 
-def test_csv_upload_runs_the_pipeline(pipe):
-    """Upload 2 gold initiatives; skipped if their answers aren't in the local LLM cache."""
+def test_csv_upload_runs_the_pipeline(pipe, monkeypatch):
+    """Upload 2 gold initiatives with no API key: the demo falls back to the committed cache."""
     import pandas as pd
+    import streamlit as st
     from streamlit.testing.v1 import AppTest
+    key = {"anthropic": "ANTHROPIC_API_KEY", "groq": "GROQ_API_KEY"}[pipe.cfg["llm"]["provider"]]
+    monkeypatch.setenv(key, "")         # empty, so .env doesn't refill it: same as no key
+    st.cache_resource.clear()           # don't reuse a pipeline built with a key
 
     from tests.conftest import cached
     inits = pd.read_csv("data/initiatives/initiatives.csv", dtype=str).head(2)
@@ -53,3 +57,5 @@ def test_csv_upload_runs_the_pipeline(pipe):
     assert list(table.Initiative) == list(inits.initiative_id)
     assert {m.label: m.value for m in at.metric}["New LLM calls"] == "0"
     assert len(at.get("download_button")) == 5
+    assert any("No API key" in i.value for i in at.info)
+    st.cache_resource.clear()

@@ -10,17 +10,22 @@ TAXONOMY_ONET_DIR / TAXONOMY_ESCO_DIR (also read from .env). See README "Get the
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 ROOT = Path(__file__).resolve().parents[1]
 ENV = {"onet": "TAXONOMY_ONET_DIR", "esco": "TAXONOMY_ESCO_DIR"}
 DOWNLOADS = {"onet": "O*NET 31.0 database (Excel): https://www.onetcenter.org/database.html",
              "esco": "ESCO v1.2.1 classification (CSV, English): https://esco.ec.europa.eu/en/use-esco/download"}
 
 
-def reference_dir(cfg, kind):
+def reference_dir(cfg, kind, dotenv_path=None):
     """Folder for 'onet' or 'esco': environment override, else config reference.<kind>_dir;
-    relative paths are taken from the repo root."""
+    relative paths are taken from the repo root. Loads .env first (as src/config.py does; an
+    environment variable already set wins), so the overrides work for any caller. dotenv_path:
+    a specific .env file instead of the one python-dotenv finds (tests)."""
     if kind not in ENV:
         raise ValueError(f"unknown reference kind {kind!r}; use one of {sorted(ENV)}")
+    load_dotenv(dotenv_path)
     p = Path(os.environ.get(ENV[kind]) or cfg["reference"][f"{kind}_dir"])
     return p if p.is_absolute() else ROOT / p
 

@@ -601,7 +601,7 @@ def live_pipeline():
 
 
 NO_KEY = ("No API key, so only cached text can be mapped: the 30 gold-set initiatives and the "
-          "demo examples. Add the key to `.env` to map new text.")
+          "demo examples. Add the key to `.env` to map new text. If you add a key, restart the app.")
 
 
 def live_status(res):

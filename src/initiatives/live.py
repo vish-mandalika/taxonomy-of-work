@@ -86,6 +86,7 @@ class Pipeline:
     def __init__(self, cfg=None, matcher=None, cache_only=False):
         self.cfg = cfg or load_config()
         self.live = self.cfg.get("live", {})
+        self.cache_only = cache_only
         params = json.loads(mt.PARAMS.read_text(encoding="utf-8"))
         self.matcher = matcher or self.live.get("matcher") or params["matcher"]
         if self.matcher not in mt.MATCHERS:
@@ -216,6 +217,20 @@ class Pipeline:
             if new:
                 w.writeheader()
             w.writerow(row)
+
+
+def open_pipeline(cfg=None, matcher=None):
+    """A Pipeline that calls the API if the key is set, else a cache-only one.
+
+    Without a key, text already in data/llm_cache (the committed gold set and demo examples) still
+    maps; new text raises LiveError asking for the key. Check .cache_only to tell the user."""
+    try:
+        return Pipeline(cfg, matcher=matcher)
+    except LiveError as e:
+        if not isinstance(e.__cause__, MissingKeyError):
+            raise
+        log.warning("no API key (%s): running cache-only", e.__cause__)
+        return Pipeline(cfg, matcher=matcher, cache_only=True)
 
 
 def load_skill_map(path=SKILL_MAP):

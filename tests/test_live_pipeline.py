@@ -84,3 +84,24 @@ def test_live_result_has_postings(pipe):
     assert (r.postings.groupby("task_id").size() <= pipe.live.get("supporting_postings", 3)).all()
     out = run_many(pipe, [("T17", text)])
     assert len(out["postings"]) == len(r.postings) and set(out["postings"].initiative_id) == {"T17"}
+
+
+def test_open_pipeline_without_key_is_cache_only(cfg, monkeypatch):
+    """No key: open_pipeline() gives a cache-only pipeline; cached text maps, new text asks for it."""
+    from src.initiatives.live import open_pipeline
+    key = {"anthropic": "ANTHROPIC_API_KEY", "groq": "GROQ_API_KEY"}[cfg["llm"]["provider"]]
+    monkeypatch.setenv(key, "")
+    p = open_pipeline(cfg)
+    assert p.cache_only and p.client._client is None
+    with pytest.raises(LiveError, match="Add the API key"):
+        p.run("A text nobody has ever mapped: zq9 llamas audit lighthouse budgets")
+    if cached(p, TA_EXAMPLE):
+        assert len(p.run(TA_EXAMPLE).tasks) > 0
+    assert p.client.api_calls == 0
+
+
+def test_open_pipeline_with_key_calls_the_api(cfg, monkeypatch):
+    from src.initiatives.live import open_pipeline
+    key = {"anthropic": "ANTHROPIC_API_KEY", "groq": "GROQ_API_KEY"}[cfg["llm"]["provider"]]
+    monkeypatch.setenv(key, "test-not-a-real-key")   # client is built, never used here
+    assert not open_pipeline(cfg).cache_only

@@ -45,6 +45,9 @@ docs/sprint6_live_pipeline.md, docs/sprint6_skill_quality.md, docs/prompt_log.md
 ## Known issues
 - Mojibake in 87 postings / 12 statements from USAJobs ingest (fix needs re-extract; deferred).
 - Section B co-occurrence blocked until Section B sends statement -> topic assignments.
-- tests/test_demo_app.py::test_csv_upload_runs_the_pipeline fails (pre-existing, Abhi's).
-- Don't re-export demo/data/taxonomy.json without refreshing data/llm_cache: its text is in the
-  cached prompts.
+- Leaf renames (PR #20, plus the leaf 004 wording fix) are in the DB (label_topics --apply) but
+  not in demo/data/taxonomy.json, so the demo and live pipeline still show the old names. Don't
+  re-export taxonomy.json without refreshing data/llm_cache: leaf names/descriptions are in the
+  cached pick prompts, so a re-export makes the gold set miss the cache.
+- Fixed: tests/test_demo_app.py::test_csv_upload_runs_the_pipeline passes since PR #19 (no-key
+  cache-only fallback).

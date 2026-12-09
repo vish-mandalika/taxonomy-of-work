@@ -1,6 +1,63 @@
 {
   "table": "demo/data/task_skill_map.csv",
   "table_sha256_16": "0281f083d19e96e9",
+  "flat_top": {
+    "share": 0.75,
+    "k": 9,
+    "rows": [
+      {
+        "initiative": "D01",
+        "tasks": 4,
+        "within": 10
+      },
+      {
+        "initiative": "D02",
+        "tasks": 4,
+        "within": 10
+      },
+      {
+        "initiative": "D03",
+        "tasks": 4,
+        "within": 9
+      },
+      {
+        "initiative": "D04",
+        "tasks": 3,
+        "within": 11
+      },
+      {
+        "initiative": "D05",
+        "tasks": 2,
+        "within": 7
+      },
+      {
+        "initiative": "D06",
+        "tasks": 3,
+        "within": 9
+      },
+      {
+        "initiative": "D07",
+        "tasks": 4,
+        "within": 11
+      },
+      {
+        "initiative": "D08",
+        "tasks": 4,
+        "within": 9
+      },
+      {
+        "initiative": "D09",
+        "tasks": 3,
+        "within": 15
+      },
+      {
+        "initiative": "D10",
+        "tasks": 2,
+        "within": 7
+      }
+    ],
+    "n_at_least_k": 8
+  },
   "weights_version_s5": "tuned-v1|semantic=0.5,prior=0.5,cooc=0|center=per_skill|normalize=global",
   "matcher": "llm_pick",
   "gold": "labelers Labeler A & Labeler B, scored separately and averaged (not adjudicated)",

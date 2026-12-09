@@ -22,6 +22,25 @@
 - **Relative does not beat top-7 on dev.** Best absolute (ablation): absolute tau 0.626 (p75), dev F1 0.404 (+0.009 vs top-7).
 - Config still says `mapping.selection: top_n 7`; nothing switches until you choose.
 
+## How flat the top is (dev)
+
+Skills whose summed total is at least 0.75 x the initiative's best total (tasks from `llm_pick`):
+
+| initiative | tasks | skills within 25% of best |
+|---|---|---|
+| D01 | 4 | 10 |
+| D02 | 4 | 10 |
+| D03 | 4 | 9 |
+| D04 | 3 | 11 |
+| D05 | 2 | 7 |
+| D06 | 3 | 9 |
+| D07 | 4 | 11 |
+| D08 | 4 | 9 |
+| D09 | 3 | 15 |
+| D10 | 2 | 7 |
+
+- **8 of 10 dev initiatives** have 9 or more skills within 25% of the best total, so a cut relative to the best can't separate them; these are the initiatives relative alpha 0.75 trims to max_k 8.
+
 ## Dev: relative (alpha), with top-7 for comparison
 
 padded / trimmed = initiatives whose count min_k raised / max_k cut.

@@ -2628,3 +2628,190 @@ committed separately (`284bd06`).
 - Vish tells Abhi and Sid about their files.
 - After merging, teammates follow the README before pulling.
 - Section B co-occurrence is still blocked (`docs/sprint6_skill_quality.md`).
+
+## 2026-12-04/09 — #34 Sprint 6: review of PR #19 / #20, final fixes before the freeze (Vish)
+**Tool:** Claude Code. **LLM:** none. No pipeline LLM calls (all runs were cache-only, and the
+token log is unchanged). **Tokens:** none from the pipeline; the work was done in a Claude Code
+session (usage not metered per prompt).
+
+**Goal:**
+- review Abhi's PR #19 (demo without an API key) and Sid's PR #20 (renames of the 12 vague and
+  mixed leaves), read-only;
+- make the last small fixes before the freeze: a leaf 004 wording fix, the demo note, the README
+  demo section, CLAUDE.md, `.env` support in the resolver, and the "flat top" figure in the
+  selection report.
+
+**Before the review, the PR #18 description (verbatim):**
+> Draft the PR description for sprint6-skill-quality -> master from prompt-log entries #24-#33.
+> Sections: summary; results (selection: top-7 kept, why; Section B: variant A, P@5 35% as a
+> conservative lower bound and 38% with mixed_unresolved excluded; variant B rejected at -7 points
+> with its interval; co-occurrence blocked and what's needed); changes to other people's files
+> (per owner, each with its reason, from #25, #32 and #33); before you pull (the data move);
+> verification (30/30 cache-only, AppTest, pytest with the one known failure); known issues.
+> Write it to a scratch file and show me; don't open the PR.
+
+That was a draft in a scratch file; the PR itself was opened by Vish.
+
+### Review of PR #19 and PR #20
+**Prompt (verbatim):**
+> Read-only review of two PRs; change nothing on my branches.
+> git fetch origin pull/19/head:pr-19 pull/20/head:pr-20
+>
+> PR #19 (Abhi, no-key fallback):
+> - diff against its base; list the 5 files and summarise each change
+> - check: with a key set, behaviour is unchanged (code path identical); with no key, cached
+>   text maps and uncached text gives a clear "needs an API key" message, not a crash; the UTF-8
+>   fixes from #18 are intact in map_tasks.py, live.py and app.py
+> - check out pr-19 in a temporary worktree, unset ANTHROPIC_API_KEY, run full pytest and
+>   src.run --csv data/initiatives/initiatives.csv --cache-only; report whether
+>   test_csv_upload_runs_the_pipeline now passes
+> PR #20 (Sid, leaf renames):
+> - confirm only human_name / human_description / human_note changed in
+>   reports/sprint4_topic_labels.csv, only for the 12 vague/mixed leaves; topic IDs and verdicts
+>   identical; no other files changed
+> - list old -> new name for the 12 leaves; flag any new name that contains non-ASCII
+>   characters or mentions an agency
+> - confirm that nothing in src/ reads leaf names from topics.name for prompts (they should come
+>   from taxonomy.json), so --apply can't change any LLM prompt
+> Report; don't merge anything.
+
+**Follow-ups (verbatim):**
+> Yes, install anthropic from requirements.txt into .venv, then rerun pytest on pr-19
+> (with my normal .env). Report the result; don't change anything else.
+
+> Read-only. (1) In reports/sprint6_selection.md (and _dev.json), is there a figure showing how
+> many of the 10 dev initiatives have 9 or more skills within 25% of the best total? Quote the
+> line if so; otherwise compute it from the dev data and tell me the number. (2) Does
+> src/reference.py load .env (load_dotenv or via src.config) before reading TAXONOMY_ONET_DIR /
+> TAXONOMY_ESCO_DIR? Answer yes/no with the line numbers.
+
+**What was found:**
+- **PR #19** (5 files: `live.py`, `demo/app.py`, two test files, one doc line):
+  - `open_pipeline()` falls back to a cache-only `Pipeline` only when the key is missing; with
+    a key, the code path is identical.
+  - **With no key** (temporary worktree, key removed from the environment): `src.run --csv …
+    --cache-only` mapped 30/30 with 0 API calls, and the tasks equal the committed output. New
+    text gets a clear `LiveError` asking for the key.
+  - The UTF-8 fixes from #18 are intact.
+  - pytest first gave 36 passed, 1 failed. The failing with-key test hit
+    `ModuleNotFoundError: anthropic`: the package is in `requirements.txt` but wasn't in
+    `.venv`.
+  - With `anthropic` 2.18.0 installed (Vish's OK) and the normal `.env`: **37 passed**,
+    including `test_csv_upload_runs_the_pipeline`, which had failed since PR #17.
+- **PR #20** (`reports/sprint4_topic_labels.csv` only):
+  - only `human_name` (11 cells), `human_description` (12) and `human_note` (12) changed, on
+    exactly the 7 vague and 5 mixed rows; topic IDs and verdicts are identical;
+  - no non-ASCII and no agency terms in the new names. Leaf 044's unchanged name keeps
+    "military" and "commanders", and leaf 004's new description said "veterans";
+  - no LLM prompt reads names from the DB: the pick prompt uses `taxonomy.json`, and
+    `label_topics` drafts from keywords and statements;
+  - the renames reach the demo only through a `taxonomy.json` re-export, which needs an LLM
+    cache refresh.
+- **Read-only questions:**
+  - The selection report had no explicit "within 25%" figure, only `0 / 8` trimmed at
+    alpha 0.75. Computed: **8 of 10** dev initiatives have 9 or more skills within 25% of the
+    best total.
+  - `src/reference.py` did not call `load_dotenv` itself; it relied on callers passing a
+    `load_config()` config.
+
+### Final fixes
+**Prompt (verbatim):**
+> Final fixes before the freeze, on branch final-fixes. Small edits only; stop before commit
+> and show me git status plus each diff.
+> 1. reports/sprint4_topic_labels.csv, leaf 004: remove the VA-specific word "veterans" from
+>    human_description (e.g. "patients" or "patients and their caregivers"); change only that
+>    cell and confirm the diff is one line. Then run python -m src.topics.label_topics --apply
+>    and confirm: 43 names, verdicts 31/7/5, 63 topic_nodes rows. Don't touch taxonomy.json.
+> 2. demo/app.py (Abhi's): extend the "No API key" note in the CSV upload so it ends with
+>    "If you add a key, restart the app." Text only, nothing else in the file.
+> 3. README.md: at the top, add a short "Run the demo" section in 3 steps: create the venv and
+>    pip install -r requirements.txt; streamlit run demo/app.py; and a note that the gold
+>    initiatives and examples run without an API key (from the committed cache), while new text
+>    needs ANTHROPIC_API_KEY in .env. Say that the reference data is only needed to rebuild the
+>    pipeline, not for the demo.
+> 4. CLAUDE.md: update the known issues (the CSV-upload test is fixed by #19; the leaf renames
+>    are in the DB but not in taxonomy.json, which must not be re-exported without refreshing
+>    the cache).
+> 5. docs/prompt_log.md: list any open _[paste ...]_ placeholders anywhere in the file. Add entry
+>    #34 covering the PR #19/#20 review and these final fixes, with my prompts verbatim.
+> 6. Verify, without PYTHONUTF8: src.run --csv data/initiatives/initiatives.csv --cache-only
+>    (30/30), full pytest (all passing now, or the with-key test skipped for no key), and
+>    AppTest on T17 and X01.
+>
+>
+>
+> 7. src/reference.py: call load_dotenv() (python-dotenv, as src/config.py does) before reading
+>    TAXONOMY_ONET_DIR / TAXONOMY_ESCO_DIR, so .env overrides work for any caller. Add a test in
+>    tests/ that sets the override only via a temporary .env and checks reference_dir picks it up.
+> 8. The "9 or more skills within 25% of the best" figure: move the logic of the scratch script
+>    (s6sel/within25.py) into src/mapping/tune.py's --selection report, so
+>    reports/sprint6_selection.md shows the per-initiative table (D01-D10: tasks, skills within
+>    25% of best) and the summary line "8 of 10 dev initiatives". Regenerate the report and
+>    confirm every other number in it is unchanged; don't run --selection-test.
+
+**What was done:**
+1. **Leaf 004:** `human_description` changed from "Coordinate veterans' care across providers
+   and educate patients and caregivers." to "Coordinate patient care across providers and
+   educate patients and their caregivers.".
+   - One cell, a one-line diff.
+   - `label_topics --apply`: 43 names, verdicts clean 31 / vague 7 / mixed 5, 63 `topic_nodes`
+     rows.
+   - This DB had not had PR #20 applied yet, so `--apply` brought in all 12 leaves (11 names,
+     12 descriptions).
+   - Every other column and table is unchanged (checksums of 22 tables). `taxonomy.json` was
+     not touched.
+2. **`demo/app.py`** (Abhi's; text only): the CSV-upload "No API key" note now ends "If you add
+   a key, restart the app."
+3. **README:** a "Run the demo" section at the top:
+   - venv and `pip install -r requirements.txt`, then `streamlit run demo/app.py`;
+   - the gold set and examples run without a key from the committed cache, while new text needs
+     `ANTHROPIC_API_KEY`;
+   - the reference data and the DB are needed only to rebuild the pipeline.
+4. **CLAUDE.md known issues:**
+   - the CSV-upload test is fixed by PR #19;
+   - the leaf renames are in the DB but not in `taxonomy.json`, which must not be re-exported
+     without refreshing the cache.
+5. **Prompt log:** no open `_[paste ...]_` placeholders. The only match is inside a verbatim
+   prompt quoted in #25.
+6. **`src/reference.py`:** `reference_dir` calls `load_dotenv()` before reading
+   `TAXONOMY_ONET_DIR` / `TAXONOMY_ESCO_DIR`, with an optional `dotenv_path`. New
+   `tests/test_reference.py` (3 tests):
+   - an override set only in a temporary `.env` is picked up;
+   - an environment variable still wins over `.env`;
+   - the default comes from config, relative to the repo root.
+7. **`src/mapping/tune.py --selection`:** a new "How flat the top is (dev)" section (D01–D10:
+   tasks, skills within 25% of the best) and the line "**8 of 10 dev initiatives**".
+   - The JSON gains a `flat_top` key.
+   - Every other number in the report and the JSON is unchanged: the report diff has only
+     added lines, and every pre-existing JSON key is identical.
+   - The count matches alpha 0.75's "trimmed to max_k" figure (8), by construction.
+   - `--selection-test` was not run.
+
+**Results (verification, without `PYTHONUTF8`):**
+- `src.run --cache-only`: 30/30, 0 API calls; the tasks equal the committed output.
+- **pytest: 40 passed** (37 before plus the 3 new resolver tests), with none skipped or failed.
+- AppTest on T17 and X01: no exception; the 7 skills are the same as the pre-step-2 baseline,
+  and the Section B table has 8 topics.
+
+**Files changed:**
+- `reports/sprint4_topic_labels.csv` (one cell);
+- `demo/app.py` (the note text);
+- `README.md`, `CLAUDE.md`;
+- `src/reference.py`, `tests/test_reference.py` (new);
+- `src/mapping/tune.py`, `reports/sprint6_selection.md`, `reports/sprint6_selection_dev.json`;
+- `docs/prompt_log.md`.
+- The DB is updated by `label_topics --apply` (it is not in git).
+
+**Lessons:**
+- **`monkeypatch.delenv(name, raising=False)` records nothing when the variable is unset.**
+  A value that `load_dotenv` sets later would leak into the next tests. Set the variable and
+  then delete it, so monkeypatch restores the original state.
+- **A PR that changes only a labels CSV doesn't change the DB.** Each checkout needs its own
+  `label_topics --apply`, and the demo needs a `taxonomy.json` re-export plus a cache refresh.
+- **Put a figure used in a write-up into the report that produces it.** The "8 of 10" claim now
+  comes from `tune --selection`, not from a scratch script.
+
+**Next:**
+- Freeze.
+- If the renames should show in the demo: re-export `taxonomy.json` and refresh the LLM cache
+  for the gold set and examples, which needs the API key.

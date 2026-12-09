@@ -6,6 +6,24 @@ clustered into leaf topics, and the leaves are arranged into a three-level hiera
 **O*NET 31.0** is the reference standard: tasks, DWAs and GWAs. ESCO v1.2.1 is also loaded
 for the skills side (Section B).
 
+## Run the demo
+
+1. **Create the environment** (Python 3.11.9, from the repo root, PowerShell):
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+2. **Start the app:** `streamlit run demo/app.py`. The first run downloads the MiniLM embedding
+   model once.
+3. **API key:** the 30 gold-set initiatives and the demo examples run **without an API key**,
+   from the committed LLM cache (`data/llm_cache/`). Mapping new text needs
+   `ANTHROPIC_API_KEY` in `.env`; if you add the key while the app is running, restart it.
+
+The demo reads only committed files (`demo/data/`, `data/initiatives/`, `data/llm_cache/`, and a
+few `reports/` CSVs). The O*NET/ESCO reference data and `data/taxonomy.duckdb` are needed only
+to rebuild the pipeline, not to run the demo.
+
 ## Setup
 
 - **Python 3.11.9** in a virtual environment at `.venv`:

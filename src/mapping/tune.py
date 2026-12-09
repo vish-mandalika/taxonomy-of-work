@@ -397,6 +397,21 @@ def sel_row(ctx, table, setting, ids, label, raw=None):
     return row
 
 
+FLAT_SHARE, FLAT_K = 0.75, 9      # "within 25% of the best total"; "9 or more" = more than max_k 8
+
+
+def flat_top(ctx, table, ids):
+    """Per dev initiative: number of skills whose summed total is >= FLAT_SHARE x the best total
+    (how flat the top of the ranking is; the reason a cut relative to the best can't separate skills)."""
+    rows = []
+    for i in ids:
+        r = rank_skills(sorted(ctx.decomp[i]), table)
+        rows.append({"initiative": i, "tasks": len(ctx.decomp[i]),
+                     "within": int((r.total >= FLAT_SHARE * r.total.iloc[0]).sum())})
+    return {"share": FLAT_SHARE, "k": FLAT_K, "rows": rows,
+            "n_at_least_k": sum(r["within"] >= FLAT_K for r in rows)}
+
+
 def selection_dev(ctx):
     st, tu = ctx.cfg["mapping"]["selection_tune"], ctx.cfg["mapping"]["tune"]
     table, digest, s5 = sel_table(ctx)
@@ -432,7 +447,8 @@ def selection_dev(ctx):
     cands = [r for r in rel if r["scores"]["average"][2] >= best - TOL]
     chosen = sorted(cands, key=lambda r: (r["counts"]["mean"], -r["setting"]["alpha"]))[0]
     ab_best = max(ab, key=lambda r: r["scores"]["average"][2])
-    return {"table": ctx.cfg["mapping"]["affinity"]["map_csv"], "table_sha256_16": digest,
+    flat = flat_top(ctx, table, ids)
+    return {"table": ctx.cfg["mapping"]["affinity"]["map_csv"], "table_sha256_16": digest, "flat_top": flat,
             "weights_version_s5": s5.get("weights_version"), "matcher": ctx.matcher, "gold": ctx.source,
             "dev_ids": ids, "bounds": bounds, "gate_top7_equals_skill_predictions": True,
             "sprint5_dev_f1_top7": s5dev, "baseline": base, "relative": rel, "absolute": ab,
@@ -492,6 +508,22 @@ def sel_md_rows(rows, golds):
     return pd.DataFrame(out)
 
 
+def flat_lines(dev):
+    """Report section: how many skills sit within (1 - share) of the best total, per dev initiative."""
+    f = dev.get("flat_top")
+    if not f:
+        return []
+    pct_off = round(100 * (1 - f["share"]))
+    tab = pd.DataFrame([{"initiative": r["initiative"], "tasks": r["tasks"],
+                         f"skills within {pct_off}% of best": r["within"]} for r in f["rows"]])
+    return ["## How flat the top is (dev)", "",
+            f"Skills whose summed total is at least {f['share']:.2f} x the initiative's best total "
+            f"(tasks from `{dev['matcher']}`):", "", md_table(tab), "",
+            f"- **{f['n_at_least_k']} of {len(f['rows'])} dev initiatives** have {f['k']} or more skills within "
+            f"{pct_off}% of the best total, so a cut relative to the best can't separate them; these are the "
+            f"initiatives relative alpha {f['share']:.2f} trims to max_k {dev['bounds']['max_k']}.", ""]
+
+
 def selection_report(cfg, dev, test=None):
     st = cfg["mapping"]["selection_tune"]
     golds = list(dev["gold_counts_dev"])
@@ -534,6 +566,7 @@ def selection_report(cfg, dev, test=None):
           f"{dev['absolute_best']['label']}, dev F1 {dev['absolute_best']['scores']['average'][2]:.3f} "
           f"({dev['absolute_best']['scores']['average'][2] - base['scores']['average'][2]:+.3f} vs top-7).",
           "- Config still says `mapping.selection: top_n 7`; nothing switches until you choose.", "",
+          *flat_lines(dev),
           "## Dev: relative (alpha), with top-7 for comparison", "",
           "padded / trimmed = initiatives whose count min_k raised / max_k cut.", "",
           md_table(sel_md_rows([base] + rel, golds)), "",

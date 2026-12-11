@@ -2815,3 +2815,138 @@ That was a draft in a scratch file; the PR itself was opened by Vish.
 - Freeze.
 - If the renames should show in the demo: re-export `taxonomy.json` and refresh the LLM cache
   for the gold set and examples, which needs the API key.
+
+## 2026-12-02/10 — #35 Sprint 6: live pipeline, CSV upload, demo redesign, supporting postings, no-key fallback (Abhi)
+**Tool:** Claude Code (one session; usage not metered per prompt). **LLM in the pipeline:**
+Anthropic `claude-opus-5-5`, **2 calls, 3,237 input / 375 output tokens, $0.02** (rows with
+sprint = sprint6 in `reports/token_log.csv`). Both calls were made by mistake: `--cache-only`
+still reached the API when a key was in `.env`. That was fixed the same day, and every later
+Sprint 6 run made 0 API calls (33 runs in `reports/live/run_log.csv`).
+
+The prompts were short follow-ups to plans Claude proposed in the session. Each is quoted
+verbatim, with the plan it answered.
+
+### 1. Plan and live pipeline (2026-12-02; commit 8a497fb, PR #17)
+**Prompts (verbatim):**
+> i've to do the sprint 6, what are the things to do? we have to distribute the work b/w vish, sid, me
+
+> yes start my part
+
+**Plan it answered:** a three-way split from the Sprint 6 brief. Abhi: the live system (a live
+interface for typed or uploaded initiatives; one command run from config; a reproducible LLM step
+with a cache and a clear missing-key error; a "no match" option; error handling, logging and
+token/cost accounting). Vish: skill quality (Section B topics, co-occurrence, variable skill count,
+repo cleanup). Sid: the leaf rework.
+
+**What was done:**
+- `src/initiatives/live.py`: `Pipeline().run(text)` runs the Sprint 5 method on any text
+  (Claude decomposes into activities → MiniLM candidates → Claude picks the task → skills by
+  summed affinity).
+- Status per initiative: **in taxonomy / partly outside / outside**; unmatched activities are
+  listed, not forced onto a task.
+- `src/run.py`: `python -m src.run --initiative "..."` or `--csv file.csv`, `--cache-only`.
+  Settings in a new `live:` block in `config.yaml`.
+- `LiveError` messages for a missing key, empty or too-long text, uncached text in cache-only
+  mode, and API failures. One row per run, including failures, in `reports/live/run_log.csv`.
+- **Check:** `--cache-only` on the 30 gold initiatives gives the Sprint 5 tasks exactly,
+  110/110 pairs, 0 API calls.
+- **Bug found while checking:** `--cache-only` built an API client when a key was in `.env`
+  (the 2 calls above). Cache-only now never builds a client.
+
+### 2. CSV upload, tests, demo redesign (2026-12-03; commit 6194aae)
+**Prompts (verbatim):**
+> what's next in my part?
+
+> what exactly the pipeline is doing?
+
+> yes start on csv upload and tests
+
+> make it state of the art, so the ui looks good
+
+> make the UI more better
+
+**What was done:**
+- **CSV upload** in the Initiatives tab: a `description` column (`initiative_id` optional), up
+  to 50 rows (`live.max_batch`), progress, calls and cost, and CSV downloads. Missing column,
+  duplicate IDs or too many rows give a clear message; one failing row doesn't stop the rest.
+  The CLI and the app share `read_initiatives` / `run_many`.
+- **23 offline tests:** the LLM client (missing key, cache-only), the status rule, CSV reading,
+  the batch continuing after a failure, the exact Sprint 5 reproduction, the CLI exit code, and
+  the demo (AppTest).
+- **Redesign, round 1:** theme in `.streamlit/config.toml` (light and dark), a header with the
+  four headline numbers, numbered steps (Activities → Tasks → Skills → Check), activity → task
+  labels coloured by area, status labels with calls and cost, and shareable links
+  (`?view=Initiatives&initiative=T17`).
+- **Round 2:** a "How it works" strip, task cards (area stripe, similarity bar, the activities
+  that chose the task), a skills chart beside a "Why this skill?" panel, and status markers in
+  the upload results.
+- **Also fixed:** `requirements.txt` had two packages on one line, and live runs were logged as
+  sprint5 in the token log.
+- Checked in screenshots (light, dark, phone width): no errors, 0 API calls.
+
+### 3. Supporting postings, shared cache (2026-12-04; commits 665c4b2, 91837c0, 919716b)
+**Prompts (verbatim):**
+> do i have to something else in sprint 6
+
+> yes start on the supporting postings
+
+> yes commit and push both
+
+**Gap it answered:** checked against the brief, the live results had no "supporting postings".
+
+**What was done:**
+- `live.supporting_postings()`: 3 duty lines per task, one per posting, closest to the
+  activities that chose the task, with posting title and agency. Deduplicated by posting and by
+  text. No LLM call. Shown under the task cards, printed by `src.run`, and written as a fifth
+  CSV.
+- The LLM cache for the 30 gold initiatives and the demo examples is committed
+  (`data/llm_cache/`, 62 answers, no prompts or keys), so the demo and tests run with no key.
+- `.gitignore`: an inline comment broke the rule that keeps the rest of `data/llm_cache/`
+  ignored; moved to its own line.
+
+### 4. No-key fallback (2026-12-04; commit 7f6c8d1, PR #19)
+**Prompts (verbatim):**
+> yes fix it
+
+> push it
+
+**Problem it answered:** testing Vish's branch in a copy with no `.env` (like his machine),
+`test_csv_upload_runs_the_pipeline` failed: without a key the upload errored even for text
+already in the committed cache.
+
+**What was done:**
+- `live.open_pipeline()`: with a key, unchanged; without one, a cache-only `Pipeline`. Cached
+  text maps; new text gets "Add the API key to .env to map new text."
+- The demo's live button and CSV upload use it, with a "No API key" note.
+- The upload test always runs with no key, so it can never call the API; two new tests cover
+  the key and no-key cases (28 tests for this part).
+- Rebased onto master after PR #18 (same line changed in `live.py`; both edits kept); 37 tests
+  passed on the new master.
+
+### 5. Final checks and coordination (2026-12-09/10)
+**Prompts (verbatim):**
+> Also these are the checks for the App to make sure our features are working
+
+> the thing is the issue is our scope is heavily limited. If we can easily expand this then I think it is worth doing for a better final demo
+
+**What was done:**
+- **App checklist** (no key, AppTest on the `final-demo` tag): all 7 views pass; 40 tests pass;
+  30/30 gold initiatives map with no API calls.
+- **Section B's statement → topic file** (`skill_statements_topics_k100.csv`): their postings
+  are a different set from our USAJobs corpus, so no posting is shared and task × skill
+  co-occurrence can't be counted. Not committed.
+- **Expanding to skill extraction on our own postings:** already tried in Sprint 5
+  (`src/mapping/posting_skills.py`, `reports/sprint5_cooc_decision.md`): judged precision 39%
+  and 24% against a 60% stop rule. Not redone during the freeze.
+
+**Lessons:**
+- **Test with the setup your teammates have.** The no-key failure only showed in a copy without
+  `.env`. A committed cache plus a cache-only fallback makes the demo independent of the key.
+- **"Cache-only" has to mean no client at all.** Checking for a cached answer before the call
+  wasn't enough; an API client existed and was used.
+- **Check the brief item by item before calling a sprint done.** That is how the missing
+  supporting postings were found.
+- **Before expanding scope, check the repo for earlier attempts.** The skill-extraction idea
+  had already failed a pre-registered stop rule.
+
+**Next:** Sprint 7 demo script (`docs/sprint7_demo_script.md`).

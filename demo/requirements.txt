@@ -1,0 +1,14 @@
+# Demo only (Streamlit Community Cloud reads this file before the root requirements.txt).
+# Just what demo/app.py imports; the build pipeline (topics, mapping, notebooks) needs the root file.
+# CPU-only torch keeps the install small (no GPU libraries).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+sentence-transformers==6.3.0
+streamlit==1.67.0
+pandas==3.1.1
+numpy==2.5.5
+plotly==7.1.0
+pyyaml==6.0.3
+python-dotenv==1.2.4
+anthropic==2.9.0
+openpyxl==3.1.5
